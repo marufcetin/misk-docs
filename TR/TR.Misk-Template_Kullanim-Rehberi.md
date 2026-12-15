@@ -855,4 +855,4 @@ Template şablonları da dinamik olarak kullanılabilir ve iç içe TEMPLATE yap
 
 ---
 
-Bu rehber, `Misk::Template` modülünün hem şablon etiketleri tarafını hem de denetleyici tarafını uçtan uca kapsar. Belirli bir bölümü (örneğin slot mimarisi, FOR döngüleri veya INCLUDE yönlendirme) daha da derinleştirmemi ya da gerçek bir sayfa için örnek şablon + controller iskeleti hazırlamamı isterseniz söylemeniz yeterli.
+Bu rehber, `Misk::Template` modülünün hem şablon etiketleri tarafını hem de denetleyici tarafını uçtan uca kapsar. 

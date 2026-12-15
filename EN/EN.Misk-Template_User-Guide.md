@@ -855,4 +855,4 @@ Enables in-memory caching of template content; disk reads are not repeated. Simp
 
 ---
 
-This guide covers `Misk::Template` end-to-end, both on the template tags side and on the controller side. Let me know if you would like to dive deeper into a specific section (such as slot architecture, FOR loops, or INCLUDE redirection) or prepare a sample template + controller skeleton for a real page.
+This guide covers `Misk::Template` end-to-end, both on the template tags side and on the controller side. 
