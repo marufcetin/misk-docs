@@ -12,9 +12,9 @@ Official documentation repository for **Misk Framework (v4.2.0)** — a zero-dep
 
 | Guide | Topic & Scope |
 |---|---|
+| **[Architecture & Complete Component Usage Map](EN/EN.Misk-Framework_Architecture-and-Usage-Map.md)** | **Main Reference Guide:** Boot flow, `Misk::Core`, `Misk::Apps`, HTTP, Web/GUI, Services, Util, AmberDB RAM-Disk architecture, and Cheat Sheet. |
 | **[Example Application (Domain-Based Modular Monolith)](EN/EN.Misk-Example-App_Guide.md)** | **Getting Started / Hands-On Guide:** `myapp/` project layout, `Catalog` domain (`Manifest`, `Controller`, `API`, `Model`, `View`), `.amberdb/schema`, `app.psgi`/`app.cgi`, and `template/` setup. |
 | **[Modular Monolith Guide](EN/EN.Misk-Modular-Monolith_Guide.md)** | Domain-based modular monolith architecture, `Manifest`, and domain discovery. |
-| **[Architecture & Complete Component Usage Map](EN/EN.Misk-Framework_Architecture-and-Usage-Map.md)** | **Main Reference Guide:** Boot flow, `Misk::Core`, `Misk::Apps`, HTTP, Web/GUI, Services, Util, AmberDB RAM-Disk architecture, and Cheat Sheet. |
 | **[Application Layer (`Misk::Apps`) Guide](EN/EN.Misk-Apps_User-Guide.md)** | Shared application lifecycle (`$msk` vs `$ctx`), unified `app.cgi` / `app.psgi` front controller, `.htaccess`, `resolve_role`, `dispatch`, `run`, and `reset_request`. |
 | **[Site Application (`Misk::Apps::Site`) Guide](EN/EN.Misk-Apps-Site_User-Guide.md)** | Public website role, `site_sess_id` session, theme/mobile detection, slot/widget, `maintenance.flag` (503), and SEO integration. |
 | **[Admin Panel (`Misk::Apps::Admin`) Guide](EN/EN.Misk-Apps-Admin_User-Guide.md)** | Admin panel role, token/cookie authentication, `privatekey`, IP/brute-force lock, `no_write`, `user_permission`, and branch/year management. |

@@ -8,9 +8,9 @@ Bu dizin, **Misk Framework '4.2.0'** bileşenlerine ait detaylı mimari kılavuz
 
 | Kılavuz | Konu ve Kapsam |
 |---|---|
+| **[Mimari ve Tam Bileşen Kullanım Haritası](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md)** | **Ana Başvuru Kılavuzu:** Boot flow, Misk::Core, Misk::Apps, HTTP, Web/GUI, Servisler, Util, AmberDB RAM-Disk mimarisi ve Cheat Sheet. |
 | **[Örnek Uygulama (Domain Bazlı Modüler Monolit)](TR.Misk-Ornek-Uygulama_Rehberi.md)** | **Başlangıç / Uygulamalı Rehber:** `myapp/` proje şeması, `Catalog` domaini (`Manifest`, `Controller`, `API`, `Model`, `View`), `.amberdb/schema`, `app.psgi`/`app.cgi` ve `template/` kurulumu. |
 | **[Modüler Monolit Rehberi](TR.Misk-Moduler-Monolit_Rehberi.md)** | Domain bazlı modüler monolit yapısı, `Manifest` ve domain keşfi. |
-| **[Mimari ve Tam Bileşen Kullanım Haritası](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md)** | **Ana Başvuru Kılavuzu:** Boot flow, Misk::Core, Misk::Apps, HTTP, Web/GUI, Servisler, Util, AmberDB RAM-Disk mimarisi ve Cheat Sheet. |
 | **[Uygulama Katmanı (`Misk::Apps`) Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)** | Ortak uygulama yaşam döngüsü (`$msk` vs `$ctx`), tekil `app.cgi` / `app.psgi` ön denetleyicisi, `.htaccess`, `resolve_role`, `dispatch`, `run` ve `reset_request`. |
 | **[Site Uygulaması (`Misk::Apps::Site`) Rehberi](TR.Misk-Apps-Site_Kullanim-Rehberi.md)** | Halka açık web sitesi rolü, `site_sess_id` oturumu, tema/mobil algılama, slot/widget, `maintenance.flag` (503) ve SEO entegrasyonu. |
 | **[Admin Paneli (`Misk::Apps::Admin`) Rehberi](TR.Misk-Apps-Admin_Kullanim-Rehberi.md)** | Yönetici paneli rolü, token/çerez kimlik doğrulama, `privatekey`, IP/brute-force kilidi, `no_write`, `user_permission` ve şube/yıl yönetimi. |
