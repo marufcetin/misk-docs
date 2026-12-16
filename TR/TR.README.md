@@ -1,6 +1,20 @@
 # Misk Framework - Dokümantasyon Dizini / Documentation Index
 
-Bu dizin, **Misk Framework '4.2.0'** bileşenlerine ait detaylı mimari kılavuzları, API referanslarını ve kullanım rehberlerini içerir.
+Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavuzları, API referanslarını ve kullanım rehberlerini içerir.
+
+---
+
+## Misk Framework Nedir?
+
+**Misk**, Web, REST API ve CLI uygulamaları için tasarlanmış modern, düşük bağımlılıklı bir Perl uygulama çatısıdır. Dağıtım maliyetlerini ve harici servis kalabalığını ortadan kaldırırken, büyük projeleri temiz ve modüler tutmayı hedefler.
+
+- **Tek Sözleşme Altında CGI ve PSGI:** Uygulama kodunuzda tek satır değişiklik yapmadan hem klasik CGI (`app.cgi`) hem kalıcı PSGI (`app.psgi` / `Misk::Server`) ortamlarında çalışabilirsiniz.
+- **Domain Tabanlı Modüler Monolit:** Kalıcı çekirdek (`Misk::Core` / `$msk`) ile istek bazlı bağlamı (`Misk::Apps` / `$ctx`) birbirinden ayırır; izole iş domainlerini `Site`, `Admin`, `API` ve `CLI` katmanlarında ortak kullanmanızı sağlar.
+- **MVC Prensibine Sadık Şablon Sistemi:** `Misk::Template` şablon dosyaları içinde Perl kodu çalıştırmaz; buna karşın iç içe döngüler, koşullar, slotlar ve recursive yapılarla tam tasarım özgürlüğü sunar.
+- **Yerleşik Sunucu, Gerçek Zamanlı İletişim ve Arka Plan İşleri:** Sıfır bağımlılıklı HTTP/1.1 PSGI sunucusu (`Misk::Server`), `WebSocket`, `SSE`, `Room` ile birlikte Maildir tabanlı `Event`, `Queue`, `Job`, `Cron` ve `Daemon` altyapısını hazır sunar.
+- **Varsayılan Güvenlik ve Minimum Bağımlılık:** Dahili CSRF/rate-limit koruması, JWT/login kilitleri, kural tabanlı girdi/XSS doğrulaması ve Pure-Perl fallback'ler içerir; yalnızca `AmberDB` ve `CryptX` modüllerine ihtiyaç duyar.
+
+**Önerilen başlangıç noktaları:** [Mimari ve Kullanım Haritası](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md) · [Örnek Uygulama Rehberi](TR.Misk-Ornek-Uygulama_Rehberi.md)
 
 ---
 

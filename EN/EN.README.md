@@ -1,8 +1,22 @@
 # Misk Framework - Documentation Index
 
-This directory contains detailed architectural guides, API references, and user manuals for **Misk Framework '4.2.0'** components.
+This directory contains detailed architectural guides, API references, and user manuals for **Misk Framework (v4.2.0)** components.
 
 > 🌐 **[Türkçe Dokümantasyon (TR)](../TR/TR.README.md)**
+
+---
+
+## About Misk Framework
+
+**Misk** is a modern, low-dependency Perl application framework for Web, REST API, and CLI environments. It is designed to eliminate deployment friction and external service sprawl while keeping large codebases clean and modular.
+
+- **CGI & PSGI Under One Contract:** Run the exact same application code on classic CGI (`app.cgi`) and persistent PSGI (`app.psgi` / `Misk::Server`) without modification.
+- **Domain-Driven Modular Monolith:** Separates the persistent core (`Misk::Core` / `$msk`) from the per-request context (`Misk::Apps` / `$ctx`), allowing isolated business domains to serve `Site`, `Admin`, `API`, and `CLI`.
+- **MVC-Faithful Templating:** `Misk::Template` executes zero Perl code inside templates while supporting nested loops, conditionals, slots, and recursive layouts.
+- **Built-in Runtime & Background Services:** Includes `Misk::Server` (zero-dependency HTTP/1.1 PSGI), `WebSocket`, `SSE`, `Room`, and Maildir-backed `Event`, `Queue`, `Job`, `Cron`, and `Daemon` processing.
+- **Security by Default & Minimal Dependencies:** Built-in CSRF/rate-limit protection, JWT/login locks, rule-based input/XSS validation, and Pure-Perl fallbacks—requiring only `AmberDB` and `CryptX`.
+
+**Recommended starting points:** [Architecture & Usage Map](EN.Misk-Framework_Architecture-and-Usage-Map.md) · [Example Application Guide](EN.Misk-Example-App_Guide.md)
 
 ---
 

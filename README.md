@@ -1,10 +1,30 @@
 # Misk Framework Documentation (`misk-docs`)
 
-Official documentation repository for **Misk Framework (v4.2.0)** — a zero-dependency-first, domain-driven modular monolith Perl web framework supporting unified CGI/PSGI execution, built-in HTTP/1.1 PSGI server, WebSocket, SSE, Maildir background queues, Cron/Worker/Daemon supervisor, and AmberDB RAM-disk storage.
+Official documentation repository for **Misk Framework (v4.2.0)** — a modern, low-dependency, domain-driven modular monolith Perl framework for Web, REST API, and CLI applications.
 
 > **Language / Dil:**
 > - 🇬🇧 **English:** [Documentation Index (`EN/EN.README.md`)](EN/EN.README.md) (also listed below)
 > - 🇹🇷 **Türkçe:** [Türkçe Dokümantasyon Dizini (`TR/TR.README.md`)](TR/TR.README.md)
+
+---
+
+## What Is Misk Framework?
+
+**Misk** is a Perl application framework built to eliminate deployment friction and external service sprawl while keeping large codebases clean and maintainable. Instead of forcing you into heavy infrastructure stacks or rewriting legacy apps from scratch, Misk gives you a unified, self-reliant foundation that runs equally well on inexpensive shared CGI hosting and persistent PSGI servers.
+
+### Core Highlights
+
+- **CGI & PSGI Under One Contract:** Write your application once and run it via classic CGI (`app.cgi`) or persistent PSGI (`app.psgi`) without changing a single line of controller or domain code.
+- **Domain-Driven Modular Monolith:** Cleanly separates the persistent core (`Misk::Core` / `$msk`) from the per-request application context (`Misk::Apps` / `$ctx`). Organize features into isolated business domains (`Catalog`, `Sales`, etc.) and share the same domain logic across `Site`, `Admin`, `API`, and `CLI`.
+- **MVC-Faithful Templating:** `Misk::Template` executes zero Perl code inside template files, keeping HTML clean for designers while supporting nested loops, conditionals, slots, and recursive layouts.
+- **Built-in Server, Realtime & Background Jobs:** Ships with a zero-dependency HTTP/1.1 PSGI server (`Misk::Server`), `WebSocket`, `SSE`, and `Room` support, plus Maildir-backed `Event`, `Queue`, `Job`, `Cron`, and `Daemon` workers.
+- **Security by Default & Minimal Dependencies:** Built-in CSRF/form-lock/rate-limit protection (`Misk::Session`), login locks and JWT (`Misk::Auth`), one-line rule-based input/XSS sanitization (`Misk::Util::Validator`), and Pure-Perl fallbacks across utilities—requiring only `AmberDB` and `CryptX`.
+
+### Where to Start
+
+1. **Big Picture:** Read the [Architecture & Complete Component Usage Map](EN/EN.Misk-Framework_Architecture-and-Usage-Map.md) to see how all layers fit together.
+2. **Hands-On Tutorial:** Build a working modular monolith step by step with the [Example Application Guide](EN/EN.Misk-Example-App_Guide.md).
+3. **Deep Dive:** Pick any component guide from the index below.
 
 ---
 
