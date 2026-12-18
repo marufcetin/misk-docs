@@ -1,7 +1,7 @@
 # Misk Routing System
 
 **Related Module:** `Misk::Core::Router` (`lib/Misk/Core/Router.pm`)  
-**See Also:** [Misk::Core Guide](EN.Misk-Core_User-Guide.md) | [Runtime Guide](EN.Misk-Core-Runtime_User-Guide.md) | [Web::Image Guide](EN.Misk-Web-Image_User-Guide.md)  
+**See Also:** [Misk::Core Guide](EN.Misk-Core_User-Guide.md) | [Runtime Guide](EN.Misk-Core-Runtime_User-Guide.md) | [Web::Image Guide](EN.Misk-Web-Image_User-Guide.md)
 **Date:** 2026-12-11
 
 ---

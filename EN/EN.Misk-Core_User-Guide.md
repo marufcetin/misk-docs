@@ -1,7 +1,7 @@
 # Misk::Core User Guide
 
 **Related Modules:** `Misk::Core`, `Misk::Core::Config`, `Misk::Core::Log`, `Misk::Core::Event`, `Misk::Core::Job`, `Misk::Core::Queue`, `Misk::Core::Worker`, `Misk::Core::Cron`, `Misk::Core::Daemon`, `Misk::Core::Instance`  
-**See Also:** [Background Processing Guide (Daemon/Worker/Cron/Queue)](EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md) | [Runtime Guide](EN.Misk-Core-Runtime_User-Guide.md) | [Session Guide](EN.Misk-Session_User-Guide.md) | [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md)  
+**See Also:** [Background Processing Guide (Daemon/Worker/Cron/Queue)](EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md) | [Runtime Guide](EN.Misk-Core-Runtime_User-Guide.md) | [Session Guide](EN.Misk-Session_User-Guide.md) | [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md)
 **Version:** `4.2.0`
 
 ---

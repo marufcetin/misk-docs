@@ -1,6 +1,6 @@
 # Misk::CLI Comprehensive User Guide
 
-**Last Updated:** 2026-12-15 | **Framework:** Misk Framework v4 | **Author:** Maruf Çetin
+**Last Updated:** 2026-12-15 | **Framework:** Misk Framework v4 | **Author:** Maruf Çetin 
 
 ---
 

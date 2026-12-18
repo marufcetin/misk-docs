@@ -1,4 +1,4 @@
-# Misk Application Layer (`Misk::Apps`) Usage and Architecture Guide
+# Misk Application Layer (`Misk::Apps`) Usage and Architecture Guide 
 
 **Related Module:** `Misk::Apps` (`lib/Misk/Apps.pm`)  
 **Role Subclasses:** [Site](EN.Misk-Apps-Site_User-Guide.md) | [Admin](EN.Misk-Apps-Admin_User-Guide.md) | [API](EN.Misk-Apps-API_User-Guide.md) | [CLI](EN.Misk-CLI_User-Guide.md)  

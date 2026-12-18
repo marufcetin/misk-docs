@@ -2,7 +2,7 @@
 
 **Related Modules:** `Misk::Auth` (`lib/Misk/Auth.pm`), `Misk::DB::AmberDB::Auth` (`lib/Misk/DB/AmberDB/Auth.pm`), `Misk::Service::Token`  
 **Access:** `$ctx->auth`  
-**See Also:** [Admin Guide](EN.Misk-Apps-Admin_User-Guide.md) | [API Guide](EN.Misk-Apps-API_User-Guide.md) | [CLI Guide](EN.Misk-CLI_User-Guide.md) | [Database (`Misk::DB`) Guide](EN.Misk-DB_User-Guide.md)  
+**See Also:** [Admin Guide](EN.Misk-Apps-Admin_User-Guide.md) | [API Guide](EN.Misk-Apps-API_User-Guide.md) | [CLI Guide](EN.Misk-CLI_User-Guide.md) | [Database (`Misk::DB`) Guide](EN.Misk-DB_User-Guide.md)
 **Version:** `4.2.0`
 
 ---
