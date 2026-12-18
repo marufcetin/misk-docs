@@ -1,7 +1,7 @@
 # Misk API Application (`Misk::Apps::API`) User Guide
 
 **Related Modules:** `Misk::Apps::API` (`lib/Misk/Apps/API.pm`), `Misk::Web::API` (`lib/Misk/Web/API.pm`)  
-**Common Application Lifecycle:** [Misk Application Layer (`Misk::Apps`) Guide](EN.Misk-Apps_User-Guide.md)  
+**Common Application Lifecycle:** [Misk Application Layer (`Misk::Apps`) Guide](EN.Misk-Apps_User-Guide.md)
 **Date:** 2026-11-24
 
 ---
