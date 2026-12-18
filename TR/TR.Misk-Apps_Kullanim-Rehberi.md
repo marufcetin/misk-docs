@@ -179,7 +179,7 @@ Kalıcı sunucularda (PSGI/Plack, Starman vb.) her isteğin bağımsız kalması
 - `Misk::Apps->instance()` o an çalışan aktif `$ctx` tekil örneğini döndürür (`Misk::Apps->ctx()` eşdeğeridir).
 - Yeni bir `Misk::Apps->new(...)` çağrısı aktif örnek kaydını güncel isteğe bağlar ve alt sınıfın `_init_loading()` kancasını otomatik çalıştırır.
 - İstek bitiminde `$ctx->reset_request()` çağrılarak:
-  - Geçici istek parametreleri, HTTP tamponları, tekil (`$_ctx`) kaydı ve istek bazlı önbellekler temizlenir.
+  - Geçici istek parametreleri, HTTP tamponları, tekil (`$ctx`) kaydı ve istek bazlı önbellekler temizlenir.
   - Çağrılan pakete dışa aktarılmış geçici durumların sonraki isteğe sızması engellenir.
 - `DESTROY` yıkıcısı nesne kapsam dışına çıktığında kalan kaynakları güvenli şekilde serbest bırakır.
 

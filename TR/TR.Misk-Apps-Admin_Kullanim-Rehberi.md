@@ -108,7 +108,7 @@ Kurumsal ve çok şubeli yapılarda `Misk::Apps::Admin` yerleşik şube/yıl ge�
 ## 7. Admin Yardımcı Metotları ve Çekirdek Select API
 
 ### Yerleşik Yardımcılar
-- **`$ctx->page_head()` / `$ctx->page_foot()`:** Yönetici paneli üst/alt yerleşimini, menüleri ve `$tpl->{view}->{url}` (`manifest->{$dom}{url}{admin}`) adreslerini kurar.
+- **`$ctx->web->page_head()` / `$ctx->web->page_foot()`:** Yönetici paneli üst/alt yerleşimini, menüleri ve `$tpl->{view}->{url}` (`manifest->{$dom}{url}{admin}`) adreslerini kurar.
 - **`$ctx->admin_error($message)`:** Standart admin hata mesajını basıp isteği sonlandırır (`do_exit`).
 - **`$ctx->del_confirm(...)`:** Kayıt silme işlemleri için onay diyalogu/sayfası üretir.
 
@@ -128,21 +128,24 @@ package Catalog::Controller::AdminProduct;
 use Misk::Pragma;
 use Misk::Apps;
 
+# "role => admin" nedeniyle giriş doğrulaması otomatik gerçekleşir
 my $ctx = Misk::Apps->new( role => 'admin' );
 
 sub form {
+    # bu metod 9. seviye yetki gerektiriyorsa
     $ctx->user_permission(9);
 
-    my $id   = $ctx->web->param('id');
+    my $web  = $ctx->web;
+    my $id   = $web->param('id');
     my $item = $id ? $ctx->adb->read_id( 'products', $id, { deflate => 1 } ) : {};
 
     my $tpl = $ctx->tpl;
     $tpl->{view}->{product_name} = $item->{name} // '';
 
-    $ctx->http->header();
-    $ctx->page_head();
-    $ctx->http->print( $tpl->load_template('catalog/action/admin_product_form') );
-    $ctx->page_foot();
+    $web->header();
+    $web->page_head();
+    $web->print( $tpl->load_template('catalog/action/admin_product_form') );
+    $web->page_foot();
 }
 ```
 
@@ -160,6 +163,6 @@ sub form {
 | `user_permission($level)` | Fonksiyon | Sayısal yetki seviyesi (`authority >= $level`) denetimi yapar |
 | `$ctx->admin_error($msg)` | Metot | Admin hata sayfasını gösterip çıkar |
 | `$ctx->del_confirm(...)` | Metot | Silme onay bileşeni oluşturur |
-| `$ctx->page_head()` / `$ctx->page_foot()` | Metot | Admin arayüz başlık/altlık şablonlarını basar |
+| `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Metot | Admin arayüz başlık/altlık şablonlarını basar |
 | `check_section()` / `change_section()` | Fonksiyon | Çoklu şube ve mali yıl geçiş yönetimi |
 | `user_root($user)` | Fonksiyon | Yönetici kullanıcı kök yolunu (`.amberdb_members/$user`) AmberDB veri dizini olarak ayarlar |

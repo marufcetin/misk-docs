@@ -108,7 +108,7 @@ For multi-branch enterprise setups, `Misk::Apps::Admin` provides built-in sectio
 ## 7. Admin Helper Methods and Core Select API
 
 ### Built-in Helpers
-- **`$ctx->page_head()` / `$ctx->page_foot()`:** Sets up the admin panel header/footer layout, menus, and `$tpl->{view}->{url}` (`manifest->{$dom}{url}{admin}`) addresses.
+- **`$ctx->web->page_head()` / `$ctx->web->page_foot()`:** Sets up the admin panel header/footer layout, menus, and `$tpl->{view}->{url}` (`manifest->{$dom}{url}{admin}`) addresses.
 - **`$ctx->admin_error($message)`:** Outputs the standard admin error message and terminates the request (`do_exit`).
 - **`$ctx->del_confirm(...)`:** Generates a confirmation dialog/page for record deletion operations.
 
@@ -128,21 +128,24 @@ package Catalog::Controller::AdminProduct;
 use Misk::Pragma;
 use Misk::Apps;
 
+# Authentication is performed automatically because "role => 'admin'" is specified
 my $ctx = Misk::Apps->new( role => 'admin' );
 
 sub form {
+    # If this method requires permission level 9
     $ctx->user_permission(9);
 
-    my $id   = $ctx->web->param('id');
+    my $web  = $ctx->web;
+    my $id   = $web->param('id');
     my $item = $id ? $ctx->adb->read_id( 'products', $id, { deflate => 1 } ) : {};
 
     my $tpl = $ctx->tpl;
     $tpl->{view}->{product_name} = $item->{name} // '';
 
-    $ctx->http->header();
-    $ctx->page_head();
-    $ctx->http->print( $tpl->load_template('catalog/action/admin_product_form') );
-    $ctx->page_foot();
+    $web->header();
+    $web->page_head();
+    $web->print( $tpl->load_template('catalog/action/admin_product_form') );
+    $web->page_foot();
 }
 ```
 
@@ -160,6 +163,6 @@ sub form {
 | `user_permission($level)` | Function | Checks numeric permission level (`authority >= $level`) |
 | `$ctx->admin_error($msg)` | Method | Displays the admin error page and exits |
 | `$ctx->del_confirm(...)` | Method | Creates a delete confirmation component |
-| `$ctx->page_head()` / `$ctx->page_foot()` | Method | Outputs admin UI header/footer templates |
+| `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Method | Outputs admin UI header/footer templates |
 | `check_section()` / `change_section()` | Function | Multi-branch and fiscal year switch management |
 | `user_root($user)` | Function | Sets the admin user root path (`.amberdb_members/$user`) as the AmberDB data directory |

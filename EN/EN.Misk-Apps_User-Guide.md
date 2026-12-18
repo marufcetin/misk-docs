@@ -179,7 +179,7 @@ In persistent servers (PSGI/Plack, Starman, etc.), keeping each request independ
 - `Misk::Apps->instance()` returns the currently active `$ctx` singleton instance (equivalent to `Misk::Apps->ctx()`).
 - A new `Misk::Apps->new(...)` call binds the active instance registry to the current request and automatically runs the subclass's `_init_loading()` hook.
 - Calling `$ctx->reset_request()` at the end of the request:
-  - Clears temporary request parameters, HTTP buffers, the singleton (`$_ctx`) registry, and per-request caches.
+  - Clears temporary request parameters, HTTP buffers, the singleton (`$ctx`) registry, and per-request caches.
   - Prevents temporary state exported into the caller package from leaking into subsequent requests.
 - The `DESTROY` destructor safely releases any remaining resources when the object goes out of scope.
 

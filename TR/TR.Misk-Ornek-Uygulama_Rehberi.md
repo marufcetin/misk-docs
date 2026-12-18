@@ -571,9 +571,9 @@ sub main_index {
     $tpl->{loop}->{product_list}  = \@records;  # şablondaki `product_list` döngüsüne ekleyin.
 
     # sayfa yazdırma. CGI de hemen yazdırır, PSGI de bufferde toplar ve sonra finalize eder.
-    $http->header();
+    $web->header();
     $web->page_head();
-    $http->print( $tpl->load_template('catalog/action/main_index') );
+    $web->print( $tpl->load_template('catalog/action/main_index') );
     $web->page_foot();
 }
 
@@ -623,9 +623,9 @@ sub main_index {
         ( $count, @allprod ) = $adb->read_all( 'catalog_product', $start, $limit );
     }
 
-    $http->header();
+    $web->header();
     $web->page_head();
-    $http->print( $gui->table_view(...) );
+    $web->print( $gui->table_view(...) );
     $web->page_foot()
 }
 
@@ -717,18 +717,18 @@ sub format_katalog {
 1;
 ```
 
-### 6.6 Domain İçi ve Domain Dışı Erişim (`inside_domain` / `outside_domain`)
+### 6.6 Domain İçi ve Domain Dışı Erişim (`inside` / `outside`)
 
 Modüler monolit sınırını korumak için katmanlar arası erişimde doğrudan sınıf yolu yerine `Misk::Core::Domain` kapıları tercih edilir (ayrıntılar için bkz. [Modüler Monolit Rehberi](TR.Misk-Moduler-Monolit_Rehberi.md)):
 
 ```perl
 # Domain içi (ör. Catalog::Controller::SiteCatalog içinde):
-my $product_model = $ctx->domain->inside_domain('model/product');  # Catalog::Model::Product
+my $product_model = $ctx->domain->inside('model/product');  # Catalog::Model::Product
 my $product_data  = $product_model->get_product($product_id);
-my $site_view     = $ctx->domain->inside_domain('view/site');       # Catalog::View::Site
+my $site_view     = $ctx->domain->inside('view/site');       # Catalog::View::Site
 
 # Domain dışı (ör. Sales::Action::Cart içinden Catalog sözleşmesine):
-my $catalog_api   = $ctx->domain->outside_domain('catalog/product');   # Catalog::Action::Product
+my $catalog_api   = $ctx->domain->outside('catalog/product');   # Catalog::Action::Product
 my $catalog_mf    = $ctx->manifest('catalog');                         # Catalog manifesti (bu isteğe özel kopya)
 ```
 

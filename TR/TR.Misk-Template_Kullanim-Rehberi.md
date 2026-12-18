@@ -509,14 +509,15 @@ $tpl->set_slot('right_block',           'catalog/widget/most_product');
 $tpl->set_slot('content_before_banner', 'core/content_before_banner');
 $tpl->set_slot('product_modal',         'core/product_detail_modal');
 
-# Çıktı (Controller içinde OOP $ctx üzerinden)
-$ctx->http->header();                 # header başlıklarını gönderir/tamponlar
-$ctx->page_head();                    # header.htm'i render eder (SLOT'lar burada çözümlenir)
-$ctx->http->print( $tpl->load_template("catalog/widget_toplist", $ctx->web->widget) );
-$ctx->page_foot();                    # footer.htm'i render eder ve finalize() çağırır
+# Çıktı (Controller içinde OOP $ctx->web üzerinden)
+my $web = $ctx->web;
+$web->header();                       # header başlıklarını gönderir/tamponlar
+$web->page_head();                    # header.htm'i render eder (SLOT'lar burada çözümlenir)
+$web->print( $tpl->load_template("catalog/widget_toplist", $web->widget) );
+$web->page_foot();                    # footer.htm'i render eder ve finalize() çağırır
 ```
 
-> **Önemli:** `$tpl->{_slots}` değerleri `$http->header()` çağrısından **önce** atanmalıdır; aksi takdirde SLOT etiketleri boş kalır.
+> **Önemli:** `$tpl->{_slots}` değerleri `$web->header()` / `$web->page_head()` çağrısından **önce** atanmalıdır; aksi takdirde SLOT etiketleri boş kalır.
 
 **Global default akışı:** `set_slot` router/base katmanında bir kez çağrılır; tüm action'larda o slot dolu gelir. Belirli bir action'da farklı bir widget göstermek için `set_slot('slot_id', 'yeni_template', 'reset')` çağrısı kullanılabilir.
 
@@ -747,11 +748,11 @@ Router/Base katman:
 Action/Denetleyici:
   $tpl->set_slot('...', '...', 'reset')   ← isteğe bağlı: default ezerek override
          ↓
-$http->header()            ← header.htm render: overlay → header_* → hero → content_top çözümlenir
+$web->header();             ← HTTP başlıklarını gönderir/tamponlar
          ↓
-page_head() / içerik şablonu  ← page-specific template (col-12 içini doldurur)
+$web->page_head() / içerik şablonu  ← header.htm ve sayfa şablonunu render eder (col-12 içini doldurur)
          ↓
-page_foot()               ← footer.htm render: content_bottom → sidebar_right →
+$web->page_foot()          ← footer.htm render: content_bottom → sidebar_right →
                              section_bottom → footer_before → footer_* → modal çözümlenir
 ```
 
@@ -767,7 +768,7 @@ $tpl->set_slot('content_bottom', 'core/content_bottom');
 $tpl->set_slot('content_right',  'core/content_right');
 $tpl->set_slot('content_after',  'core/content_after');
 $tpl->set_slot('modal',          'core/product_detail_modal');
-$http->header();
+$web->header();
 ```
 
 **Hero'yu override etmek:**
@@ -775,14 +776,14 @@ $http->header();
 ```perl
 # Global default yok; farklı bir slider kullan
 $tpl->set_slot('hero', 'catalog/hero_slider', 'reset');
-$http->header();
+$web->header();
 ```
 
 **Ürün detay sayfası için modal (`Site::Catalog::product`):**
 
 ```perl
 $tpl->set_slot('modal', 'core/product_detail_modal');
-$http->header();
+$web->header();
 ```
 
 ---

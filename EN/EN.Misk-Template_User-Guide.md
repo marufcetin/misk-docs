@@ -509,14 +509,15 @@ $tpl->set_slot('right_block',           'catalog/widget/most_product');
 $tpl->set_slot('content_before_banner', 'core/content_before_banner');
 $tpl->set_slot('product_modal',         'core/product_detail_modal');
 
-# Output (via OOP $ctx in Controller)
-$ctx->http->header();                 # Sends/buffers HTTP headers
-$ctx->page_head();                    # Renders header.htm (SLOTs are resolved here)
-$ctx->http->print( $tpl->load_template("catalog/widget_toplist", $ctx->web->widget) );
-$ctx->page_foot();                    # Renders footer.htm and calls finalize()
+# Output (via OOP $ctx->web in Controller)
+my $web = $ctx->web;
+$web->header();                       # Sends/buffers HTTP headers
+$web->page_head();                    # Renders header.htm (SLOTs are resolved here)
+$web->print( $tpl->load_template("catalog/widget_toplist", $web->widget) );
+$web->page_foot();                    # Renders footer.htm and calls finalize()
 ```
 
-> **Important:** `$tpl->{_slots}` values must be assigned **before** calling `$http->header()`; otherwise SLOT tags remain empty.
+> **Important:** `$tpl->{_slots}` values must be assigned **before** calling `$web->header()` / `$web->page_head()`; otherwise SLOT tags remain empty.
 
 **Global default flow:** `set_slot` is called once at the router/base layer; that slot arrives populated in all actions. To show a different widget in a specific action, call `set_slot('slot_id', 'new_template', 'reset')`.
 
@@ -747,11 +748,11 @@ Router/Base layer:
 Action/Controller:
   $tpl->set_slot('...', '...', 'reset')   ← optional: override by clearing default
          ↓
-$http->header()            ← renders header.htm: resolves overlay → header_* → hero → content_top
+$web->header();             ← sends/buffers HTTP headers
          ↓
-page_head() / content template  ← page-specific template (fills inside col-12)
+$web->page_head() / content template  ← renders header.htm & page-specific template (fills inside col-12)
          ↓
-page_foot()               ← renders footer.htm: resolves content_bottom → sidebar_right →
+$web->page_foot()          ← renders footer.htm: resolves content_bottom → sidebar_right →
                              section_bottom → footer_before → footer_* → modal
 ```
 
@@ -767,7 +768,7 @@ $tpl->set_slot('content_bottom', 'core/content_bottom');
 $tpl->set_slot('content_right',  'core/content_right');
 $tpl->set_slot('content_after',  'core/content_after');
 $tpl->set_slot('modal',          'core/product_detail_modal');
-$http->header();
+$web->header();
 ```
 
 **Overriding Hero:**
@@ -775,14 +776,14 @@ $http->header();
 ```perl
 # No global default; use a different slider
 $tpl->set_slot('hero', 'catalog/hero_slider', 'reset');
-$http->header();
+$web->header();
 ```
 
 **Modal for product detail page (`Site::Catalog::product`):**
 
 ```perl
 $tpl->set_slot('modal', 'core/product_detail_modal');
-$http->header();
+$web->header();
 ```
 
 ---

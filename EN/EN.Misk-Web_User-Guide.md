@@ -66,6 +66,23 @@ When preparing a web request, `Misk::Apps` calls `$web->init_web()`; in `static`
 * `page_foot([$mode])`: Outputs the `footer` (or `footer_short` for `'mini'`/`'popup'`) template, appends the execution time comment, and calls `$http->finalize()`.
 * `page_head` uses `template/{role}/{theme}/header.htm` and `page_foot` uses `template/{role}/{theme}/footer.htm`. Templates are rendered with the Template engine.
 
+### 3.3 Controller HTTP Facade Methods (`$web->header`, `$web->print`, etc.)
+
+To keep Web Controllers focused on a single `$web` interface without mixing `$http` and `$web`, `Misk::Web` exposes thin delegators to the active `Misk::HTTP` gateway (`$web->http`):
+
+* **Response & Output:** `$web->header(...)`, `$web->redirect($url, ...)`, `$web->print(...)`, `$web->say(...)`, `$web->echo(...)`
+* **Request & State:** `$web->cookie(...)`, `$web->method()`, `$web->json()`, `$web->header_in($name)`, `$web->is_json()`, `$web->is_partial()`
+* **Uploads:** `$web->upload($key)`, `$web->upload_filename($key)`, `$web->upload_info($key, [$attr])`
+* **Low-level escape hatch:** `$web->http` returns the underlying `Misk::HTTP` instance.
+
+```perl
+$web->header();
+$web->page_head();
+my $name = $web->param('name');
+$web->print("Hello $name");
+$web->page_foot();
+```
+
 ---
 
 ## 4. `Misk::Web::API` (`lib/Misk/Web/API.pm`)

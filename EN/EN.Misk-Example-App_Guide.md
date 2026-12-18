@@ -571,9 +571,9 @@ sub main_index {
     $tpl->{loop}->{product_list}  = \@records;    # Bind to the `product_list` loop in the template.
 
     # Render page: prints immediately in CGI, buffers and finalizes later in PSGI.
-    $http->header();
+    $web->header();
     $web->page_head();
-    $http->print( $tpl->load_template('catalog/action/main_index') );
+    $web->print( $tpl->load_template('catalog/action/main_index') );
     $web->page_foot();
 }
 
@@ -623,9 +623,9 @@ sub main_index {
         ( $count, @allprod ) = $adb->read_all( 'catalog_product', $start, $limit );
     }
 
-    $http->header();
+    $web->header();
     $web->page_head();
-    $http->print( $gui->table_view(...) );
+    $web->print( $gui->table_view(...) );
     $web->page_foot()
 }
 
@@ -717,18 +717,18 @@ sub format_katalog {
 1;
 ```
 
-### 6.6 Intra-Domain and Cross-Domain Access (`inside_domain` / `outside_domain`)
+### 6.6 Intra-Domain and Cross-Domain Access (`inside` / `outside`)
 
 To preserve modular monolith boundaries, `Misk::Core::Domain` gates are preferred over direct class paths when accessing across layers (see [Modular Monolith Guide](EN.Misk-Modular-Monolith_Guide.md) for details):
 
 ```perl
 # Intra-domain (e.g., inside Catalog::Controller::SiteCatalog):
-my $product_model = $ctx->domain->inside_domain('model/product');  # Catalog::Model::Product
+my $product_model = $ctx->domain->inside('model/product');  # Catalog::Model::Product
 my $product_data  = $product_model->get_product($product_id);
-my $site_view     = $ctx->domain->inside_domain('view/site');       # Catalog::View::Site
+my $site_view     = $ctx->domain->inside('view/site');       # Catalog::View::Site
 
 # Cross-domain (e.g., from Sales::Action::Cart to Catalog's contract):
-my $catalog_api   = $ctx->domain->outside_domain('catalog/product');   # Catalog::Action::Product
+my $catalog_api   = $ctx->domain->outside('catalog/product');   # Catalog::Action::Product
 my $catalog_mf    = $ctx->manifest('catalog');                         # Catalog manifest (copy scoped to this request)
 ```
 

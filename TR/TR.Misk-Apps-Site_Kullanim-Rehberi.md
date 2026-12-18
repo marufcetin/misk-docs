@@ -95,8 +95,8 @@ Web sitelerindeki modüler alanlar (üst menü, sepet özeti, kampanya bloğu, f
 
 | Yardımcı | Kullanım | Açıklama |
 |---|---|---|
-| `page_head()` | `$ctx->page_head()` | HTTP başlıklarını, SEO meta etiketlerini ve tema üst iskeletini (`header`) basar |
-| `page_foot()` | `$ctx->page_foot()` | Tema alt iskeletini (`footer`) basar ve yanıt akışını kapatmaya hazırlar |
+| `page_head()` | `$ctx->web->page_head()` | HTTP başlıklarını, SEO meta etiketlerini ve tema üst iskeletini (`header`) basar |
+| `page_foot()` | `$ctx->web->page_foot()` | Tema alt iskeletini (`footer`) basar ve yanıt akışını kapatmaya hazırlar |
 | `site_error($msg)` | `$ctx->site_error($msg)` | Kullanıcı dostu hata şablonunu basıp isteği sonlandırır (`do_exit`) |
 | `form_error($mod, $op, $msg)` | `$ctx->form_error(...)` | Form doğrulama hatalarını ilgili modül/aksiyon bağlamında gösterir |
 | `del_confirm(...)` | `$ctx->del_confirm(...)` | Silme veya kritik işlem öncesi standart onay kutusunu üretir |
@@ -133,12 +133,13 @@ use Misk::Apps;
 my $ctx = Misk::Apps->new( role => 'site' );
 
 sub show {
-    my $id   = $ctx->web->param('id');
+    my $web  = $ctx->web;
+    my $id   = $web->param('id');
     my $item = $ctx->adb->read_id( 'products', $id, { deflate => 1 } );
 
     $ctx->site_error('Urun bulunamadi') unless $item;
 
-    my $seo = $ctx->web->seo();
+    my $seo = $web->seo();
     $seo->set_metatag(
         title => $item->{title},
         desc  => $item->{summary},
@@ -148,10 +149,10 @@ sub show {
     $tpl->{view}->{item_title}   = $item->{title};
     $tpl->{view}->{item_summary} = $item->{summary};
 
-    $ctx->http->header();
-    $ctx->page_head();
-    $ctx->http->print( $tpl->load_template('catalog/action/product') );
-    $ctx->page_foot();
+    $web->header();
+    $web->page_head();
+    $web->print( $tpl->load_template('catalog/action/product') );
+    $web->page_foot();
 }
 ```
 
@@ -162,7 +163,7 @@ sub show {
 | Sembol / Metot | Tür | Açıklama |
 |---|---|---|
 | `Misk::Apps->new( role => 'site' )` | Yapılandırıcı | Site bağlamını (`Misk::Apps::Site`) kurar ve `_init_loading()` çalıştırır |
-| `$ctx->page_head()` / `$ctx->page_foot()` | Metot | Site üst ve alt yerleşim şablonlarını basar |
+| `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Metot | Site üst ve alt yerleşim şablonlarını basar |
 | `$ctx->site_error($message)` | Metot | Hata ekranı basar ve isteği sonlandırır |
 | `$ctx->form_error($mod, $op, $message)` | Metot | Form hata mesajı gösterir |
 | `$ctx->del_confirm(...)` | Metot | Onay isteme bileşeni üretir |

@@ -35,7 +35,7 @@ my $sess = $web->session;   # Misk::Session (takma adı: $web->sess)
      * `str`: `find, back, rw`
      * Ek alanlar `allowed_vars` veya `router_params` (`HASH` veya `ARRAY`) ile genişletilebilir.
    * Gelen parametreleri `Misk::Util::Validator` ile temizler ve `back` parametresindeki harici yönlendirmeleri engeller.
-   * Beyaz listede olmayan query string parametreleri `$web->{param}` içine alınmaz; bunlar için `$web->param('filter')` kullanılır.
+   * Beyaz listede olmayan query string parametreleri `$web->{param}` içine alınmaz; bunlar için `$web->param('input_name')` kullanılır.
 3. **`init_paths()` ve `init_urls([$base_url])`:** `img_dir` foto dizini, `tpl_dir` şablon dizini, `host_url` ana host url, `base_url` ana sayfa url , `img_url` foto url, `tpl_url` şablon url, `cdn` cdn yollarını belirler.
 4. **`$ctx->rtr->router()`:** İstek rotasını ve `route_group` (`api`, `scan`, `auth`, `heavy`, `write`, `admin`, `public`) sınıfını çözümler. İstek rotası yada rota grubu kullanıcı isteklerinin gruplandırılması için Router tarafından belirlenir. Böylece auth heavy write gibi gruplarda istek limitleri sınırlandırılırken public gibi sayfa isteklerinde bu limit daha yüksek tutulur.
 5. **`is_mobile()`:** Query parametresi, çerez, `Sec-CH-UA-Mobile` başlığı ve `User-Agent` üzerinden mobil cihaz durumunu belirler. Bu şablon davranışını değiştirebilir.
@@ -65,6 +65,23 @@ my $sess = $web->session;   # Misk::Session (takma adı: $web->sess)
   * `site` rolünde `$tpl->{view}->{meta}->{ok}` yoksa `Misk::Web::SEO->set_metatag( title => ... )` tetikler.
 * `page_foot([$mode])`: `footer` (veya `'mini'`/`'popup'` için `footer_short`) şablonunu basar, çalışma süresi yorumunu ekler ve `$http->finalize()` çağırır.
 * `page_head` `template/{role}/{theme}/header.htm` ve `page_foot` ise `template/{role}/{theme}/footer.htm` şablonlarını kullanır. Şablonlar Template motoru ile render edilir.
+
+### 3.3 Controller HTTP Facade Metotları (`$web->header`, `$web->print` vb.)
+
+Web Controller içinde `$http` ve `$web`'i karıştırmadan tek bir arayüz sunmak için `Misk::Web`, aktif `Misk::HTTP` nesnesine (`$web->http`) ince yönlendiriciler sağlar:
+
+* **Yanıt ve Çıktı:** `$web->header(...)`, `$web->redirect($url, ...)`, `$web->print(...)`, `$web->say(...)`, `$web->echo(...)`
+* **İstek ve Durum:** `$web->cookie(...)`, `$web->method()`, `$web->json()`, `$web->header_in($name)`, `$web->is_json()`, `$web->is_partial()`
+* **Dosya Yükleme:** `$web->upload($key)`, `$web->upload_filename($key)`, `$web->upload_info($key, [$attr])`
+* **Alt seviye erişim:** `$web->http` doğrudan alttaki `Misk::HTTP` örneğini döndürür.
+
+```perl
+$web->header();
+$web->page_head();
+my $name = $web->param('name');
+$web->print("Merhaba $name");
+$web->page_foot();
+```
 
 ---
 

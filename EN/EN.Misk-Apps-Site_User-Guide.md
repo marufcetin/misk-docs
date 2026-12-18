@@ -95,8 +95,8 @@ Modular areas on websites (top menu, cart summary, campaign block, footer widget
 
 | Helper | Usage | Description |
 |---|---|---|
-| `page_head()` | `$ctx->page_head()` | Outputs HTTP headers, SEO meta tags, and the theme top layout (`header`) |
-| `page_foot()` | `$ctx->page_foot()` | Outputs the theme bottom layout (`footer`) and prepares to close the response stream |
+| `page_head()` | `$ctx->web->page_head()` | Outputs HTTP headers, SEO meta tags, and the theme top layout (`header`) |
+| `page_foot()` | `$ctx->web->page_foot()` | Outputs the theme bottom layout (`footer`) and prepares to close the response stream |
 | `site_error($msg)` | `$ctx->site_error($msg)` | Renders the user-friendly error template and terminates the request (`do_exit`) |
 | `form_error($mod, $op, $msg)` | `$ctx->form_error(...)` | Displays form validation errors in the context of the relevant module/action |
 | `del_confirm(...)` | `$ctx->del_confirm(...)` | Generates a standard confirmation box before deletion or critical operations |
@@ -133,12 +133,13 @@ use Misk::Apps;
 my $ctx = Misk::Apps->new( role => 'site' );
 
 sub show {
-    my $id   = $ctx->web->param('id');
+    my $web  = $ctx->web;
+    my $id   = $web->param('id');
     my $item = $ctx->adb->read_id( 'products', $id, { deflate => 1 } );
 
     $ctx->site_error('Product not found') unless $item;
 
-    my $seo = $ctx->web->seo();
+    my $seo = $web->seo();
     $seo->set_metatag(
         title => $item->{title},
         desc  => $item->{summary},
@@ -148,10 +149,10 @@ sub show {
     $tpl->{view}->{item_title}   = $item->{title};
     $tpl->{view}->{item_summary} = $item->{summary};
 
-    $ctx->http->header();
-    $ctx->page_head();
-    $ctx->http->print( $tpl->load_template('catalog/action/product') );
-    $ctx->page_foot();
+    $web->header();
+    $web->page_head();
+    $web->print( $tpl->load_template('catalog/action/product') );
+    $web->page_foot();
 }
 ```
 
@@ -162,7 +163,7 @@ sub show {
 | Symbol / Method | Type | Description |
 |---|---|---|
 | `Misk::Apps->new( role => 'site' )` | Constructor | Sets up the site context (`Misk::Apps::Site`) and runs `_init_loading()` |
-| `$ctx->page_head()` / `$ctx->page_foot()` | Method | Outputs site header and footer layout templates |
+| `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Method | Outputs site header and footer layout templates |
 | `$ctx->site_error($message)` | Method | Outputs error screen and terminates the request |
 | `$ctx->form_error($mod, $op, $message)` | Method | Displays a form error message |
 | `$ctx->del_confirm(...)` | Method | Generates a confirmation prompt component |
