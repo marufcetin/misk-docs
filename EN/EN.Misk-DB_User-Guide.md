@@ -53,34 +53,29 @@ my $server = $db->server;      # Misk::DB::AmberDB::Server
 
 ## 3. `Misk::DB::AmberDB::Auth` (`$db->auth`)
 
-The database adapter for user accounts, corporate private keys (`privatekey`), IP whitelists, and branches/departments (`section`), used by `Misk::Auth`, `Misk::Apps::Admin`, `Misk::Apps::API`, and `Misk::Apps::CLI`.
+The read-only credential and security verification adapter for user/member accounts, corporate private keys (`privatekey`), IP whitelists, and branches/departments (`section`), used by `Misk::Auth`, `Misk::Apps::Admin`, `Misk::Apps::API`, `Misk::Apps::Site`, and `Misk::Apps::CLI`. User/member account CRUD belongs in the application's domain layer (e.g. `Manage::`).
 
-### Default Tables and Options
+### Role-Based Tables and Options
 
-* `user_table => 'user_account'` (fields: `user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tcno`, `mods`, `date`, `member`, `unit`, `job`, `career`)
-* `ip_table => 'website_iptrue'`
-* `section_table => 'section_datas'`
+* `role => 'admin' | 'site' | 'api' | 'cli'` (or explicit `user_table => '...'`; no silent fallback if `role` is missing or unknown):
+  * `admin` / `api` / `cli` → `user_account` (`user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tcno`, `mods`, `date`, `member`, `unit`, `job`, `career`)
+  * `site` → `member_account` (`id`, `password`, `fullname`, `contact`, `email`, `title`, `mobile`, `create_date`, `status`, `username`, `personal_info`, `extra_info`, `editor_note`, `tags`, `reference_id`, `id_no`)
+* `ip_table => 'website_iptrue'` (`ip_id`, `statu`, `user`)
+* `section_table => 'section_datas'` (`id`, `name`, `user_id`, `type`, `status`, `member_id`)
 * `tier => 'r0'` (default persistent disk)
 
 ### Method Reference
 
 | Category | Methods |
 |---|---|
-| User CRUD & Password | `create_user(\%data \| %data)`, `get_user($username)`, `user_exists($username)`, `update_user($username, \%patch)`, `set_password($username, $password)`, `delete_user($username)`, `authenticate($username, $password)` (rejects inactive users with `auth == '0'`; on success, deletes `pass` and returns hashref) |
-| Corporate Private Key (`privatekey`) | `get_private_key()`, `set_private_key($key)`, `verify_private_key($pos1, $char1, $pos2, $char2)` (returns `1` if no `privatekey` is stored; checks 1-indexed character positions) |
+| Credential Lookup & Verification | `get_user($username)` (maps columns dynamically from the table schema), `authenticate($username, $password)` (rejects inactive `user_account` with `auth == '0'` and `member_account` with `status != '1'`; on success, strips `pass`/`password` and returns hashref) |
+| Corporate Private Key (`privatekey`) | `get_private_key()`, `verify_private_key($pos1, $char1, $pos2, $char2)` (returns `1` if no `privatekey` is stored; checks 1-indexed character positions) |
 | IP Whitelist | `is_ip_allowed($ip)`, `allow_ip($ip, [$user, $ts])`, `revoke_ip($ip)` |
 | Branch / Department (`section`) | `section_exists($id)`, `get_section($id)` (`{ id, name }`), `list_sections()` (`[ { id, name }, ... ]`) |
 
 ```perl
+my $db      = Misk::DB->new( driver => 'AmberDB', dbase_dir => $dir, role => 'admin' );
 my $auth_db = $db->auth;
-
-$auth_db->create_user(
-    user     => 'alice',
-    password => 'StrongPassword123',
-    name     => 'Alice',
-    auth     => 9,
-    branch   => 'center',
-);
 
 my $info = $auth_db->authenticate('alice', 'StrongPassword123');
 ```

@@ -23,8 +23,9 @@ Official documentation repository for **Misk Framework (v4.2.0)** — a modern, 
 ### Where to Start
 
 1. **Big Picture:** Read the [Architecture & Complete Component Usage Map](EN/EN.Misk-Framework_Architecture-and-Usage-Map.md) to see how all layers fit together.
-2. **Hands-On Tutorial:** Build a working modular monolith step by step with the [Example Application Guide](EN/EN.Misk-Example-App_Guide.md).
-3. **Deep Dive:** Pick any component guide from the index below.
+2. **Object Tree & Doc Map:** Use the [Object Tree & Documentation Map](OBJECT-MAP.md) to look up any `$ctx->...` lazy-load path and its guide.
+3. **Hands-On Tutorial:** Build a working modular monolith step by step with the [Example Application Guide](EN/EN.Misk-Example-App_Guide.md).
+4. **Deep Dive:** Pick any component guide from the index below.
 
 ---
 

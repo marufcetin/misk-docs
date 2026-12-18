@@ -11,8 +11,8 @@
 
 `Misk::Auth`, uygulamanın tüm rollerinde (`Admin`, `API`, `CLI`, `Site`) kullanılan ortak kimlik doğrulama, token, HS256 JWT, sabit-zamanlı karşılaştırma ve brute-force kilit motorudur.
 
-* **Kimlik Bilgisi Doğrulama:** Admin doğrulama için `Misk::DB::AmberDB::Auth` üzerinden `user_account` tablosunu ve `Misk::Service::Crypt->verify_password` doğrulamasını kullanılır. Member doğrulama için `member_account` tablosu kullanılır.
-* **Dosya Tabanlı Bilet / Token:** `Misk::Service::Token` üzerinden `.amberdb/token/` altında `cli_*.tok`, `admin_*.tok`, `api_*.tok`, `web_*.tok` dosyalarını yönetir.
+* **Kimlik Bilgisi Doğrulama:** Admin doğrulama için `$ctx->auth->db('admin')` üzerinden `user_account` tablosunu ve `$ctx->service->crypt->verify_password` doğrulamasını kullanır. Member doğrulama için `$ctx->auth->db('site')` üzerinden `member_account` tablosu kullanılır.
+* **Dosya Tabanlı Bilet / Token:** `$ctx->service->token` üzerinden `.amberdb/token/` altında `cli_*.tok`, `admin_*.tok`, `api_*.tok`, `web_*.tok` dosyalarını yönetir.
 * **HS256 JWT:** `config/api_secret.conf` (yoksa otomatik 64 hex karakterlik CSPRNG anahtar oluşturur) ile HMAC-SHA256 JWT üretir ve doğrular.
 * **Brute-Force Kilidi:** `.amberdb/lock/` altında IP veya anahtar bazlı hatalı giriş sayaçlarını tutar.
 
@@ -36,12 +36,15 @@ $auth->reset(); # $ctx->reset_request() tarafından otomatik çağrılır
 
 ---
 
-## 3. Kullanıcı Doğrulama ve Adaptör Erişimi
+## 3. Rol Bazlı Doğrulama, Oturum Bağlama ve Adaptör Erişimi
 
 | Metot | İmza | Dönüş / Açıklama |
 |---|---|---|
-| `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Parolayı doğrular ve kullanıcı hashref'ini (`user`, `name`, `email`, `auth`, `branch`, `mods`, vb. — `pass` hariç) döner; başarısızsa `undef`. `min_auth => N` verilirse `$user_info->{auth} >= N` şartını denetler |
-| `db` | `$auth->db` | Lazy `Misk::DB::AmberDB::Auth` adaptörünü döner (`create_user`, `update_user`, `get_user`, `delete_user`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists` vb. — bkz. [Misk::DB Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)) |
+| `table_for_role` | `$auth->table_for_role([$role])` | `$role` için auth tablosunu çözer (`admin`/`api`/`cli` → `user_account`, `site` → `member_account` veya `$cfg->{auth_tables}->{$role}`); rol eksik veya bilinmiyorsa `croak` fırlatır |
+| `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Rolün tablosunda (`role => ...`) parolayı doğrular ve kullanıcı hashref'ini (`pass`/`password` hariç) döner; başarısızsa `undef`. `min_auth => N` verilirse `$user_info->{auth} >= N` şartını denetler |
+| `authenticate_role` | `$auth->authenticate_role($role, %opts)` | Birleşik rol doğrulaması: `api` (Bearer JWT / dosya token, opsiyonel `verify_user => 1`), parola girişi (`user`/`password`), token (`token`) veya aktif rol bazlı `Misk::Session` (`$ctx->{"${role}_session"}`) |
+| `bind_session` | `$auth->bind_session($role, $identity)` | Doğrulanmış kimliği `$ctx->{"${role}_session"}` ve `$ctx->{session}` içine bağlar (aktif session ID varsa `sess_db`'ye de yazar) |
+| `db` | `$auth->db([$role])` | Rol bazlı lazy `Misk::DB::AmberDB::Auth` adaptörünü döner (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists` vb. — bkz. [Misk::DB Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)) |
 
 ---
 

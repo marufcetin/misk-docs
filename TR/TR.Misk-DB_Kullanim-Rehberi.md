@@ -53,34 +53,29 @@ my $server = $db->server;      # Misk::DB::AmberDB::Server
 
 ## 3. `Misk::DB::AmberDB::Auth` (`$db->auth`)
 
-`Misk::Auth`, `Misk::Apps::Admin`, `Misk::Apps::API` ve `Misk::Apps::CLI` tarafından kullanılan kullanıcı hesabı, özel anahtar (`privatekey`), IP beyaz listesi ve şube (`section`) veritabanı adaptörüdür.
+`Misk::Auth`, `Misk::Apps::Admin`, `Misk::Apps::API`, `Misk::Apps::Site` ve `Misk::Apps::CLI` tarafından kullanılan salt-okunur kimlik doğrulama, özel anahtar (`privatekey`), IP beyaz listesi ve şube (`section`) veritabanı adaptörüdür. Kullanıcı/üye hesap CRUD işlemleri uygulamanın domain katmanında (ör. `Manage::`) yer alır.
 
-### Varsayılan Tablolar ve Seçenekler
+### Rol Bazlı Tablolar ve Seçenekler
 
-* `user_table => 'user_account'` (alanlar: `user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tcno`, `mods`, `date`, `member`, `unit`, `job`, `career`)
-* `ip_table => 'website_iptrue'`
-* `section_table => 'section_datas'`
+* `role => 'admin' | 'site' | 'api' | 'cli'` (veya açıkça `user_table => '...'`; `role` eksikse veya bilinmiyorsa varsayılan tabloya düşmez, hata fırlatır):
+  * `admin` / `api` / `cli` → `user_account` (`user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tcno`, `mods`, `date`, `member`, `unit`, `job`, `career`)
+  * `site` → `member_account` (`id`, `password`, `fullname`, `contact`, `email`, `title`, `mobile`, `create_date`, `status`, `username`, `personal_info`, `extra_info`, `editor_note`, `tags`, `reference_id`, `id_no`)
+* `ip_table => 'website_iptrue'` (`ip_id`, `statu`, `user`)
+* `section_table => 'section_datas'` (`id`, `name`, `user_id`, `type`, `status`, `member_id`)
 * `tier => 'r0'` (varsayılan kalıcı disk)
 
 ### Metot Referansı
 
 | Kategori | Metotlar |
 |---|---|
-| Kullanıcı CRUD & Parola | `create_user(\%data \| %data)`, `get_user($username)`, `user_exists($username)`, `update_user($username, \%patch)`, `set_password($username, $password)`, `delete_user($username)`, `authenticate($username, $password)` (`auth == '0'` pasif kullanıcıları reddeder; başarılıysa `pass` alanını silip hashref döner) |
-| Kurumsal Özel Anahtar (`privatekey`) | `get_private_key()`, `set_private_key($key)`, `verify_private_key($pos1, $char1, $pos2, $char2)` (`privatekey` kayıtlı değilse `1` döner; 1-indeksli konum karakterlerini denetler) |
+| Kimlik Okuma & Doğrulama | `get_user($username)` (kolonları ilgili tablo şemasından dinamik eşler), `authenticate($username, $password)` (`user_account` için `auth == '0'`, `member_account` için `status != '1'` kayıtları reddeder; başarılıysa `pass`/`password` alanını silip hashref döner) |
+| Kurumsal Özel Anahtar (`privatekey`) | `get_private_key()`, `verify_private_key($pos1, $char1, $pos2, $char2)` (`privatekey` kayıtlı değilse `1` döner; 1-indeksli konum karakterlerini denetler) |
 | IP Beyaz Listesi | `is_ip_allowed($ip)`, `allow_ip($ip, [$user, $ts])`, `revoke_ip($ip)` |
 | Şube / Bölüm (`section`) | `section_exists($id)`, `get_section($id)` (`{ id, name }`), `list_sections()` (`[ { id, name }, ... ]`) |
 
 ```perl
+my $db      = Misk::DB->new( driver => 'AmberDB', dbase_dir => $dir, role => 'admin' );
 my $auth_db = $db->auth;
-
-$auth_db->create_user(
-    user     => 'alice',
-    password => 'GucluParola123',
-    name     => 'Alice',
-    auth     => 9,
-    branch   => 'center',
-);
 
 my $info = $auth_db->authenticate('alice', 'GucluParola123');
 ```

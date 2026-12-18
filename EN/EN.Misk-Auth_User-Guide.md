@@ -11,8 +11,8 @@
 
 `Misk::Auth` is the shared authentication, token, HS256 JWT, constant-time comparison, and brute-force lock engine used across all application roles (`Admin`, `API`, `CLI`, `Site`).
 
-* **Credential Verification:** Admin authentication uses the `user_account` table via `Misk::DB::AmberDB::Auth` and `Misk::Service::Crypt->verify_password`. Member authentication uses the `member_account` table.
-* **File-Based Tickets / Tokens:** Manages `cli_*.tok`, `admin_*.tok`, `api_*.tok`, and `web_*.tok` files under `.amberdb/token/` via `Misk::Service::Token`.
+* **Credential Verification:** Admin authentication uses the `user_account` table via `$ctx->auth->db('admin')` and `$ctx->service->crypt->verify_password`. Member authentication uses the `member_account` table via `$ctx->auth->db('site')`.
+* **File-Based Tickets / Tokens:** Manages `cli_*.tok`, `admin_*.tok`, `api_*.tok`, and `web_*.tok` files under `.amberdb/token/` via `$ctx->service->token`.
 * **HS256 JWT:** Generates and verifies HMAC-SHA256 JWTs using `config/api_secret.conf` (if missing, automatically generates a 64-hex-character CSPRNG key).
 * **Brute-Force Lock:** Maintains IP- or key-based failed login counters under `.amberdb/lock/`.
 
@@ -36,12 +36,15 @@ $auth->reset(); # automatically called by $ctx->reset_request()
 
 ---
 
-## 3. User Authentication and Adapter Access
+## 3. Role-Based Authentication, Session Binding, and Adapter Access
 
 | Method | Signature | Return / Description |
 |---|---|---|
-| `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Verifies the password and returns the user hashref (`user`, `name`, `email`, `auth`, `branch`, `mods`, etc. — excluding `pass`); `undef` on failure. If `min_auth => N` is given, enforces `$user_info->{auth} >= N` |
-| `db` | `$auth->db` | Returns the lazy `Misk::DB::AmberDB::Auth` adapter (`create_user`, `update_user`, `get_user`, `delete_user`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists`, etc. — see [Misk::DB Guide](EN.Misk-DB_User-Guide.md)) |
+| `table_for_role` | `$auth->table_for_role([$role])` | Resolves the auth table for `$role` (`admin`/`api`/`cli` → `user_account`, `site` → `member_account`, or `$cfg->{auth_tables}->{$role}`); croaks if `$role` is missing or unknown |
+| `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Verifies the password against the role's table (`role => ...`) and returns the user hashref (excluding `pass`/`password`); `undef` on failure. If `min_auth => N` is given, enforces `$user_info->{auth} >= N` |
+| `authenticate_role` | `$auth->authenticate_role($role, %opts)` | Unified role authentication: `api` (Bearer JWT / file token, optional `verify_user => 1`), password login (`user`/`password`), token (`token`), or active role-scoped `Misk::Session` (`$ctx->{"${role}_session"}`) |
+| `bind_session` | `$auth->bind_session($role, $identity)` | Binds an authenticated identity into `$ctx->{"${role}_session"}` and `$ctx->{session}` (persisting to `sess_db` when a session ID is active) |
+| `db` | `$auth->db([$role])` | Returns the lazy role-scoped `Misk::DB::AmberDB::Auth` adapter (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists`, etc. — see [Misk::DB Guide](EN.Misk-DB_User-Guide.md)) |
 
 ---
 
