@@ -1,6 +1,6 @@
 # Misk::CLI Kapsamlı Kullanım Rehberi
 
-**Son Güncelleme:** 2026-12-15 | **Framework:** Misk Framework v4 | **Yazar:** Maruf Çetin
+**Son Güncelleme:** 2026-12-20 | **Framework:** Misk Framework v4 | **Yazar:** Maruf Çetin
 
 ---
 
@@ -37,7 +37,7 @@
 10. [Örnek Kullanım Senaryoları](#10-örnek-kullanım-senaryoları)
     - [Senaryo 1: Tekrarlayan Arka Plan Görevi (Cron / Batch)](#senaryo-1-tekrarlayan-arka-plan-görevi-cron--batch)
     - [Senaryo 2: Etkileşimli Kurulum ve Bakım Sihirbazı](#senaryo-2-etkileşimli-kurulum-ve-bakım-sihirbazı)
-    - [Senaryo 3: Merkezi Görev Yürütücü (`bin/cli.pl` + `Domain::CLI`)](#senaryo-3-merkezi-görev-yürütücü-binclipl--domaincli)
+    - [Senaryo 3: Domain CLI Controller (`{Domain}::Controller::CLI*`) ve `misk exec`](#senaryo-3-domain-cli-controller-domaincontrollercli-ve-misk-exec)
 11. [Kodlama Standartları ve En İyi Uygulamalar](#11-kodlama-standartları-ve-en-iyi-uygulamalar)
 12. [Hızlı Başvuru ve Metot Tablosu (Cheat Sheet)](#12-hızlı-başvuru-ve-metot-tablosu-cheat-sheet)
 
@@ -178,6 +178,8 @@ my $ctx = Misk::Apps::CLI->new(
         '--file=data.csv --batch=1000',
         'file=data.csv --force',
     ],
+    domain      => 'catalog',                # Opsiyonel: $ctx->controller() için hedef domain
+    session     => 1,                        # Opsiyonel: CLI oturumunu ($ctx->sess) başlatır
     auth        => { token => 1 },           # Opsiyonel güvenlik doğrulama kuralı
 );
 ```
@@ -211,6 +213,12 @@ my $ctx = Misk::Apps::CLI->new(
 | `$ctx->util->file` | Obje (`Misk::Util::File`) | Dosya sistemi ve dizin yönetim yardımcısı (`$ctx->file`). |
 | `$ctx->crypt` | Obje (`Misk::Service::Crypt`)| Kriptografi, şifreleme ve parola denetim servisi. |
 | `$ctx->log` | Obje (`Misk::Core::Log`) | Loglama altyapısı. |
+| `$ctx->msg` | Obje (`Misk::Core::Message`) | İstek/komut bazlı tipli mesaj tamponu (`error`, `warn`, `info`, `success`, `has_error`, `text`). |
+| `$ctx->auth` | Obje (`Misk::Auth`) | Kimlik doğrulama, token/JWT ve yetki kontrolü (`$ctx->auth->permission`). |
+| `$ctx->sess` | Obje (`Misk::Session`) | Opsiyonel CLI oturum ve kilit yönetimi (`session => 1`). |
+| `$ctx->domain` | Obje (`Misk::Core::Domain`) | Domain içi (`inside`) ve domain dışı (`outside`) katman erişimi. |
+| `$ctx->controller([$dom [, $mod]])` | Obje (`{Domain}::Controller::CLI*`) | HTTP veya Router olmadan domain CLI controller nesnesini yükler ve döner. |
+| `$ctx->util->json` | Obje (`Misk::Util::JSON`) | `JSON::XS` öncelikli JSON serileştirme/çözme yardımcısı. |
 | `$ctx->math` | Obje (`Misk::Util::Math`) | Sayısal ve matematiksel yardımcılar. |
 | `$ctx->date` | Hashref | Güncel tarih/saat alanları (`year`, `month`, `day`, `short`, `day_id`, vb.). |
 
@@ -831,85 +839,110 @@ $ctx->page_foot();
 
 ---
 
-### Senaryo 3: Merkezi Görev Yürütücü (`bin/cli.pl` + `Domain::CLI`)
+### Senaryo 3: Domain CLI Controller (`{Domain}::Controller::CLI*`) ve `misk exec`
 
-Onlarca ayrı betik yerine tüm etki alanı (domain) komutlarını tek bir merkezden yürüten kurumsal görev yöneticisi:
+Misk'te CLI **web gibi davranmaya zorlanmaz**: `Router`, `$web`, `page_head` veya `page_foot` kullanmak zorunda değildir. Buradaki amaç, bir terminal betiğinin veya cron görevinin **veritabanı tablolarını veya iç saklama detaylarını bilmeden** hem Misk nesne ağacına (`$ctx->auth`, `$ctx->sess`, `$ctx->msg`, `$ctx->log`, `$ctx->util->json`) hem de domain ağacına (`inside()` / `outside()`) erişebilmesidir.
 
-#### `bin/cli.pl` (Merkezi Görev Koşucusu)
+Bu nedenle iki doğal kullanım yan yana desteklenir:
+1. **Bağımsız betik (`bin/*.pl`):** `domain => 'catalog'` verilerek doğrudan `$cli->controller->metod()` çağrılır.
+2. **Merkezi görev çalıştırıcı (`bin/misk exec`):** Her projede ayrı bir `bin/cli.pl` tutmak yerine `perl bin/misk exec --dom=... --op=...` kullanılır.
+
+#### Adım 1 — Domain CLI Controller (`lib/Catalog/Controller/CLICatalog.pm`)
+
+`SiteCatalog`, `AdminCatalog` ve `APICatalog` ile aynı isimlendirme sözleşmesini izler. `Misk::Core::Domain::inside()` çağıran paketin adını okuduğu için bu sınıfın içinden `inside('model/...')` ve `inside('infra/...')` doğrudan çalışır; başka bir domain'in herkese açık aksiyonuna ise `outside('domain/action')` ile ulaşılır.
+
 ```perl
-#!/usr/bin/env perl
-use FindBin qw($Bin);
-
-use lib ( -d "$Bin/lib" ? "$Bin/lib" : "$Bin/../lib" );
+package Catalog::Controller::CLICatalog;
 
 use Misk::Pragma;
-use Misk::Apps::CLI;
-
-my $ctx = Misk::Apps::CLI->new(
-    title       => 'Misk Framework CLI Task Runner',
-    description => "Domain modüllerinin <Modul>::CLI action'larını çalıştırır.\n"
-                 . "Ek seçenekler modüle \$ctx->{cli}->{opts} ve \$ctx->options ile iletilir.",
-    options     => [
-        'mod=s' => 'Çalıştırılacak modül anahtarı (Örn: catalog, member, billing)',
-        'op=s'  => 'Modül action metodu (Örn: sync, cleanup, varsayılan: main_index)',
-    ],
-    required => ['mod'],
-    defaults => { op => 'main_index' },
-    args     => 'mod=<ModulAdi> op=<IslemAdi> [param=deger ...]',
-    examples => [
-        '--mod=catalog --op=sync',
-        'mod=member op=cleanup days=30',
-    ],
-);
-
-my $cli = $ctx->cli;
-my $opt = $ctx->options;
-my $run = $ctx->run;
-
-$ctx->header();
-
-my $mod = $opt->{mod} // $cli->opt('mod') // '';
-my $op  = $opt->{op}  // $cli->opt('op')  // 'main_index';
-
-my $class_mod = ucfirst($mod) . "::CLI";
-
-if ( $run->is_module($class_mod) ) {
-    $ctx->page_head("CLI Executing: $class_mod -> $op");
-    $run->call_action( $class_mod, $op );
-    $ctx->page_foot();
-}
-else {
-    $ctx->cli_error("Belirtilen CLI modülü yüklenemedi: $mod ($class_mod)");
-}
-
-$run->do_exit( undef, 0 );
-```
-
-#### `lib/Catalog/CLI.pm` (Etki Alanı CLI Modülü)
-```perl
-package Catalog::CLI;
-use Misk::Pragma;
+use Misk::Apps;
 
 sub new {
     my ( $class, $ctx ) = @_;
     return bless { ctx => $ctx }, $class;
 }
 
+# Örnek 1: Domain içi model + dış servis (infra) + mesaj tamponu
 sub sync {
-    my ($self) = @_;
-    my $ctx    = $self->{ctx} // Misk::Apps->instance();
-    my $gui    = $ctx->gui;
-    my $limit  = $ctx->{cli}->{opts}->{limit} // 100;
+    my ( $self, $limit ) = @_;
+    my $ctx     = $self->{ctx} // Misk::Apps->instance();
+    my $Product = $ctx->domain->inside('model/product');
+    my $Webbot  = $ctx->domain->inside('infra/webbot');
 
-    $gui->section("Katalog Senkronizasyonu Başlatıldı");
-    $gui->kv( "Limit" => $limit );
+    $limit //= $ctx->opt('limit') // 100;
 
-    # Katalog modelini çağır...
-    $gui->status_ok("Katalog başarıyla senkronize edildi.");
+    if ( $limit <= 0 ) {
+        $ctx->msg->error('Limit pozitif bir sayı olmalıdır.');
+        return 0;
+    }
+
+    my $count = $Product->count_active();
+    $ctx->cli->say("Aktif ürün: $count (limit: $limit, webbot: " . ref($Webbot) . ")");
+    $ctx->msg->success('Senkronizasyon tamamlandı.');
+    return 1;
+}
+
+# Örnek 2: Başka bir domain'in Action katmanını çağırma (outside)
+sub notify_member {
+    my ( $self, $member_id, $subject ) = @_;
+    my $ctx  = $self->{ctx} // Misk::Apps->instance();
+    my $Comm = $ctx->domain->outside('member/communication');
+
+    # Yetki kontrolü gerekiyorsa CLI'de de aynı Auth kuralı çalışır
+    $ctx->auth->permission( 7, 'cli' );
+
+    return $Comm->send_notice( $member_id, $subject );
 }
 
 1;
 ```
+
+> **Not:** Farklı bir controller adı kullanmak isterseniz domain `Manifest.pm` dosyasında `controller => { cli => { custom => 'Custom' } }` tanımı yapabilirsiniz. Bu durumda `$cli->controller('custom')` veya `--mod=custom` ifadesi `Catalog::Controller::CLICustom` sınıfını yükler.
+
+#### Adım 2 — Bağımsız Betikten Çağırma (`bin/catalog_sync.pl`)
+
+```perl
+#!/usr/bin/env perl
+use FindBin qw($Bin);
+use lib ( -d "$Bin/lib" ? "$Bin/lib" : "$Bin/../lib" );
+
+use Misk::Pragma;
+use Misk::Apps::CLI;
+
+my $cli = Misk::Apps::CLI->new(
+    domain  => 'catalog',
+    options => [ 'limit|l=i' => 'İşlenecek maksimum kayıt' ],
+    defaults => { limit => 100 },
+);
+
+my $ok = $cli->controller->sync( $cli->opt('limit') );
+if ( !$ok || $cli->msg->has_error ) {
+    print STDERR "ERROR: " . $cli->msg->text( 'error', "\n" ) . "\n";
+    $cli->run->do_exit( undef, 1 );
+}
+
+$cli->run->do_exit( undef, 0 );
+```
+
+#### Adım 3 — Merkezi `misk exec` Komutuyla Çağırma
+
+Proje içinde ayrı bir `bin/cli.pl` yazmaya gerek kalmadan doğrudan framework aracıyla çalıştırılır:
+
+```bash
+# Temel kullanım (proje kök dizininden)
+perl bin/misk exec --dom=catalog --op=sync --root=.
+
+# Ek konumsal argümanlar ve özel controller eki (--mod)
+perl bin/misk exec --dom=catalog --mod=custom --op=rebuild --root=/var/www/app 2026
+
+# Opsiyonel kimlik doğrulama ve oturum ile
+perl bin/misk exec --dom=catalog --op=notify_member --root=. --user=alice --pass=Secret123! --session 42 "Bilgilendirme"
+```
+
+`misk exec` davranış kuralları:
+- `--root` altındaki `lib/init.pl` (varsa) veya `lib/` yolunu yükleyip `Misk::Core->boot( http_mode => 'cli', ... )` çalıştırır.
+- `--dom` veya `--op` eksikse kullanım bilgisini gösterip çıkış kodu `2` ile çıkar.
+- Controller/aksiyon hatası veya `$cli->msg->has_error` durumunda hata mesajını `STDERR`'e basıp çıkış kodu `1` döner; başarıda `0` döner.
 
 ---
 
@@ -954,6 +987,7 @@ sub sync {
 | `options()` | Erişimci | Ayrıştırılmış tüm seçenekleri hashref olarak döner |
 | `opt($name)` | Erişimci | Belirtilen seçeneğin değerini döner |
 | `args()` | Erişimci | Kalan konumsal argüman listesini döner |
+| `controller([$dom [, $mod]])` | Metot | `{Domain}::Controller::CLI*` nesnesini yükler ve döner |
 | `header(%opts)` | Metot | Kod sayfası ve akış kodlamasını ayarlar |
 | `page_head([$title])` | Metot | Üst başlık bandını basar (yalnızca 1 kez) |
 | `page_foot()` | Metot | Çalışma süresi altlığını basar (yalnızca 1 kez) |
@@ -1006,10 +1040,11 @@ sub sync {
 
 ### Çerçeve Komutu: `bin/misk`
 
-Komutlar: `server`, `daemon`, `worker`, `version`, `info`, `check`, `help` (komut verilmezse `help` çalışır).
+Komutlar: `server`, `daemon`, `worker`, `exec`, `version`, `info`, `check`, `help` (komut verilmezse `help` çalışır).
 
 ```bash
 perl bin/misk server app.psgi -p 5000             # HTTP/1.1 PSGI uygulama sunucusu (bkz. Server rehberi)
+perl bin/misk exec --dom=catalog --op=sync --root=.  # {Domain}::Controller::CLI* aksiyonu çalıştırır
 perl bin/misk version                             # Misk ve Perl sürümünü gösterir
 perl bin/misk info                                # Framework yolu ve sürümü
 perl bin/misk check                               # Tüm Misk modüllerinin yüklenebilirliğini denetler

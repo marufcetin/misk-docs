@@ -28,7 +28,7 @@ Site rolünü diğer rollerden ayıran başlıca sorumluluklar:
 - **Varsayılan Rol:** `PATH_INFO`, `?role=` veya `MISK_ROLE` tanımlı değilse her web isteği otomatik olarak `site` rolüne düşer.
 - **Ziyaretçi & Üye Oturumu:** `site` oturumunu (`site_sess_id`) yükler ve üye çerez doğrulamasını (`cookie_pass`) çalıştırır.
 - **Kurumsal / SEO / Tema Hazırlığı:** `corporate` ve `meta` ayarlarını, domain manifest `url->{site}` haritalarını ve `Misk::Template::Slot` widget yapısını otomatik hazırlar. (Para birimi gibi e-ticarete özgü ayarlar Misk çekirdeğinde sabitlenmez; ilgili domain manifest/konfigürasyonundan gelir.)
-- **CGI Zaman Aşımı:** `Misk::Apps->run( http_mode => 'cgi' )` altında `site` istekleri 15 saniyelik güvenlik `alarm()` korumasına tabidir.
+- **CGI Zaman Aşımı:** `Misk::Apps->dispatch( http_mode => 'cgi' )` altında `site` istekleri 15 saniyelik güvenlik `alarm()` korumasına tabidir.
 
 ---
 
@@ -97,9 +97,9 @@ Web sitelerindeki modüler alanlar (üst menü, sepet özeti, kampanya bloğu, f
 |---|---|---|
 | `page_head()` | `$ctx->web->page_head()` | HTTP başlıklarını, SEO meta etiketlerini ve tema üst iskeletini (`header`) basar |
 | `page_foot()` | `$ctx->web->page_foot()` | Tema alt iskeletini (`footer`) basar ve yanıt akışını kapatmaya hazırlar |
-| `site_error($msg)` | `$ctx->site_error($msg)` | Kullanıcı dostu hata şablonunu basıp isteği sonlandırır (`do_exit`) |
+| `site_error($msg)` | `$web->error($msg)` | Kullanıcı dostu hata şablonunu basıp isteği sonlandırır (`do_exit`) |
 | `form_error($mod, $op, $msg)` | `$ctx->form_error(...)` | Form doğrulama hatalarını ilgili modül/aksiyon bağlamında gösterir |
-| `del_confirm(...)` | `$ctx->del_confirm(...)` | Silme veya kritik işlem öncesi standart onay kutusunu üretir |
+| `del_confirm(...)` | `$web->confirm(...)` | Silme veya kritik işlem öncesi standart onay kutusunu üretir |
 
 ---
 
@@ -137,7 +137,7 @@ sub show {
     my $id   = $web->param('id');
     my $item = $ctx->adb->read_id( 'products', $id, { deflate => 1 } );
 
-    $ctx->site_error('Urun bulunamadi') unless $item;
+    $web->error('Urun bulunamadi') unless $item;
 
     my $seo = $web->seo();
     $seo->set_metatag(
@@ -164,9 +164,9 @@ sub show {
 |---|---|---|
 | `Misk::Apps->new( role => 'site' )` | Yapılandırıcı | Site bağlamını (`Misk::Apps::Site`) kurar ve `_init_loading()` çalıştırır |
 | `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Metot | Site üst ve alt yerleşim şablonlarını basar |
-| `$ctx->site_error($message)` | Metot | Hata ekranı basar ve isteği sonlandırır |
+| `$web->error($message)` | Metot | Hata ekranı basar ve isteği sonlandırır |
 | `$ctx->form_error($mod, $op, $message)` | Metot | Form hata mesajı gösterir |
-| `$ctx->del_confirm(...)` | Metot | Onay isteme bileşeni üretir |
+| `$web->confirm(...)` | Metot | Onay isteme bileşeni üretir |
 | `$ctx->web->is_mobile()` | Erişimci | İstemcinin mobil cihaz olup olmadığını döner |
 | `$ctx->web->init_theme('site')` | Metot | Aktif veya `?preview=1&theme=` temasını yükler |
 | `$ctx->web->seo()` | Erişimci | `Misk::Web::SEO` nesnesini döner |

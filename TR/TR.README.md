@@ -27,9 +27,10 @@ Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavu
 | **[Modüler Monolit Rehberi](TR.Misk-Moduler-Monolit_Rehberi.md)** | Domain bazlı modüler monolit yapısı, `Manifest` ve domain keşfi. |
 | **[Uygulama Katmanı (`Misk::Apps`) Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)** | Ortak uygulama yaşam döngüsü (`$msk` vs `$ctx`), tekil `app.cgi` / `app.psgi` ön denetleyicisi, `.htaccess`, `resolve_role`, `dispatch`, `run` ve `reset_request`. |
 | **[Site Uygulaması (`Misk::Apps::Site`) Rehberi](TR.Misk-Apps-Site_Kullanim-Rehberi.md)** | Halka açık web sitesi rolü, `site_sess_id` oturumu, tema/mobil algılama, slot/widget, `maintenance.flag` (503) ve SEO entegrasyonu. |
-| **[Admin Paneli (`Misk::Apps::Admin`) Rehberi](TR.Misk-Apps-Admin_Kullanim-Rehberi.md)** | Yönetici paneli rolü, token/çerez kimlik doğrulama, `privatekey`, IP/brute-force kilidi, `no_write`, `user_permission` ve şube/yıl yönetimi. |
-| **[API Uygulaması (`Misk::Apps::API`) Rehberi](TR.Misk-Apps-API_Kullanim-Rehberi.md)** | JSON REST & Core API, HS256 JWT (`api_login`/`authenticate`), `api_public`, `{Domain}::API::{Mod}`, `$http->content()` ve `api_ok`/`json_ok`. |
+| **[Admin Paneli (`Misk::Apps::Admin`) Rehberi](TR.Misk-Apps-Admin_Kullanim-Rehberi.md)** | Yönetici paneli rolü, token/çerez kimlik doğrulama, `privatekey`, IP/brute-force kilidi, `no_write`, `$auth->permission` ve şube/yıl yönetimi. |
+| **[API Uygulaması (`Misk::Apps::API`) Rehberi](TR.Misk-Apps-API_Kullanim-Rehberi.md)** | JSON REST & Core API, HS256 JWT (`api_login`/`authenticate`), `api_public`, `{Domain}::Controller::API{Mod}`, `$http->content()` ve `api_ok`/`json_ok`. |
 | **[Çekirdek Katman (`Misk::Core`) Rehberi](TR.Misk-Core_Kullanim-Rehberi.md)** | Kalıcı çekirdek motoru (`Misk::Core`), `Config`, `Log`, `Event`, `Job`, `Queue`, `Worker`, `Cron`, `Daemon` ve `Instance` API referansı. |
+| **[Mesaj ve Log (`Misk::Core::Message` & `Log`) Rehberi](TR.Misk-Core-Message-Log_Kullanim-Rehberi.md)** | İstek bazlı tipli mesajlar (`$ctx->msg`), kalıcı loglama (`$ctx->log`), PSGI tampon sıfırlama, `$web->error` ve `$gui->print_say`. |
 | **[Arka Plan İşleme (`Daemon`, `Worker`, `Queue`, `Job`, `Cron`, `Event`) Rehberi](TR.Misk-Core-Daemon-Worker-Cron_Kullanim-Rehberi.md)** | Maildir + Base64-TSV kuyrukları, 5 alanlı takvim `Cron`, izole `Worker` tipleri, `Daemon` süpervizörü, `Event -> Queue` köprüsü ve `bin/misk daemon|worker`. |
 | **[Çalışma Zamanı (`Misk::Core::Runtime` & `Apps::Runtime`) Rehberi](TR.Misk-Core-Runtime_Kullanim-Rehberi.md)** | Dinamik modül yükleme (`use_module`, `call_action`), zamanlama (`run_time`, `benchmark`), dosya işlemleri ve `do_exit`. |
 | **[Yönlendirme ve Rota Sistemi](TR.Misk-Core-Routing_Sistem.md)** | URL yönlendirme (`Misk::Core::Router`), mod/op/id çözümleme, parametre kuralları ve SEO rota yapılandırması. |
@@ -53,6 +54,8 @@ Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavu
 | **[Yardımcı Araçlar (`Misk::Util`) Rehberi](TR.Misk-Util_Kullanim-Rehberi.md)** | `Misk::Util` yöneticisi ile `JSON`, `Math`, `Markdown`, `String`, `Hash`, `HTML`, `Random`, `Excel`, `File`, `XML`, `OS`, `Storage` ve `Validator` alt modülleri (otomatik XS/Pure-Perl geçişli). |
 | **[Girdi Doğrulayıcı (`Misk::Util::Validator`) Rehberi](TR.Misk-Util-Validator_Kullanim-Rehberi.md)** | Kural tabanlı girdi/parametre ve dosya yükleme doğrulaması (`text`, `safe`, `ascii`, `slug`, `int`, `float`, `email`, `validate_file`). |
 | **[CLI Komut Satırı Kullanım Rehberi](TR.Misk-CLI_Kullanim-Rehberi.md)** | Komut satırı altyapısı (`Misk::CLI`, `Misk::Apps::CLI`), konsol I/O, UTF-8/chcp, argüman ayrıştırma, terminal GUI ve cron görevleri. |
+| **[Statik Dosyalar (`Static`) Rehberi](TR.Misk-Apps-Static_Kullanim-Rehberi.md)** | Sıfır-Core ortak CGI/PSGI statik motoru (`Misk::HTTP::PSGI::Static`, `Misk::Apps::Static`), `config/static.conf`, ortak `.ban` kontrolü, `ETag`/`304`, seçici `gzip` ve dinamik `/robots.txt` + `robots_trap`. |
+| **[Test (`Misk::Apps::Test`) Rehberi](TR.Misk-Apps-Test_Kullanim-Rehberi.md)** | Standart test ortamı (`sandbox` vs `live`), `.sandbox/` izolasyonu, `.amberdb` vs `amberdb`, `role`/`package` uyumu, senkronize `no_write` ve `00-compile.t` timeout yalıtımı. |
 
 ---
 

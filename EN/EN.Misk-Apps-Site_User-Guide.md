@@ -28,7 +28,7 @@ Key responsibilities that distinguish the `site` role from other roles:
 - **Default Role:** If `PATH_INFO`, `?role=`, or `MISK_ROLE` is not set, every web request automatically falls back to the `site` role.
 - **Visitor & Member Session:** Loads the `site` session (`site_sess_id`) and runs member cookie verification (`cookie_pass`).
 - **Corporate / SEO / Theme Setup:** Automatically prepares `corporate` and `meta` settings, domain manifest `url->{site}` maps, and the `Misk::Template::Slot` widget structure. (E-commerce-specific settings such as currency are not hardcoded in the Misk core; they come from the relevant domain manifest/configuration.)
-- **CGI Timeout:** Under `Misk::Apps->run( http_mode => 'cgi' )`, `site` requests are protected by a 15-second safety `alarm()`.
+- **CGI Timeout:** Under `Misk::Apps->dispatch( http_mode => 'cgi' )`, `site` requests are protected by a 15-second safety `alarm()`.
 
 ---
 
@@ -97,9 +97,9 @@ Modular areas on websites (top menu, cart summary, campaign block, footer widget
 |---|---|---|
 | `page_head()` | `$ctx->web->page_head()` | Outputs HTTP headers, SEO meta tags, and the theme top layout (`header`) |
 | `page_foot()` | `$ctx->web->page_foot()` | Outputs the theme bottom layout (`footer`) and prepares to close the response stream |
-| `site_error($msg)` | `$ctx->site_error($msg)` | Renders the user-friendly error template and terminates the request (`do_exit`) |
+| `site_error($msg)` | `$web->error($msg)` | Renders the user-friendly error template and terminates the request (`do_exit`) |
 | `form_error($mod, $op, $msg)` | `$ctx->form_error(...)` | Displays form validation errors in the context of the relevant module/action |
-| `del_confirm(...)` | `$ctx->del_confirm(...)` | Generates a standard confirmation box before deletion or critical operations |
+| `del_confirm(...)` | `$web->confirm(...)` | Generates a standard confirmation box before deletion or critical operations |
 
 ---
 
@@ -137,7 +137,7 @@ sub show {
     my $id   = $web->param('id');
     my $item = $ctx->adb->read_id( 'products', $id, { deflate => 1 } );
 
-    $ctx->site_error('Product not found') unless $item;
+    $web->error('Product not found') unless $item;
 
     my $seo = $web->seo();
     $seo->set_metatag(
@@ -164,9 +164,9 @@ sub show {
 |---|---|---|
 | `Misk::Apps->new( role => 'site' )` | Constructor | Sets up the site context (`Misk::Apps::Site`) and runs `_init_loading()` |
 | `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Method | Outputs site header and footer layout templates |
-| `$ctx->site_error($message)` | Method | Outputs error screen and terminates the request |
+| `$web->error($message)` | Method | Outputs error screen and terminates the request |
 | `$ctx->form_error($mod, $op, $message)` | Method | Displays a form error message |
-| `$ctx->del_confirm(...)` | Method | Generates a confirmation prompt component |
+| `$web->confirm(...)` | Method | Generates a confirmation prompt component |
 | `$ctx->web->is_mobile()` | Accessor | Returns whether the client is a mobile device |
 | `$ctx->web->init_theme('site')` | Method | Loads the active or `?preview=1&theme=` theme |
 | `$ctx->web->seo()` | Accessor | Returns the `Misk::Web::SEO` object |

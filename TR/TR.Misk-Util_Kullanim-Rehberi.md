@@ -278,5 +278,6 @@ $os->stop_process( $pid, timeout => 3 );
 
 AmberDB bağımlılığı olmadan `Misk::Util::OS` üzerinde atomik dosya yazımı, kilitli TSV/satır ekleme ve çökme-güvenli (torn-tail korumalı) Base64-TSV journal akışı sağlar. `Misk::Util::File` (`read_file`, `write_file`, `read_csv`, `write_csv`, `add_line`), `Misk::Core::Log` ve `Misk::Core::Queue` bu katmanı kullanır.
 
-* **Ham & TSV İşlemleri:** `read_raw($path)`, `write_atomic($path, $data, \%opts)`, `escape_tsv_field`, `unescape_tsv_field`, `append_line($path, $line)`, `read_tsv($path)`, `write_tsv($path, \@rows)`.
-* **Base64-TSV Akışları (`.lock` sidecar kilitli):** `encode_row(\@cols)`, `decode_row($line)`, `encode_kv($k, $v)`, `decode_kv($line)`, `append($path, \@cols)`, `scan($path, \&cb)`, `read_all($path)`, `compact($path, \&filter)`, `rotate($path, $archive_dir)`.
+* **Ham & Düz Metin İşlemleri:** `read_raw($path)`, `write_atomic($path, $data, \%opts)`, `append_text($path, @fields)` (backslash kaçışsız düz tek-satır TSV; `Core::Log` gibi insan-okunur loglar içindir, geri çözülmez).
+* **Base64-TSV Akışları (`.lock` sidecar kilitli):** `encode_row(\@cols, $payload)`, `decode_row($line)`, `append_tsv($path, @entries, \%opts)` (`fsync`'li dayanıklı ekleme), `scan($path, \&cb)` (yarım satır / torn-tail korumalı).
+* **Dizin Sorumluluğu:** `Storage` dizin oluşturmaz; çağıran modül üst dizini önceden hazırlar. OO (`$ctx->util->storage->...`), sınıf metodu veya erken boot için doğrudan paket fonksiyonu olarak çağrılabilir.

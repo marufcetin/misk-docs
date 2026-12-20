@@ -132,7 +132,7 @@ Standard parameter format for HTML forms, environments without rewrite rules, an
 > **Important:** In direct calls to `app.cgi?...`, the role cannot be inferred from the URL path (`PATH_INFO`), so the default role is **`site`**. For API or Admin endpoints, explicitly include **`role=api`** / **`role=admin`** (see the [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md) and [API Guide](EN.Misk-Apps-API_User-Guide.md)).
 
 ### Apache `.htaccess` Regeneration
-`$rtr->write_htaccess()` automatically generates `.htaccess` rules at the installation root pointing to the single `app.cgi` front controller; no fallback to legacy `.pl` entrypoints is written.
+`Misk::Core::Router` is strictly read-only and does not write `.htaccess`. Application-level `.htaccess` generation (pointing to the single `app.cgi` front controller and routing static asset paths through its fast-path) lives in the app's `Manage` domain (`Manage::Model::Htaccess`, invoked via `perl bin/misk exec --dom=manage --op=set_htaccess --root=.`).
 
 ---
 

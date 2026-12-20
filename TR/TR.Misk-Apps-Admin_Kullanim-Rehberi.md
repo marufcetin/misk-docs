@@ -11,7 +11,7 @@
 2. [Admin Giriş Noktaları ve `dispatch('admin')` Akışı](#2-admin-giriş-noktaları-ve-dispatchadmin-akışı)
 3. [Kimlik Doğrulama: Oturum, Çerezler ve `privatekey`](#3-kimlik-doğrulama-oturum-çerezler-ve-privatekey)
 4. [Güvenlik Politikaları: IP Denetimi, Brute-Force Kilidi ve `no_write`](#4-güvenlik-politikaları-ip-denetimi-brute-force-kilidi-ve-no_write)
-5. [Modül ve İşlem Yetkilendirmesi (`authority` / `user_permission`)](#5-modül-ve-i̇şlem-yetkilendirmesi-authority--user_permission)
+5. [Modül ve İşlem Yetkilendirmesi (`authority` / `$auth->permission`)](#5-modül-ve-i̇şlem-yetkilendirmesi-authority--auth-permission)
 6. [Çoklu Şube (`section`) ve Mali Yıl (`year`) Yönetimi](#6-çoklu-şube-section-ve-mali-yıl-year-yönetimi)
 7. [Admin Yardımcı Metotları ve Çekirdek Select API](#7-admin-yardımcı-metotları-ve-çekirdek-select-api)
 8. [Örnek Admin Controller Modülü](#8-örnek-admin-controller-modülü)
@@ -26,7 +26,7 @@
 Admin rolüne özgü temel davranışlar:
 - **Zorunlu Kimlik Doğrulama:** `login` aksiyonları hariç her istekte `authenticate()` çalışır; doğrulanmamış kullanıcı login ekranına yönlendirilir.
 - **Varsayılan `no_write` Koruması:** Kimlik ve şube doğrulaması başarıyla tamamlanana kadar yazma işlemleri kilitlidir (`no_write = 1`).
-- **Zaman Aşımı Kısıtı Yoktur:** Büyük raporlar, toplu güncellemeler ve içe/dışa aktarımlar kesilmesin diye `Misk::Apps->run` `admin` rolünde `alarm()` uygulamaz.
+- **Zaman Aşımı Kısıtı Yoktur:** Büyük raporlar, toplu güncellemeler ve içe/dışa aktarımlar kesilmesin diye `Misk::Apps->dispatch` `admin` rolünde `alarm()` uygulamaz.
 
 ---
 
@@ -78,13 +78,13 @@ Bir istek şu şekillerde `admin` rolüne yönlenir:
 
 ---
 
-## 5. Modül ve İşlem Yetkilendirmesi (`authority` / `user_permission`)
+## 5. Modül ve İşlem Yetkilendirmesi (`authority` / $auth->permission)
 
-Yöneticilerin rol ve işlem düzeyindeki izinleri `user_permission($level)` ve `$ctx->{admin}->{authority}` üzerinden denetlenir:
+Yöneticilerin rol ve işlem düzeyindeki izinleri `$ctx->auth->permission($level, 'admin')` ve `$ctx->{admin}->{authority}` üzerinden denetlenir:
 
 ```perl
 # Örnek: Minimum yetki seviyesi kontrolü (yetersizse admin_error ile durur)
-Misk::Apps::Admin::user_permission(7);
+$ctx->auth->permission(7, 'admin');
 ```
 
 - Yalnızca okuma yetkisine sahip alt düzey kullanıcılar (`authority <= 1`) için `no_write` daima `1` kalarak veritabanı yazmaları çerçeve düzeyinde engellenir.
@@ -110,7 +110,7 @@ Kurumsal ve çok şubeli yapılarda `Misk::Apps::Admin` yerleşik şube/yıl ge�
 ### Yerleşik Yardımcılar
 - **`$ctx->web->page_head()` / `$ctx->web->page_foot()`:** Yönetici paneli üst/alt yerleşimini, menüleri ve `$tpl->{view}->{url}` (`manifest->{$dom}{url}{admin}`) adreslerini kurar.
 - **`$ctx->admin_error($message)`:** Standart admin hata mesajını basıp isteği sonlandırır (`do_exit`).
-- **`$ctx->del_confirm(...)`:** Kayıt silme işlemleri için onay diyalogu/sayfası üretir.
+- **`$web->confirm(...)`:** Kayıt silme işlemleri için onay diyalogu/sayfası üretir.
 
 ### Admin Core API (`/admin/core/api/select`)
 Admin formlarındaki AJAX otomatik tamamlama (autocomplete) ve dinamik açılır liste çağrıları için `Misk::Web::API->select('admin', $params)` servisi kullanılır:
@@ -133,7 +133,7 @@ my $ctx = Misk::Apps->new( role => 'admin' );
 
 sub form {
     # bu metod 9. seviye yetki gerektiriyorsa
-    $ctx->user_permission(9);
+    $ctx->auth->permission(9, 'admin');
 
     my $web  = $ctx->web;
     my $id   = $web->param('id');
@@ -160,9 +160,9 @@ sub form {
 | `login_form([$msg])` | Fonksiyon | Yönetici giriş sayfasını basar |
 | `login_action()` | Fonksiyon | Parola + `privatekey` + IP + lock doğrulaması yapıp token/çerez üretir |
 | `logout()` | Fonksiyon | Admin oturumunu ve çerezlerini sonlandırır |
-| `user_permission($level)` | Fonksiyon | Sayısal yetki seviyesi (`authority >= $level`) denetimi yapar |
+| `$ctx->auth->permission($level, 'admin')` | Fonksiyon | Sayısal yetki seviyesi (`authority >= $level`) denetimi yapar |
 | `$ctx->admin_error($msg)` | Metot | Admin hata sayfasını gösterip çıkar |
-| `$ctx->del_confirm(...)` | Metot | Silme onay bileşeni oluşturur |
+| `$web->confirm(...)` | Metot | Silme onay bileşeni oluşturur |
 | `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Metot | Admin arayüz başlık/altlık şablonlarını basar |
 | `check_section()` / `change_section()` | Fonksiyon | Çoklu şube ve mali yıl geçiş yönetimi |
 | `user_root($user)` | Fonksiyon | Yönetici kullanıcı kök yolunu (`.amberdb_members/$user`) AmberDB veri dizini olarak ayarlar |

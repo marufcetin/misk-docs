@@ -49,7 +49,7 @@ Thanks to this separation, the same business logic and controller modules run wi
 
 In Misk applications, legacy multi-CGI scripts (`index.pl`, `admin.pl`, `api.pl`, `image.pl`) have been removed. All web roles are served through **a single entry point**:
 
-- **CGI environment:** `app.cgi` → `Misk::Apps->run( http_mode => 'cgi' )`
+- **CGI environment:** `app.cgi` → `Misk::Apps->dispatch( http_mode => 'cgi' )`
 - **PSGI/Plack environment:** `app.psgi` → `Misk::Apps->resolve_role($env)` + `Misk::Apps->dispatch($role, ...)`
 
 ### Standard `app.cgi` Example
@@ -62,7 +62,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 use Misk::Apps;
 
-Misk::Apps->run( http_mode => 'cgi' );
+Misk::Apps->dispatch( http_mode => 'cgi' );
 ```
 
 ### Standard `app.psgi` Example
@@ -101,7 +101,7 @@ In Apache CGI setups, all incoming clean URLs (except static files) are routed t
 `Misk::Core::Router` can directly generate compatible `.htaccess` content based on project settings:
 
 ```perl
-$ctx->rtr->write_htaccess();
+perl bin/misk exec --dom=manage --op=set_htaccess --root=.
 ```
 
 Standard behavior:
@@ -149,24 +149,20 @@ All roles defined in `Misk::Apps` are stored in `%Misk::Apps::ROLES` (`%Misk::Ap
 
 ---
 
-## 5. Request Dispatch (`dispatch`) and CGI Runner (`run`)
+## 5. Request Dispatch (`dispatch`)
 
-### `Misk::Apps->run( http_mode => 'cgi' )`
+### `Misk::Apps->dispatch( http_mode => 'cgi' )` / `Misk::Apps->dispatch($role, %opts)`
 Executes the single-line CGI front controller flow:
 1. Initializes the core context via `Misk::Core->boot( http_mode => 'cgi' )`.
-2. Resolves the role via `resolve_role(\%ENV)`.
+2. Resolves the role via `resolve_role(\%ENV)` (or uses the explicit `$role` argument).
 3. Sets the role-based CGI safety timeout (`alarm`):
    - `static`: **5 seconds**
    - `site`: **15 seconds**
    - `admin` and `api`: No default alarm applied (long-running reports, imports/exports, or API operations are not interrupted).
-4. Calls `dispatch($role, http_mode => 'cgi', env => \%ENV, msk => $msk)`.
-5. Completes the `do_exit()` / `finalize()` flow if the response has not yet been terminated.
-
-### `Misk::Apps->dispatch($role, %opts)`
-Instantiates the corresponding application class (`$ctx = Misk::Apps::<Role>->new(...)`) based on the resolved role, evaluates router (`$ctx->rtr->router()`) results, and executes the target action:
+4. Instantiates the corresponding application class (`$ctx = Misk::Apps::<Role>->new(...)`), evaluates router (`$ctx->rtr->router()`) results, and executes the target action:
 - **`static`:** `Misk::Apps::Static->handle_image($ctx, %opts)` (serves files/ETag/304 without session or template overhead).
 - **`admin`:** Requires `Misk::Apps::Admin::authenticate()` for non-`login` requests; then dispatches to `{Domain}::Controller::Admin{Mod}` or `Misk::Apps::Admin`.
-- **`api`:** Routes to `/api/core/api/<service>`, `/api/login`, or `{Domain}::API::{Mod}`; enforces Bearer JWT authentication (`Misk::Apps::API::authenticate()`) unless permitted by manifest `api_public`.
+- **`api`:** Routes to `/api/core/api/<service>`, `/api/login`, or `{Domain}::Controller::API{Mod}`; enforces Bearer JWT authentication (`Misk::Apps::API::authenticate()`) unless permitted by manifest `api_public`.
 - **`site`:** After checking the maintenance flag (`maintenance.flag` → HTTP `503`), dispatches to `{Domain}::Controller::Site{Mod}` or `Misk::Apps::Site`.
 - **`cli`:** Returns the `Misk::Apps::CLI` context.
 
@@ -205,7 +201,7 @@ All `Misk::Apps::*` subclasses (`Site`, `Admin`, `API`, `CLI`, `Static`, `Test`)
 | `$ctx->sess` | `Misk::Session` | Session, CSRF, and action lock manager |
 | `$ctx->session` | Hashref | Loaded active session data hashref (`$ctx->{session}`) |
 | `$ctx->auth` | `Misk::Auth` | User password verification, login lock, and JWT/token service |
-| `$ctx->error` | Hashref | Request error state accessor (`$ctx->error('message')` / `$ctx->{error}`) |
+| `$ctx->msg` | `Misk::Core::Message` | Request-scoped typed message buffer (`error`, `warn`, `info`, `success`, `has_error`, `text`, `clear`) |
 | `$ctx->log` / `$ctx->log_write(...)` | `Misk::Core::Log` | System/error logging |
 | `$ctx->event` | `Misk::Core::Event` | Event/hook dispatcher |
 | `$ctx->path` | Hashref | Project directory paths (`root`, `base`, `data`, `theme`, etc.) |
@@ -231,7 +227,7 @@ Misk organizes applications into **Domain-Driven** modules rather than monolithi
 If no explicit `controller` mapping exists in `Manifest.pm`, `Misk::Apps` applies convention-over-configuration:
 - For `site` role → `{Domain}::Controller::Site{Mod}` (fallback `{Domain}::Controller::Site{Domain}`)
 - For `admin` role → `{Domain}::Controller::Admin{Mod}` (fallback `{Domain}::Controller::Admin{Domain}`)
-- For `api` role → `{Domain}::API::{Mod}` (fallback `{Domain}::API::{Domain}`)
+- For `api` role → `{Domain}::Controller::API{Mod}` (fallback `{Domain}::Controller::API{Domain}`)
 
 ---
 
@@ -266,7 +262,7 @@ Security, session, routing, and helper API details for each application role are
 |---|---|---|
 | **Site** | [EN.Misk-Apps-Site_User-Guide.md](EN.Misk-Apps-Site_User-Guide.md) | Visitor sessions, theme/mobile, widgets/slots, `maintenance.flag`, `site_error`/`form_error`, SEO |
 | **Admin** | [EN.Misk-Apps-Admin_User-Guide.md](EN.Misk-Apps-Admin_User-Guide.md) | Cookie/token authentication, `privatekey`, IP and brute-force protection, `no_write`, section/year management |
-| **API** | [EN.Misk-Apps-API_User-Guide.md](EN.Misk-Apps-API_User-Guide.md) | Domain API (`{Domain}::API::{Mod}`), HS256 JWT, `api_public`, Core API, `content()`, `api_ok`/`json_ok` |
+| **API** | [EN.Misk-Apps-API_User-Guide.md](EN.Misk-Apps-API_User-Guide.md) | Domain API (`{Domain}::Controller::API{Mod}`), HS256 JWT, `api_public`, Core API, `content()`, `api_ok`/`json_ok` |
 | **CLI** | [EN.Misk-CLI_User-Guide.md](EN.Misk-CLI_User-Guide.md) | Console I/O, UTF-8/chcp, argument parsing, terminal GUI, and cron jobs |
 | **Static** | `Misk::Apps::Static` (Below §10.1) | ETag/304 image serving without session/template overhead (`handle_image`) |
 | **Test** | `Misk::Apps::Test` (Below §10.2) | Isolated test context with mock identities (`testadmin`/`testmember`) and `no_exit`/`no_write` |
@@ -302,11 +298,12 @@ use Misk::Pragma qw(-bytes); # Disables utf8, unicode_strings, and (if present) 
 
 | Call | Role / Layer | Description |
 |---|---|---|
-| `Misk::Apps->run( http_mode => 'cgi' )` | Front Controller | Single `app.cgi` entry; boot + role + alarm + dispatch |
+| `Misk::Apps->dispatch( http_mode => 'cgi' )` | Front Controller | Single `app.cgi` entry; boot + role + alarm + dispatch |
 | `Misk::Apps->resolve_role( $env, $ctx )` | Routing | `MISK_ROLE` → `?role=` → `PATH_INFO` → `'site'` |
 | `Misk::Apps->dispatch( $role, %opts )` | Orchestration | Instantiates the role class and dispatches to controller/action |
+| `$ctx->run` | Runtime Accessor | Returns the request-scoped `Misk::Apps::Runtime` instance |
 | `Misk::Apps->new( role => $role, %opts )` | Constructor | Creates request context `$ctx` and runs `_init_loading()` |
 | `Misk::Apps->instance()` / `ctx()` | Singleton Access | Returns the active request's `$ctx` object |
 | `$ctx->reset_request()` | Cleanup | End-of-request memory and context reset (mandatory for PSGI) |
 | `$ctx->package_domains()` | Discovery | Returns the loaded domain list and manifest map |
-| `$ctx->rtr->write_htaccess()` | Apache / CGI | Generates/updates the `app.cgi`-based `.htaccess` file |
+| `misk exec --dom=manage --op=set_htaccess` | Apache / CGI | Generates/updates the `app.cgi`-based `.htaccess` via the app's `Manage` domain (`Router` stays read-only) |

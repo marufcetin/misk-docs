@@ -11,7 +11,7 @@
 2. [Admin Entry Points and `dispatch('admin')` Flow](#2-admin-entry-points-and-dispatchadmin-flow)
 3. [Authentication: Sessions, Cookies, and `privatekey`](#3-authentication-sessions-cookies-and-privatekey)
 4. [Security Policies: IP Verification, Brute-Force Lockout, and `no_write`](#4-security-policies-ip-verification-brute-force-lockout-and-no_write)
-5. [Module and Action Authorization (`authority` / `user_permission`)](#5-module-and-action-authorization-authority--user_permission)
+5. [Module and Action Authorization (`authority` / `$auth->permission`)](#5-module-and-action-authorization-authority--auth-permission)
 6. [Multi-Branch (`section`) and Fiscal Year (`year`) Management](#6-multi-branch-section-and-fiscal-year-year-management)
 7. [Admin Helper Methods and Core Select API](#7-admin-helper-methods-and-core-select-api)
 8. [Example Admin Controller Module](#8-example-admin-controller-module)
@@ -26,7 +26,7 @@
 Core behaviors specific to the `admin` role:
 - **Mandatory Authentication:** `authenticate()` runs on every request except `login` actions; unauthenticated users are redirected to the login screen.
 - **Default `no_write` Protection:** Write operations are locked (`no_write = 1`) until identity and section verification succeed.
-- **No Timeout Restriction:** `Misk::Apps->run` does not apply `alarm()` in the `admin` role so large reports, bulk updates, and imports/exports are not interrupted.
+- **No Timeout Restriction:** `Misk::Apps->dispatch` does not apply `alarm()` in the `admin` role so large reports, bulk updates, and imports/exports are not interrupted.
 
 ---
 
@@ -78,13 +78,13 @@ Execution flow of `Misk::Apps->dispatch('admin')`:
 
 ---
 
-## 5. Module and Action Authorization (`authority` / `user_permission`)
+## 5. Module and Action Authorization (`authority` / $auth->permission)
 
-Admin role and action-level permissions are checked via `user_permission($level)` and `$ctx->{admin}->{authority}`:
+Admin role and action-level permissions are checked via `$ctx->auth->permission($level, 'admin')` and `$ctx->{admin}->{authority}`:
 
 ```perl
 # Example: Minimum permission level check (stops with admin_error if insufficient)
-Misk::Apps::Admin::user_permission(7);
+$ctx->auth->permission(7, 'admin');
 ```
 
 - For low-privilege read-only users (`authority <= 1`), `no_write` always remains `1`, blocking database writes at the framework level.
@@ -110,7 +110,7 @@ For multi-branch enterprise setups, `Misk::Apps::Admin` provides built-in sectio
 ### Built-in Helpers
 - **`$ctx->web->page_head()` / `$ctx->web->page_foot()`:** Sets up the admin panel header/footer layout, menus, and `$tpl->{view}->{url}` (`manifest->{$dom}{url}{admin}`) addresses.
 - **`$ctx->admin_error($message)`:** Outputs the standard admin error message and terminates the request (`do_exit`).
-- **`$ctx->del_confirm(...)`:** Generates a confirmation dialog/page for record deletion operations.
+- **`$web->confirm(...)`:** Generates a confirmation dialog/page for record deletion operations.
 
 ### Admin Core API (`/admin/core/api/select`)
 For AJAX autocomplete and dynamic dropdown calls in admin forms, the `Misk::Web::API->select('admin', $params)` service is used:
@@ -133,7 +133,7 @@ my $ctx = Misk::Apps->new( role => 'admin' );
 
 sub form {
     # If this method requires permission level 9
-    $ctx->user_permission(9);
+    $ctx->auth->permission(9, 'admin');
 
     my $web  = $ctx->web;
     my $id   = $web->param('id');
@@ -160,9 +160,9 @@ sub form {
 | `login_form([$msg])` | Function | Renders the admin login page |
 | `login_action()` | Function | Validates password + `privatekey` + IP + lock and issues token/cookies |
 | `logout()` | Function | Terminates the admin session and cookies |
-| `user_permission($level)` | Function | Checks numeric permission level (`authority >= $level`) |
+| `$ctx->auth->permission($level, 'admin')` | Function | Checks numeric permission level (`authority >= $level`) |
 | `$ctx->admin_error($msg)` | Method | Displays the admin error page and exits |
-| `$ctx->del_confirm(...)` | Method | Creates a delete confirmation component |
+| `$web->confirm(...)` | Method | Creates a delete confirmation component |
 | `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Method | Outputs admin UI header/footer templates |
 | `check_section()` / `change_section()` | Function | Multi-branch and fiscal year switch management |
 | `user_root($user)` | Function | Sets the admin user root path (`.amberdb_members/$user`) as the AmberDB data directory |

@@ -345,7 +345,7 @@ return $app;
 
 ### 4.2 `app.cgi` (CGI Alternatifi)
 
-CGI modunda da önce `lib/init.pl` yüklenir; ardından kısa ömürlü `/sse` istekleri veya normal `Misk::Apps->run( http_mode => 'cgi' )` akışı çalıştırılır:
+CGI modunda da önce `lib/init.pl` yüklenir; ardından kısa ömürlü `/sse` istekleri veya normal `Misk::Apps->dispatch( http_mode => 'cgi' )` akışı çalıştırılır:
 
 ```perl
 #!/usr/bin/env perl
@@ -387,7 +387,7 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
 }
 
 # /sse yoksa doğrudan cgi
-Misk::Apps->run( http_mode => 'cgi' );
+Misk::Apps->dispatch( http_mode => 'cgi' );
 ```
 
 ---
@@ -413,7 +413,7 @@ $ctx->{manifest}->{catalog} = {
             catalog => "Catalog",   # Tam adresi: Catalog::Controller::SiteCatalog
         },
         api   => {
-            catalog => "Admin",     # Catalog::API::Admin
+            catalog => "Catalog",     # Catalog::Controller::APICatalog
         },
     },
     url => {
@@ -474,7 +474,7 @@ $ctx->{manifest}->{catalog} = {
 | `name` | String | Domainin panel ve arayüzlerde görünen başlığı (ör. `"Product Catalog"`). |
 | `main_module` | String | Domainin çekirdek modül/URL kimliği (ör. `"catalog"`). |
 | `depends_on` | HashRef | Bu domainin ihtiyaç duyduğu diğer domainler (`{ sales => 1, catalog => 1 }`). |
-| `controller` | HashRef | Rol bazlı (`site`, `admin`, `api`) kısa controller sınıfı eşlemeleri. Örneğin `site => { catalog => "Catalog" }` ifadesi `Catalog::Controller::SiteCatalog`, `api => { catalog => "Admin" }` ise `Catalog::API::Admin` sınıfına çözülür. |
+| `controller` | HashRef | Rol bazlı (`site`, `admin`, `api`) kısa controller sınıfı eşlemeleri. Örneğin `site => { catalog => "Catalog" }` ifadesi `Catalog::Controller::SiteCatalog`, `api => { catalog => "Catalog" }` ise `Catalog::Controller::APICatalog` sınıfına çözülür. |
 | `url` | HashRef | `$rtr->link(...)` ve şablonlar için adlandırılmış URL kısayolları. Dizi verildiğinde (`[ "catalog/toplist", "latest" ]`) ek alt parametre (`op2`) ile birlikte bağlanır. |
 | `routes` | HashRef | İsteğe bağlı pozisyonel parametre haritası (`params => [...]`). `Router`, gelen URL segmentlerini sırayla `$web->{param}` anahtarlarına eşler. |
 | `schema` | HashRef | Domainin kullandığı AmberDB şema grupları (`{ catalog => 1, shop => 1 }`). |
@@ -634,10 +634,10 @@ sub main_index {
 
 ### 6.4 JSON REST API (`lib/Catalog/API/Admin.pm`)
 
-API modülleri hem HTTP üzerinden (`/api/catalog/...`) hem de diğer modüllerden `$run->use_module("Catalog::API::Admin", $ctx)` ile doğrudan çağrılabilir:
+API modülleri hem HTTP üzerinden (`/api/catalog/...`) hem de diğer modüllerden `$run->use_module("Catalog::Controller::APICatalog", $ctx)` ile doğrudan çağrılabilir:
 
 ```perl
-package Catalog::API::Admin;
+package Catalog::Controller::APICatalog;
 
 use Misk::Pragma;
 

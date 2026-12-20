@@ -15,7 +15,8 @@ Quick reference mapping every Misk class (`lib/Misk/*.pm`) to its lazy-load obje
 | `$ctx->run` / `$msk->run` | `Misk::Core::Runtime` / `Misk::Apps::Runtime` | [EN](EN/EN.Misk-Core-Runtime_User-Guide.md) | [TR](TR/TR.Misk-Core-Runtime_Kullanim-Rehberi.md) |
 | `$ctx->rtr` / `$msk->rtr` | `Misk::Core::Router` | [EN](EN/EN.Misk-Core-Routing_System.md) | [TR](TR/TR.Misk-Core-Routing_Sistem.md) |
 | `$ctx->domain` / `$msk->domain` | `Misk::Core::Domain` | [EN](EN/EN.Misk-Modular-Monolith_Guide.md) | [TR](TR/TR.Misk-Moduler-Monolit_Rehberi.md) |
-| `$ctx->log` / `$msk->log` | `Misk::Core::Log` | [EN](EN/EN.Misk-Core_User-Guide.md) | [TR](TR/TR.Misk-Core_Kullanim-Rehberi.md) |
+| `$ctx->log` / `$msk->log` | `Misk::Core::Log` | [EN](EN/EN.Misk-Core-Message-Log_User-Guide.md) | [TR](TR/TR.Misk-Core-Message-Log_Kullanim-Rehberi.md) |
+| `$ctx->msg` | `Misk::Core::Message` | [EN](EN/EN.Misk-Core-Message-Log_User-Guide.md) | [TR](TR/TR.Misk-Core-Message-Log_Kullanim-Rehberi.md) |
 | `$ctx->event` / `$msk->event` | `Misk::Core::Event` | [EN](EN/EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) | [TR](TR/TR.Misk-Core-Daemon-Worker-Cron_Kullanim-Rehberi.md) |
 | `$msk->queue` / `$msk->daemon` | `Misk::Core::Queue` / `Daemon` / `Worker` / `Cron` | [EN](EN/EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) | [TR](TR/TR.Misk-Core-Daemon-Worker-Cron_Kullanim-Rehberi.md) |
 

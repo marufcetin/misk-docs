@@ -278,5 +278,6 @@ $os->stop_process( $pid, timeout => 3 );
 
 Provides atomic file writes, locked TSV/line appending, and crash-safe (torn-tail-protected) Base64-TSV journal streaming on top of `Misk::Util::OS` without an AmberDB dependency. `Misk::Util::File` (`read_file`, `write_file`, `read_csv`, `write_csv`, `add_line`), `Misk::Core::Log`, and `Misk::Core::Queue` use this layer.
 
-* **Raw & TSV Operations:** `read_raw($path)`, `write_atomic($path, $data, \%opts)`, `escape_tsv_field`, `unescape_tsv_field`, `append_line($path, $line)`, `read_tsv($path)`, `write_tsv($path, \@rows)`.
-* **Base64-TSV Streams (`.lock` sidecar-locked):** `encode_row(\@cols)`, `decode_row($line)`, `encode_kv($k, $v)`, `decode_kv($line)`, `append($path, \@cols)`, `scan($path, \&cb)`, `read_all($path)`, `compact($path, \&filter)`, `rotate($path, $archive_dir)`.
+* **Raw & Plain Text Operations:** `read_raw($path)`, `write_atomic($path, $data, \%opts)`, `append_text($path, @fields)` (plain single-line TSV with no backslash escaping, intended for human-readable logs such as `Core::Log`).
+* **Base64-TSV Streams (`.lock` sidecar-locked):** `encode_row(\@cols, $payload)`, `decode_row($line)`, `append_tsv($path, @entries, \%opts)` (fsynced durable append), `scan($path, \&cb)` (torn-tail safe).
+* **Directory Ownership:** `Storage` does not create directories; callers must ensure parent directories exist beforehand. Can be called as OO (`$ctx->util->storage->...`), class method, or direct package function (for early boot).

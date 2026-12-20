@@ -159,7 +159,7 @@ use Misk::Apps;
 
 # Resolves the role (MISK_ROLE -> ?role= -> PATH_INFO -> 'site'),
 # enforces per-role CGI timeout (static: 5s, site: 15s), and dispatches.
-Misk::Apps->run( http_mode => 'cgi' );
+Misk::Apps->dispatch( http_mode => 'cgi' );
 ```
 
 ### Method C: Command Line (`Misk::Apps::CLI`) and One-Line Dispatch
@@ -254,7 +254,7 @@ if ( $run->is_module('MyApp::Controller::Custom') ) {
 
 ### `Misk::Core::Router`
 
-Parses incoming URLs or query parameters and returns the standard 13-element route list; also handles clean link generation (`link`, `link_full`) and Apache `.htaccess` generation (`write_htaccess`):
+Parses incoming URLs or query parameters and returns the standard 13-element route list; also handles clean link generation (`link`, `link_full`). Strictly read-only (`.htaccess` generation lives in the application's `Manage` domain):
 
 ```perl
 # Examples: ?mod=catalog&op=view&id=105 or /urun/laptop-a1-model.html
@@ -325,14 +325,14 @@ my $price = $ev->filter( 'sales.price.calc', $base_price, $product );
 
 1. **Site (`role => 'site'`):** `{Domain}::Controller::Site{Mod}` → `{Domain}::Controller::Site{Domain}` → Manifest `controller->{site}->{$mod}`
 2. **Admin (`role => 'admin'`):** `{Domain}::Controller::Admin{Mod}` → `{Domain}::Controller::Admin{Domain}` → Manifest `controller->{admin}->{$mod}`
-3. **API (`role => 'api'`):** Manifest `controller->{api}->{$mod}` → `{Domain}::API::{Mod}` → `{Domain}::API::{Domain}`
+3. **API (`role => 'api'`):** Manifest `controller->{api}->{$mod}` → `{Domain}::Controller::API{Mod}` → `{Domain}::Controller::API{Domain}`
 
-### Example REST API Module (`{Domain}::API::{Mod}`)
+### Example REST API Module (`{Domain}::Controller::API{Mod}`)
 
 This belongs to the application domain layer (under `$ctx->{path}{lib_dir}`). By default, `dispatch('api')` automatically runs Bearer JWT verification (unless marked with `api_public` in the manifest):
 
 ```perl
-package Catalog::API::Product;
+package Catalog::Controller::APIProduct;
 
 use Misk::Pragma;
 use Misk::Apps;

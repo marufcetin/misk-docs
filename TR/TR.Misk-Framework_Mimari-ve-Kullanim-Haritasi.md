@@ -159,7 +159,7 @@ use Misk::Apps;
 
 # Rolü çözer (MISK_ROLE -> ?role= -> PATH_INFO -> 'site'),
 # rol bazlı CGI zaman aşımını (static: 5s, site: 15s) uygular ve dağıtır.
-Misk::Apps->run( http_mode => 'cgi' );
+Misk::Apps->dispatch( http_mode => 'cgi' );
 ```
 
 ### Yöntem C: Komut Satırı (`Misk::Apps::CLI`) ve Tek Satır Dispatch
@@ -254,7 +254,7 @@ if ( $run->is_module('MyApp::Controller::Custom') ) {
 
 ### `Misk::Core::Router`
 
-Gelen URL veya sorgu parametrelerini çözümler ve 13 elemanlı standart rota listesini döner; temiz link üretimi (`link`, `link_full`) ve Apache `.htaccess` oluşturma (`write_htaccess`) işlemlerini yürütür:
+Gelen URL veya sorgu parametrelerini çözümler ve 13 elemanlı standart rota listesini döner; temiz link üretimi (`link`, `link_full`) yürütür. Salt okuyucudur (`.htaccess` üretimi uygulamanın `Manage` domainindedir):
 
 ```perl
 # Örnekler: ?mod=catalog&op=view&id=105 veya /urun/laptop-a1-model.html
@@ -325,14 +325,14 @@ my $price = $ev->filter( 'sales.price.calc', $base_price, $product );
 
 1. **Site (`role => 'site'`):** `{Domain}::Controller::Site{Mod}` → `{Domain}::Controller::Site{Domain}` → Manifest `controller->{site}->{$mod}`
 2. **Admin (`role => 'admin'`):** `{Domain}::Controller::Admin{Mod}` → `{Domain}::Controller::Admin{Domain}` → Manifest `controller->{admin}->{$mod}`
-3. **API (`role => 'api'`):** Manifest `controller->{api}->{$mod}` → `{Domain}::API::{Mod}` → `{Domain}::API::{Domain}`
+3. **API (`role => 'api'`):** Manifest `controller->{api}->{$mod}` → `{Domain}::Controller::API{Mod}` → `{Domain}::Controller::API{Domain}`
 
-### Örnek REST API Modülü (`{Domain}::API::{Mod}`)
+### Örnek REST API Modülü (`{Domain}::Controller::API{Mod}`)
 
 Bu kısım uygulama domain katmanına aittir (`$ctx->{path}{lib_dir}` altında). Varsayılan olarak `dispatch('api')` Bearer JWT doğrulamasını otomatik çalıştırır (manifest `api_public` ile işaretlenmedikçe):
 
 ```perl
-package Catalog::API::Product;
+package Catalog::Controller::APIProduct;
 
 use Misk::Pragma;
 use Misk::Apps;

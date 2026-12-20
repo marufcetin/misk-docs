@@ -345,7 +345,7 @@ return $app;
 
 ### 4.2 `app.cgi` (CGI Alternative)
 
-In CGI mode, `lib/init.pl` is also loaded first, followed by either short-lived `/sse` requests or the standard `Misk::Apps->run( http_mode => 'cgi' )` flow:
+In CGI mode, `lib/init.pl` is also loaded first, followed by either short-lived `/sse` requests or the standard `Misk::Apps->dispatch( http_mode => 'cgi' )` flow:
 
 ```perl
 #!/usr/bin/env perl
@@ -387,7 +387,7 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
 }
 
 # If not /sse, run standard CGI
-Misk::Apps->run( http_mode => 'cgi' );
+Misk::Apps->dispatch( http_mode => 'cgi' );
 ```
 
 ---
@@ -413,7 +413,7 @@ $ctx->{manifest}->{catalog} = {
             catalog => "Catalog",   # Full class: Catalog::Controller::SiteCatalog
         },
         api   => {
-            catalog => "Admin",     # Catalog::API::Admin
+            catalog => "Catalog",     # Catalog::Controller::APICatalog
         },
     },
     url => {
@@ -474,7 +474,7 @@ $ctx->{manifest}->{catalog} = {
 | `name` | String | Display title of the domain in panels and UIs (e.g., `"Product Catalog"`). |
 | `main_module` | String | Core module/URL identifier of the domain (e.g., `"catalog"`). |
 | `depends_on` | HashRef | Other domains required by this domain (`{ sales => 1, catalog => 1 }`). |
-| `controller` | HashRef | Per-role (`site`, `admin`, `api`) short controller class mappings. For example, `site => { catalog => "Catalog" }` resolves to `Catalog::Controller::SiteCatalog`, and `api => { catalog => "Admin" }` resolves to `Catalog::API::Admin`. |
+| `controller` | HashRef | Per-role (`site`, `admin`, `api`) short controller class mappings. For example, `site => { catalog => "Catalog" }` resolves to `Catalog::Controller::SiteCatalog`, and `api => { catalog => "Catalog" }` resolves to `Catalog::Controller::APICatalog`. |
 | `url` | HashRef | Named URL shortcuts for `$rtr->link(...)` and templates. When an arrayref is given (`[ "catalog/toplist", "latest" ]`), it binds with an extra sub-parameter (`op2`). |
 | `routes` | HashRef | Optional positional parameter map (`params => [...]`). `Router` maps incoming URL segments sequentially to `$web->{param}` keys. |
 | `schema` | HashRef | AmberDB schema groups used by the domain (`{ catalog => 1, shop => 1 }`). |
@@ -634,10 +634,10 @@ sub main_index {
 
 ### 6.4 JSON REST API (`lib/Catalog/API/Admin.pm`)
 
-API modules can be invoked both over HTTP (`/api/catalog/...`) and directly from other modules via `$run->use_module("Catalog::API::Admin", $ctx)`:
+API modules can be invoked both over HTTP (`/api/catalog/...`) and directly from other modules via `$run->use_module("Catalog::Controller::APICatalog", $ctx)`:
 
 ```perl
-package Catalog::API::Admin;
+package Catalog::Controller::APICatalog;
 
 use Misk::Pragma;
 

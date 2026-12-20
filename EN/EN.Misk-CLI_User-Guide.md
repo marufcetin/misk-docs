@@ -1,6 +1,6 @@
 # Misk::CLI Comprehensive User Guide
 
-**Last Updated:** 2026-12-15 | **Framework:** Misk Framework v4 | **Author:** Maruf Çetin 
+**Last Updated:** 2026-12-20 | **Framework:** Misk Framework v4 | **Author:** Maruf Çetin 
 
 ---
 
@@ -37,7 +37,7 @@
 10. [Example Usage Scenarios](#10-example-usage-scenarios)
     - [Scenario 1: Recurring Background Task (Cron / Batch)](#scenario-1-recurring-background-task-cron--batch)
     - [Scenario 2: Interactive Setup and Maintenance Wizard](#scenario-2-interactive-setup-and-maintenance-wizard)
-    - [Scenario 3: Central Task Runner (`bin/cli.pl` + `Domain::CLI`)](#scenario-3-central-task-runner-binclipl--domaincli)
+    - [Scenario 3: Domain CLI Controller (`{Domain}::Controller::CLI*`) and `misk exec`](#scenario-3-domain-cli-controller-domaincontrollercli-and-misk-exec)
 11. [Coding Standards and Best Practices](#11-coding-standards-and-best-practices)
 12. [Quick Reference and Method Cheat Sheet](#12-quick-reference-and-method-cheat-sheet)
 
@@ -178,6 +178,8 @@ my $ctx = Misk::Apps::CLI->new(
         '--file=data.csv --batch=1000',
         'file=data.csv --force',
     ],
+    domain      => 'catalog',                # Optional: target domain for $ctx->controller()
+    session     => 1,                        # Optional: load CLI session ($ctx->sess)
     auth        => { token => 1 },           # Optional security verification rule
 );
 ```
@@ -211,6 +213,12 @@ Properties accessed through the `$ctx` object (a `Misk::Apps` subclass) returned
 | `$ctx->util->file` | Object (`Misk::Util::File`) | Filesystem and directory management helper (`$ctx->file`). |
 | `$ctx->crypt` | Object (`Misk::Service::Crypt`) | Cryptography, encryption, and password verification service. |
 | `$ctx->log` | Object (`Misk::Core::Log`) | Logging infrastructure. |
+| `$ctx->msg` | Object (`Misk::Core::Message`) | Request/command-scoped typed message buffer (`error`, `warn`, `info`, `success`, `has_error`, `text`). |
+| `$ctx->auth` | Object (`Misk::Auth`) | Authentication, token/JWT, and permission guard (`$ctx->auth->permission`). |
+| `$ctx->sess` | Object (`Misk::Session`) | Optional CLI session and lock management (`session => 1`). |
+| `$ctx->domain` | Object (`Misk::Core::Domain`) | Intra-domain (`inside`) and cross-domain (`outside`) layer access. |
+| `$ctx->controller([$dom [, $mod]])` | Object (`{Domain}::Controller::CLI*`) | Loads and returns a domain CLI controller without HTTP or Router. |
+| `$ctx->util->json` | Object (`Misk::Util::JSON`) | JSON encode/decode helper preferring `JSON::XS`. |
 | `$ctx->math` | Object (`Misk::Util::Math`) | Numeric and mathematical helpers. |
 | `$ctx->date` | Hashref | Current date/time fields (`year`, `month`, `day`, `short`, `day_id`, etc.). |
 
@@ -831,85 +839,110 @@ $ctx->page_foot();
 
 ---
 
-### Scenario 3: Central Task Runner (`bin/cli.pl` + `Domain::CLI`)
+### Scenario 3: Domain CLI Controller (`{Domain}::Controller::CLI*`) and `misk exec`
 
-An enterprise task manager that runs all domain commands from a single central entry point instead of dozens of separate scripts:
+In Misk, CLI is **not forced to imitate the Web**: it does not need `Router`, `$web`, `page_head`, or `page_foot`. The goal is to let terminal scripts and cron jobs access both the Misk object tree (`$ctx->auth`, `$ctx->sess`, `$ctx->msg`, `$ctx->log`, `$ctx->util->json`) and the domain layer tree (`inside()` / `outside()`) **without knowing how tables or internal records are stored**.
 
-#### `bin/cli.pl` (Central Task Runner)
+Two natural patterns are supported side by side:
+1. **Standalone script (`bin/*.pl`):** Pass `domain => 'catalog'` and call `$cli->controller->method()` directly.
+2. **Central runner (`bin/misk exec`):** Instead of maintaining a separate `bin/cli.pl` in every project, run `perl bin/misk exec --dom=... --op=...`.
+
+#### Step 1 — Domain CLI Controller (`lib/Catalog/Controller/CLICatalog.pm`)
+
+Follows the exact same naming convention as `SiteCatalog`, `AdminCatalog`, and `APICatalog`. Because `Misk::Core::Domain::inside()` inspects the caller package name, `inside('model/...')` and `inside('infra/...')` work natively inside this class, while public actions of other domains are called via `outside('domain/action')`.
+
 ```perl
-#!/usr/bin/env perl
-use FindBin qw($Bin);
-
-use lib ( -d "$Bin/lib" ? "$Bin/lib" : "$Bin/../lib" );
+package Catalog::Controller::CLICatalog;
 
 use Misk::Pragma;
-use Misk::Apps::CLI;
-
-my $ctx = Misk::Apps::CLI->new(
-    title       => 'Misk Framework CLI Task Runner',
-    description => "Runs <Module>::CLI actions of domain modules.\n"
-                 . "Extra options are passed to the module via \$ctx->{cli}->{opts} and \$ctx->options.",
-    options     => [
-        'mod=s' => 'Module key to run (e.g., catalog, member, billing)',
-        'op=s'  => 'Module action method (e.g., sync, cleanup, default: main_index)',
-    ],
-    required => ['mod'],
-    defaults => { op => 'main_index' },
-    args     => 'mod=<ModuleName> op=<ActionName> [param=value ...]',
-    examples => [
-        '--mod=catalog --op=sync',
-        'mod=member op=cleanup days=30',
-    ],
-);
-
-my $cli = $ctx->cli;
-my $opt = $ctx->options;
-my $run = $ctx->run;
-
-$ctx->header();
-
-my $mod = $opt->{mod} // $cli->opt('mod') // '';
-my $op  = $opt->{op}  // $cli->opt('op')  // 'main_index';
-
-my $class_mod = ucfirst($mod) . "::CLI";
-
-if ( $run->is_module($class_mod) ) {
-    $ctx->page_head("CLI Executing: $class_mod -> $op");
-    $run->call_action( $class_mod, $op );
-    $ctx->page_foot();
-}
-else {
-    $ctx->cli_error("Failed to load specified CLI module: $mod ($class_mod)");
-}
-
-$run->do_exit( undef, 0 );
-```
-
-#### `lib/Catalog/CLI.pm` (Domain CLI Module)
-```perl
-package Catalog::CLI;
-use Misk::Pragma;
+use Misk::Apps;
 
 sub new {
     my ( $class, $ctx ) = @_;
     return bless { ctx => $ctx }, $class;
 }
 
+# Example 1: Intra-domain model + outbound infra adapter + message buffer
 sub sync {
-    my ($self) = @_;
-    my $ctx    = $self->{ctx} // Misk::Apps->instance();
-    my $gui    = $ctx->gui;
-    my $limit  = $ctx->{cli}->{opts}->{limit} // 100;
+    my ( $self, $limit ) = @_;
+    my $ctx     = $self->{ctx} // Misk::Apps->instance();
+    my $Product = $ctx->domain->inside('model/product');
+    my $Webbot  = $ctx->domain->inside('infra/webbot');
 
-    $gui->section("Catalog Synchronization Started");
-    $gui->kv( "Limit" => $limit );
+    $limit //= $ctx->opt('limit') // 100;
 
-    # Call catalog model...
-    $gui->status_ok("Catalog synchronized successfully.");
+    if ( $limit <= 0 ) {
+        $ctx->msg->error('Limit must be a positive number.');
+        return 0;
+    }
+
+    my $count = $Product->count_active();
+    $ctx->cli->say("Active products: $count (limit: $limit, webbot: " . ref($Webbot) . ")");
+    $ctx->msg->success('Synchronization complete.');
+    return 1;
+}
+
+# Example 2: Calling another domain's public Action layer (outside)
+sub notify_member {
+    my ( $self, $member_id, $subject ) = @_;
+    my $ctx  = $self->{ctx} // Misk::Apps->instance();
+    my $Comm = $ctx->domain->outside('member/communication');
+
+    # Same Auth permission guard works in CLI too
+    $ctx->auth->permission( 7, 'cli' );
+
+    return $Comm->send_notice( $member_id, $subject );
 }
 
 1;
 ```
+
+> **Note:** To override the controller suffix, declare `controller => { cli => { custom => 'Custom' } }` inside the domain's `Manifest.pm`. `$cli->controller('custom')` or `--mod=custom` will then load `Catalog::Controller::CLICustom`.
+
+#### Step 2 — Calling from a Standalone Script (`bin/catalog_sync.pl`)
+
+```perl
+#!/usr/bin/env perl
+use FindBin qw($Bin);
+use lib ( -d "$Bin/lib" ? "$Bin/lib" : "$Bin/../lib" );
+
+use Misk::Pragma;
+use Misk::Apps::CLI;
+
+my $cli = Misk::Apps::CLI->new(
+    domain   => 'catalog',
+    options  => [ 'limit|l=i' => 'Maximum records to process' ],
+    defaults => { limit => 100 },
+);
+
+my $ok = $cli->controller->sync( $cli->opt('limit') );
+if ( !$ok || $cli->msg->has_error ) {
+    print STDERR "ERROR: " . $cli->msg->text( 'error', "\n" ) . "\n";
+    $cli->run->do_exit( undef, 1 );
+}
+
+$cli->run->do_exit( undef, 0 );
+```
+
+#### Step 3 — Calling via the Central `misk exec` Command
+
+Run domain CLI actions directly through the framework tool with no per-project `bin/cli.pl` boilerplate:
+
+```bash
+# Basic usage (from project root)
+perl bin/misk exec --dom=catalog --op=sync --root=.
+
+# Custom controller suffix (--mod) and positional arguments
+perl bin/misk exec --dom=catalog --mod=custom --op=rebuild --root=/var/www/app 2026
+
+# With optional authentication and CLI session
+perl bin/misk exec --dom=catalog --op=notify_member --root=. --user=alice --pass=Secret123! --session 42 "Notice"
+```
+
+`misk exec` behavior:
+- Loads `<root>/lib/init.pl` (if present) or `<root>/lib` and calls `Misk::Core->boot( http_mode => 'cli', ... )` so domain discovery works from any working directory.
+- Exits with code `2` and prints usage if `--dom` or `--op` is missing.
+- Prints errors to `STDERR` and exits with code `1` on exceptions or when `$cli->msg->has_error` is true; exits `0` on success.
 
 ---
 
@@ -954,6 +987,7 @@ In accordance with `General_Rules.md` and Misk Framework development standards:
 | `options()` | Accessor | Returns all parsed options as a hashref |
 | `opt($name)` | Accessor | Returns the value of the specified option |
 | `args()` | Accessor | Returns the list of remaining positional arguments |
+| `controller([$dom [, $mod]])` | Method | Loads and returns `{Domain}::Controller::CLI*` |
 | `header(%opts)` | Method | Configures code page and stream encoding |
 | `page_head([$title])` | Method | Prints the top header banner (only once) |
 | `page_foot()` | Method | Prints the elapsed-time footer (only once) |
@@ -1006,10 +1040,11 @@ In accordance with `General_Rules.md` and Misk Framework development standards:
 
 ### Framework Command: `bin/misk`
 
-Commands: `server`, `daemon`, `worker`, `version`, `info`, `check`, `help` (defaults to `help` if no command is given).
+Commands: `server`, `daemon`, `worker`, `exec`, `version`, `info`, `check`, `help` (defaults to `help` if no command is given).
 
 ```bash
 perl bin/misk server app.psgi -p 5000             # HTTP/1.1 PSGI application server (see Server guide)
+perl bin/misk exec --dom=catalog --op=sync --root=.  # Runs a {Domain}::Controller::CLI* action
 perl bin/misk version                             # Shows Misk and Perl versions
 perl bin/misk info                                # Framework path and version
 perl bin/misk check                               # Verifies all Misk modules can be loaded

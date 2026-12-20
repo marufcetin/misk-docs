@@ -12,7 +12,7 @@
 3. [API Request Dispatch Flow (`dispatch('api')`)](#3-api-request-dispatch-flow-dispatchapi)
 4. [Authentication: HS256 JWT and `api_login`](#4-authentication-hs256-jwt-and-api_login)
 5. [Open Endpoints: Manifest `api_public` Declaration](#5-open-endpoints-manifest-api_public-declaration)
-6. [Writing a Domain-Based API Module (`{Domain}::API::{Mod}`)](#6-writing-a-domain-based-api-module-domainapimod)
+6. [Writing a Domain-Based API Module (`{Domain}::Controller::API{Mod}`)](#6-writing-a-domain-based-api-module-domaincontrollerapimod)
 7. [Reading Input: Query/Form Parameters vs Raw JSON (`$http->content()`)](#7-reading-input-queryform-parameters-vs-raw-json-http-content)
 8. [JSON Response Generation: `Misk::Apps::API` vs `Misk::Web::API`](#8-json-response-generation-miskappsapi-vs-miskwebapi)
 9. [Core API Service (`/api/core/api/select`)](#9-core-api-service-apicoreapiselect)
@@ -28,7 +28,7 @@
 Key differences from other roles:
 - **No HTML Templates or Visitor Sessions:** Requests are treated as stateless; neither the template engine nor visitor cookies are required.
 - **Secure by Default:** Bearer JWT verification is automatically enforced on all API actions unless explicitly marked as `api_public` in the manifest.
-- **No CGI Timeout Restriction:** While `Misk::Apps->run` sets short CGI alarm timeouts for `site`/`static`, no automatic CGI `alarm()` is applied to the `api` role.
+- **No CGI Timeout Restriction:** While `Misk::Apps->dispatch` sets short CGI alarm timeouts for `site`/`static`, no automatic CGI `alarm()` is applied to the `api` role.
 
 ---
 
@@ -72,8 +72,8 @@ Request (role = 'api')
            ├─► Domain is resolved (dom or mod match; 404 if not found)
            ├─► Target class is determined:
            │     1) $manifest->{$dom}{controller}{api}{$mod}
-           │     2) {Domain}::API::{UcFirstMod} convention
-           │     3) {Domain}::API::{UcFirstDom} main class
+           │     2) {Domain}::Controller::API{UcFirstMod} convention
+           │     3) {Domain}::Controller::API{UcFirstDom} main class
            ├─► api_public check:
            │     $manifest->{$dom}{api_public}{"$mod/$op"} || $manifest->{$dom}{api_public}{$op}
            │     └─► If not public, Misk::Apps::API::authenticate() runs mandatorily
@@ -133,7 +133,7 @@ sub manifest {
     return {
         controller => {
             api => {
-                license => 'License',   # Suffix: resolves to Software::API::License
+                license => 'License',   # Suffix: resolves to Software::Controller::APILicense
             },
         },
         api_public => {
@@ -150,12 +150,12 @@ sub manifest {
 
 ---
 
-## 6. Writing a Domain-Based API Module (`{Domain}::API::{Mod}`)
+## 6. Writing a Domain-Based API Module (`{Domain}::Controller::API{Mod}`)
 
 API controller/service actions also expect no external arguments; inputs are read via `$ctx->http->content()` (raw JSON), `$ctx->web->param(...)`, and `$ctx->http->param(...)`, and responses are returned via `$ctx->api_ok(...)` / `$ctx->api_error(...)`:
 
 ```perl
-package Software::API::License;
+package Software::Controller::APILicense;
 
 use Misk::Pragma;
 use Misk::Apps;

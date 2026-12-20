@@ -12,7 +12,7 @@
 3. [API İstek Dağıtım Akışı (`dispatch('api')`)](#3-api-i̇stek-dağıtım-akışı-dispatchapi)
 4. [Kimlik Doğrulama: HS256 JWT ve `api_login`](#4-kimlik-doğrulama-hs256-jwt-ve-api_login)
 5. [Açık Uç Noktalar: Manifest `api_public` Bildirimi](#5-açık-uç-noktalar-manifest-api_public-bildirimi)
-6. [Domain Tabanlı API Modülü Yazma (`{Domain}::API::{Mod}`)](#6-domain-tabanlı-api-modülü-yazma-domainapimod)
+6. [Domain Tabanlı API Modülü Yazma (`{Domain}::Controller::API{Mod}`)](#6-domain-tabanlı-api-modülü-yazma-domaincontrollerapimod)
 7. [Girdi Okuma: Query/Form Parametreleri vs Raw JSON (`$http->content()`)](#7-girdi-okuma-queryform-parametreleri-vs-raw-json-http-content)
 8. [JSON Yanıt Üretimi: `Misk::Apps::API` vs `Misk::Web::API`](#8-json-yanıt-üretimi-miskappsapi-vs-miskwebapi)
 9. [Çekirdek API Servisi (`/api/core/api/select`)](#9-çekirdek-api-servisi-apicoreapiselect)
@@ -28,7 +28,7 @@
 Diğer rollerden ayrıldığı temel noktalar:
 - **HTML Şablon ve Ziyaretçi Oturumu Yoktur:** İstekler durumsuz (stateless) kabul edilir; şablon motoru veya ziyaretçi çerezi zorunlu tutulmaz.
 - **Varsayılan Güvenlik (Secure by Default):** Manifest içinde açıkça `api_public` olarak işaretlenmeyen tüm API aksiyonlarında Bearer JWT doğrulaması otomatik zorunludur.
-- **CGI Zaman Aşımı Kısıtı Yoktur:** `Misk::Apps->run` `site`/`static` için kısa CGI alarm süreleri koyarken, `api` rolünde otomatik CGI `alarm()` uygulanmaz.
+- **CGI Zaman Aşımı Kısıtı Yoktur:** `Misk::Apps->dispatch` `site`/`static` için kısa CGI alarm süreleri koyarken, `api` rolünde otomatik CGI `alarm()` uygulanmaz.
 
 ---
 
@@ -72,8 +72,8 @@ Bir API isteği `resolve_role()` tarafından şu iki yoldan biriyle `api` rolün
            ├─► Domain çözümlenir (dom veya mod eşleşmesi; bulunamazsa 404)
            ├─► Hedef sınıf belirlenir:
            │     1) $manifest->{$dom}{controller}{api}{$mod}
-           │     2) {Domain}::API::{UcFirstMod} konvansiyonu
-           │     3) {Domain}::API::{UcFirstDom} ana sınıfı
+           │     2) {Domain}::Controller::API{UcFirstMod} konvansiyonu
+           │     3) {Domain}::Controller::API{UcFirstDom} ana sınıfı
            ├─► api_public kontrolü:
            │     $manifest->{$dom}{api_public}{"$mod/$op"} || $manifest->{$dom}{api_public}{$op}
            │     └─► Açık değilse Misk::Apps::API::authenticate() zorunlu çalışır
@@ -133,7 +133,7 @@ sub manifest {
     return {
         controller => {
             api => {
-                license => 'License',   # Sonek: Software::API::License olarak çözümlenir
+                license => 'License',   # Sonek: Software::Controller::APILicense olarak çözümlenir
             },
         },
         api_public => {
@@ -150,12 +150,12 @@ sub manifest {
 
 ---
 
-## 6. Domain Tabanlı API Modülü Yazma (`{Domain}::API::{Mod}`)
+## 6. Domain Tabanlı API Modülü Yazma (`{Domain}::Controller::API{Mod}`)
 
 API controller/servis aksiyonlarında da dışarıdan argüman beklenmez; girdiler `$ctx->http->content()` (ham JSON), `$ctx->web->param(...)` ve `$ctx->http->param(...)` üzerinden okunur, yanıt ise `$ctx->api_ok(...)` / `$ctx->api_error(...)` ile dönülür:
 
 ```perl
-package Software::API::License;
+package Software::Controller::APILicense;
 
 use Misk::Pragma;
 use Misk::Apps;

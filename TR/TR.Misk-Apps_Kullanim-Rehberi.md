@@ -49,7 +49,7 @@ Bu ayrım sayesinde hem geleneksel CGI sürecinde hem de kalıcı (persistent) P
 
 Misk uygulamalarında eski çoklu CGI betikleri (`index.pl`, `admin.pl`, `api.pl`, `image.pl`) kaldırılmıştır. Tüm web rolleri **tek bir giriş noktası** üzerinden sunulur:
 
-- **CGI ortamı:** `app.cgi` → `Misk::Apps->run( http_mode => 'cgi' )`
+- **CGI ortamı:** `app.cgi` → `Misk::Apps->dispatch( http_mode => 'cgi' )`
 - **PSGI/Plack ortamı:** `app.psgi` → `Misk::Apps->resolve_role($env)` + `Misk::Apps->dispatch($role, ...)`
 
 ### Standart `app.cgi` Örneği
@@ -62,7 +62,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 use Misk::Apps;
 
-Misk::Apps->run( http_mode => 'cgi' );
+Misk::Apps->dispatch( http_mode => 'cgi' );
 ```
 
 ### Standart `app.psgi` Örneği
@@ -101,7 +101,7 @@ Apache CGI kurulumlarında gelen tüm temiz URL'ler (statik dosyalar hariç) `.h
 `Misk::Core::Router`, proje ayarlarına göre uyumlu `.htaccess` içeriğini doğrudan üretebilir:
 
 ```perl
-$ctx->rtr->write_htaccess();
+perl bin/misk exec --dom=manage --op=set_htaccess --root=.
 ```
 
 Standart davranış:
@@ -149,24 +149,20 @@ Standart davranış:
 
 ---
 
-## 5. İstek Dağıtımı (`dispatch`) ve CGI Çalıştırıcısı (`run`)
+## 5. İstek Dağıtımı (`dispatch`)
 
-### `Misk::Apps->run( http_mode => 'cgi' )`
+### `Misk::Apps->dispatch( http_mode => 'cgi' )` / `Misk::Apps->dispatch($role, %opts)`
 Tek satırlık CGI ön denetleyici akışını yürütür:
 1. `Misk::Core->boot( http_mode => 'cgi' )` ile çekirdek bağlamı başlatır.
-2. `resolve_role(\%ENV)` ile rolü çözer.
+2. `resolve_role(\%ENV)` ile rolü çözer (veya ilk parametre olarak verilen `$role` değerini kullanır).
 3. Rol bazlı CGI güvenlik zaman aşımını (`alarm`) ayarlar:
    - `static`: **5 saniye**
    - `site`: **15 saniye**
    - `admin` ve `api`: Varsayılan alarm uygulanmaz (uzun süreli rapor, içe/dışa aktarım veya API işlemleri kesilmez).
-4. `dispatch($role, http_mode => 'cgi', env => \%ENV, msk => $msk)` çağrısını yapar.
-5. Yanıt sonlandırılmamışsa `do_exit()` / `finalize()` akışını tamamlar.
-
-### `Misk::Apps->dispatch($role, %opts)`
-Çözümlenen role göre ilgili uygulama sınıfını (`$ctx = Misk::Apps::<Role>->new(...)`) kurar, yönlendirici (`$ctx->rtr->router()`) sonuçlarını değerlendirir ve hedef aksiyonu yürütür:
+4. İlgili uygulama sınıfını (`$ctx = Misk::Apps::<Role>->new(...)`) kurar, yönlendirici (`$ctx->rtr->router()`) sonuçlarını değerlendirir ve hedef aksiyonu yürütür:
 - **`static`:** `Misk::Apps::Static->handle_image($ctx, %opts)` (oturum ve şablon yükü olmadan dosya/ETag/304 sunar).
 - **`admin`:** `login` dışı isteklerde `Misk::Apps::Admin::authenticate()` zorunludur; ardından `{Domain}::Controller::Admin{Mod}` veya `Misk::Apps::Admin` aksiyonuna gider.
-- **`api`:** `/api/core/api/<servis>`, `/api/login` veya `{Domain}::API::{Mod}` hedefine yönlendirir; manifest `api_public` izni yoksa Bearer JWT doğrulaması (`Misk::Apps::API::authenticate()`) uygular.
+- **`api`:** `/api/core/api/<servis>`, `/api/login` veya `{Domain}::Controller::API{Mod}` hedefine yönlendirir; manifest `api_public` izni yoksa Bearer JWT doğrulaması (`Misk::Apps::API::authenticate()`) uygular.
 - **`site`:** Bakım bayrağı (`maintenance.flag` → HTTP `503`) kontrolü sonrası `{Domain}::Controller::Site{Mod}` veya `Misk::Apps::Site` aksiyonuna gider.
 - **`cli`:** `Misk::Apps::CLI` bağlamını döndürür.
 
@@ -205,7 +201,7 @@ Tüm `Misk::Apps::*` alt sınıfları (`Site`, `Admin`, `API`, `CLI`, `Static`, 
 | `$ctx->sess` | `Misk::Session` | Oturum, CSRF ve işlem kilidi yöneticisi |
 | `$ctx->session` | Hashref | Yüklenen aktif oturum veri hashref'i (`$ctx->{session}`) |
 | `$ctx->auth` | `Misk::Auth` | Kullanıcı parola doğrulama, login lock ve JWT/token servisi |
-| `$ctx->error` | Hashref | İstek hata durumu erişimcisi (`$ctx->error('message')` / `$ctx->{error}`) |
+| `$ctx->msg` | `Misk::Core::Message` | İstek bazlı tipli mesaj tamponu (`error`, `warn`, `info`, `success`, `has_error`, `text`, `clear`) |
 | `$ctx->log` / `$ctx->log_write(...)` | `Misk::Core::Log` | Sistem/hata günlüğü |
 | `$ctx->event` | `Misk::Core::Event` | Olay (event/hook) tetikleyici |
 | `$ctx->path` | Hashref | Proje dizin yolları (`root`, `base`, `data`, `theme` vb.) |
@@ -231,7 +227,7 @@ Misk, uygulamaları monolitik dosya yığınları yerine **Domain-Driven (Etki A
 Eğer `Manifest.pm` içinde açık bir `controller` eşlemesi yoksa `Misk::Apps`, konvansiyon (convention-over-configuration) kuralını uygular:
 - `site` rolü için → `{Domain}::Controller::Site{Mod}` (yoksa `{Domain}::Controller::Site{Domain}`)
 - `admin` rolü için → `{Domain}::Controller::Admin{Mod}` (yoksa `{Domain}::Controller::Admin{Domain}`)
-- `api` rolü için → `{Domain}::API::{Mod}` (yoksa `{Domain}::API::{Domain}`)
+- `api` rolü için → `{Domain}::Controller::API{Mod}` (yoksa `{Domain}::Controller::API{Domain}`)
 
 ---
 
@@ -266,7 +262,7 @@ Her uygulamanın kendi güvenlik, oturum, yönlendirme ve yardımcı API ayrınt
 |---|---|---|
 | **Site** | [TR.Misk-Apps-Site_Kullanim-Rehberi.md](TR.Misk-Apps-Site_Kullanim-Rehberi.md) | Ziyaretçi oturumu, tema/mobil, widget/slot, `maintenance.flag`, `site_error`/`form_error`, SEO |
 | **Admin** | [TR.Misk-Apps-Admin_Kullanim-Rehberi.md](TR.Misk-Apps-Admin_Kullanim-Rehberi.md) | Çerez/token kimlik doğrulama, `privatekey`, IP ve brute-force koruması, `no_write`, şube/yıl yönetimi |
-| **API** | [TR.Misk-Apps-API_Kullanim-Rehberi.md](TR.Misk-Apps-API_Kullanim-Rehberi.md) | Domain API (`{Domain}::API::{Mod}`), HS256 JWT, `api_public`, Core API, `content()`, `api_ok`/`json_ok` |
+| **API** | [TR.Misk-Apps-API_Kullanim-Rehberi.md](TR.Misk-Apps-API_Kullanim-Rehberi.md) | Domain API (`{Domain}::Controller::API{Mod}`), HS256 JWT, `api_public`, Core API, `content()`, `api_ok`/`json_ok` |
 | **CLI** | [TR.Misk-CLI_Kullanim-Rehberi.md](TR.Misk-CLI_Kullanim-Rehberi.md) | Konsol I/O, UTF-8/chcp, argüman ayrıştırma, terminal GUI ve cron görevleri |
 | **Static** | `Misk::Apps::Static` (Aşağıda §10.1) | Oturum/şablon yükü olmadan ETag/304 görsel sunumu (`handle_image`) |
 | **Test** | `Misk::Apps::Test` (Aşağıda §10.2) | Sahte kimlikli (`testadmin`/`testmember`), `no_exit`/`no_write` izole test bağlamı |
@@ -302,11 +298,12 @@ use Misk::Pragma qw(-bytes); # İkili/octet modüllerde (Misk::Server::*, Misk::
 
 | Çağrı | Rol / Katman | Açıklama |
 |---|---|---|
-| `Misk::Apps->run( http_mode => 'cgi' )` | Ön Denetleyici | Tek `app.cgi` girişi; boot + role + alarm + dispatch |
+| `Misk::Apps->dispatch( http_mode => 'cgi' )` | Ön Denetleyici | Tek `app.cgi` girişi; boot + role + alarm + dispatch |
 | `Misk::Apps->resolve_role( $env, $ctx )` | Yönlendirme | `MISK_ROLE` → `?role=` → `PATH_INFO` → `'site'` |
 | `Misk::Apps->dispatch( $role, %opts )` | Orkestrasyon | İlgili rol sınıfını kurup controller/aksiyona dağıtır |
+| `$ctx->run` | Runtime Erişimi | İstek kapsamlı `Misk::Apps::Runtime` nesnesini döner |
 | `Misk::Apps->new( role => $role, %opts )` | Kurucu | İstek bağlamı `$ctx` oluşturur ve `_init_loading()` çalıştırır |
 | `Misk::Apps->instance()` / `ctx()` | Tekil Erişim | Aktif isteğin `$ctx` nesnesini döner |
 | `$ctx->reset_request()` | Temizlik | İstek sonu bellek ve bağlam sıfırlaması (PSGI için zorunlu) |
 | `$ctx->package_domains()` | Keşif | Yüklü domain listesi ve manifest haritasını döner |
-| `$ctx->rtr->write_htaccess()` | Apache / CGI | `app.cgi` tabanlı `.htaccess` dosyasını üretir/günceller |
+| `misk exec --dom=manage --op=set_htaccess` | Apache / CGI | Uygulamanın `Manage` domaini üzerinden `app.cgi` tabanlı `.htaccess` dosyasını üretir/günceller (`Router` salt okuyucudur) |

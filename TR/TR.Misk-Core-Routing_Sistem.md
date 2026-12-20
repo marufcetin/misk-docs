@@ -132,7 +132,7 @@ HTML formları, rewrite bulunmayan ortamlar ve doğrudan ön denetleyici bağlan
 > **Önemli:** Doğrudan `app.cgi?...` adresine yapılan çağrılarda rol URL yolundan (`PATH_INFO`) çıkarılamayacağı için varsayılan rol **`site`** olur. API veya Admin uç noktaları için **`role=api`** / **`role=admin`** parametresini açıkça ekleyin (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) ve [API Rehberi](TR.Misk-Apps-API_Kullanim-Rehberi.md)).
 
 ### Apache `.htaccess` Yenileme
-`$rtr->write_htaccess()` kurulum kökünde tekil `app.cgi` ön denetleyicisine yönlendiren `.htaccess` kurallarını otomatik üretir; eski `.pl` giriş dosyalarına fallback yazılmaz.
+`Misk::Core::Router` salt okuyucudur ve `.htaccess` yazmaz. Tekil `app.cgi` ön denetleyicisine yönlendiren ve statik yolları fast-path'ten geçiren `.htaccess` üretimi uygulama tarafındaki `Manage` domainindedir (`Manage::Model::Htaccess`, çalıştırma: `perl bin/misk exec --dom=manage --op=set_htaccess --root=.`).
 
 ---
 
