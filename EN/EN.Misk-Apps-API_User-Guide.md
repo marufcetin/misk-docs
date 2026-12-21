@@ -91,9 +91,9 @@ Request (role = 'api')
 2. If `config/` is read-only, a temporary SHA-256-based key is generated for that process (a persistent `api_secret.conf` file is recommended in production).
 
 ### Token Login: `/api/login` (`api_login`)
-- **Accepted fields:** `user` (or `username`), `pass` (or `password`) — can be read from HTTP parameters or the JSON body.
+- **Accepted fields:** `user` (or `username`), `pass` (or `password`) - can be read from HTTP parameters or the JSON body.
 - **Brute-Force Protection:** Enforces **5 failed attempts / 300-second lock** with the `api_login` prefix (`$ctx->sess->login_lock_check` / `login_lock_fail` / `login_lock_clear`); exceeding the threshold also adds the IP to the `.amberdb/session/<ip>.ban` blocklist.
-- **Password Verification:** Verifies against the `user_account` table via `Misk::Auth` / `Misk::DB::AmberDB::Auth` using `Misk::Service::Crypt` (`verify_password` — Argon2id and legacy hash fallbacks); upon success, generates a JWT valid for `$ctx->{cfg}->{api_token_ttl} // 86400` seconds.
+- **Password Verification:** Verifies against the `user_account` table via `Misk::Auth` / `Misk::DB::AmberDB::Auth` using `Misk::Service::Crypt` (`verify_password` - Argon2id and legacy hash fallbacks); upon success, generates a JWT valid for `$ctx->{cfg}->{api_token_ttl} // 86400` seconds.
 - **Success Response:**
   ```json
   {
@@ -123,7 +123,7 @@ Request (role = 'api')
 
 ## 5. Open Endpoints: Manifest `api_public` Declaration
 
-By default, every API action requires a JWT. Endpoints that **do not require a token**—such as license verification, webhook ingestion, or public catalog queries—are declared under `api_public` in the domain's `Manifest.pm` file. Example manifest:
+By default, every API action requires a JWT. Endpoints that **do not require a token**-such as license verification, webhook ingestion, or public catalog queries-are declared under `api_public` in the domain's `Manifest.pm` file. Example manifest:
 
 ```perl
 package Software::Manifest;

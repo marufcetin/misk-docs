@@ -112,7 +112,7 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
   - Çoklu worker (`Prefork`) altında Worker A'dan Worker B'ye harici Redis gibi bir program kurmadan yayın yapmak için **`Misk::DB::AmberDB::Server`** (`Misk::DB->new(...)->server`) kullanılır (`event_log => { dbase_dir => "$APP_DIR/.amberdb", tier => 'R3' }`):
     - **`R3` (`tier => 'R3'`, önerilen varsayılan):** Saf RAM-disk (`/dev/shm` / `R:`), ek sync daemon gerektirmez. *"Şu an yazıyor"*, *"canlı oturum sayısı"*, *"anlık bildirim sinyali"* gibi uçucu Redis tarzı olaylar için idealdir.
     - **`R2` (`tier => 'R2'`):** RAM + disk aynalı katman; sunucu yeniden başlasa bile `Last-Event-ID` replay sürekliliğini korur.
-    - **`R4` (`tier => 'R4'`, opsiyonel — çok yoğun trafik):** Yazmaları RAM'den diske arka planda aktarır (`write_behind`). **Zorunlu koşul:** `R4` kullanılacaksa AmberDB sync daemon'ının sistem servisi düzeyinde (`systemd` vb.) sürekli çalışacak şekilde yapılandırılması gerekir; aksi halde tamponlanmış olaylar diske yazılmaz.
+    - **`R4` (`tier => 'R4'`, opsiyonel - çok yoğun trafik):** Yazmaları RAM'den diske arka planda aktarır (`write_behind`). **Zorunlu koşul:** `R4` kullanılacaksa AmberDB sync daemon'ının sistem servisi düzeyinde (`systemd` vb.) sürekli çalışacak şekilde yapılandırılması gerekir; aksi halde tamponlanmış olaylar diske yazılmaz.
   - *(Not: `EventHub` yalnızca `channel + type + ref_id` sinyali taşır; sipariş/ödeme/muhasebe gibi veriler her zaman transactional DB'ye yazılır.)*
 
 ---

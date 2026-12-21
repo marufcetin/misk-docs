@@ -1,4 +1,4 @@
-# Misk Framework — Domain-Based Modular Monolith Example Application Guide
+# Misk Framework - Domain-Based Modular Monolith Example Application Guide
 
 **Purpose:** Demonstrate how to set up a domain-based modular monolith application from scratch with the Misk Framework (using the `eticaretim` reference structure), how the layers connect, and how the `Site`, `Admin`, and `API` roles work together through a `Catalog` example.  
 **See Also:** [Modular Monolith Guide](EN.Misk-Modular-Monolith_Guide.md) | [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md) | [Apps Guide](EN.Misk-Apps_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md) | [Session Guide](EN.Misk-Session_User-Guide.md)

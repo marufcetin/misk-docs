@@ -107,9 +107,9 @@ my $http = Misk::HTTP->new( http_mode => 'psgi', env => $env );
 
 * **Environment Proxy Methods (`Misk::HTTP::Env`):** `env([$key])`, `method()`, `script_name()`, `path_info()`, `protocol()`, `query_string()`, `request_uri()`, `server_name()`, `server_port()`, `user_agent()`, `referer()`, `content_type()`, `content_length()`, `remote_user()`, `remote_addr()`, `remote_host()`, `secure()`, `document_root()`, `auth_type()`.
 * **Request Header and Format Detection:**
-  * `header_in($name)` / `http_header($name)` — Reads an incoming HTTP header (`$http->env->header($name)`).
-  * `is_json()` — Returns `1` if `Accept` or `Content-Type` contains `json`.
-  * `is_partial()` — Returns `1` if `wire->is_partial` is true or `X-Requested-With: XMLHttpRequest` is present.
+  * `header_in($name)` / `http_header($name)` - Reads an incoming HTTP header (`$http->env->header($name)`).
+  * `is_json()` - Returns `1` if `Accept` or `Content-Type` contains `json`.
+  * `is_partial()` - Returns `1` if `wire->is_partial` is true or `X-Requested-With: XMLHttpRequest` is present.
 * **Cookies (`cookie`):**
   * Read: `my $sid = $http->cookie('site_sess_id');`
   * Write: `$http->cookie( -name => 'token', -value => $val, -httponly => 1, -samesite => 'Lax' );`

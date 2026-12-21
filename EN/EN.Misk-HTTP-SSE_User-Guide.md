@@ -112,7 +112,7 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
   - Under multi-worker (`Prefork`), to broadcast from Worker A to Worker B without installing an external program like Redis, **`Misk::DB::AmberDB::Server`** (`Misk::DB->new(...)->server`) is used (`event_log => { dbase_dir => "$APP_DIR/.amberdb", tier => 'R3' }`):
     - **`R3` (`tier => 'R3'`, recommended default):** Pure RAM-disk (`/dev/shm` / `R:`), requires no additional sync daemon. Ideal for volatile Redis-style events such as *"currently typing"*, *"live session count"*, or *"instant notification signal"*.
     - **`R2` (`tier => 'R2'`):** RAM + disk mirrored tier; preserves `Last-Event-ID` replay continuity even across server restarts.
-    - **`R4` (`tier => 'R4'`, optional — very high traffic):** Transfers writes from RAM to disk in the background (`write_behind`). **Mandatory condition:** If `R4` is used, the AmberDB sync daemon must be configured as a continuously running system service (`systemd`, etc.); otherwise buffered events will not be flushed to disk.
+    - **`R4` (`tier => 'R4'`, optional - very high traffic):** Transfers writes from RAM to disk in the background (`write_behind`). **Mandatory condition:** If `R4` is used, the AmberDB sync daemon must be configured as a continuously running system service (`systemd`, etc.); otherwise buffered events will not be flushed to disk.
   - *(Note: `EventHub` carries only `channel + type + ref_id` signals; transactional data such as orders, payments, and accounting is always written to a transactional DB.)*
 
 ---

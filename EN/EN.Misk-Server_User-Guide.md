@@ -60,16 +60,16 @@ perl bin/misk server stop   --pid-file /run/misk.pid
 | `-a, --app <file>` | PSGI application file | `app.psgi` |
 | `-h, --host <addr>` | IP address to bind | `127.0.0.1` |
 | `-p, --port <port>` | TCP port to listen on | `5000` |
-| `-l, --listen <target>` | Shorthand for `port`, `host:port`, or `[ipv6]:port` | — |
+| `-l, --listen <target>` | Shorthand for `port`, `host:port`, or `[ipv6]:port` | - |
 | `-m, --mode <mode>` | `daemon` (single process) or `prefork` (Linux multi-worker) | `daemon` |
 | `-n, --workers <count>` | Number of workers in `prefork` mode | `4` |
 | `--preload-app` | Load the application in the master before forking | Off (`0`) |
 | `-d, --daemonize` | Daemonize in background on POSIX (`--pid-file` required) | Off |
-| `--pid-file <path>` | `flock`-locked PID file (`daemon` and `prefork`) | — |
-| `--epoch-file <path>` | File whose modification triggers a rolling reload | — |
+| `--pid-file <path>` | `flock`-locked PID file (`daemon` and `prefork`) | - |
+| `--epoch-file <path>` | File whose modification triggers a rolling reload | - |
 | `-E, --env <env>` | `development` or `production` | `development` |
 | `-w, --watch` | Restart when code/config files change | Off |
-| `--watch-dir <path>` | Additional directory/file to watch (repeatable) | — |
+| `--watch-dir <path>` | Additional directory/file to watch (repeatable) | - |
 | `--allowed-host <host>` | Allowed `Host` (`.domain.com` includes subdomains) | `[]` |
 | `--allow-any-host` | Disables the mandatory `allowed_hosts` check in `production` mode | Off |
 | `--trusted-proxy <cidr>` | Trusted reverse proxy IP/CIDR | `[]` |
@@ -121,7 +121,7 @@ $server->run();
 1. **Single Process (`Daemon`):**
    - Default and recommended mode on Windows (`MSWin32`) and `MSYS2`/`Cygwin` (defaults to `max_connections = 60` to stay within Windows' `FD_SETSIZE=64` limit).
    - Also used on Linux for dedicated single-process WebSocket/SSE services (`-p 5001`); the in-memory `EventHub` broadcasts directly to all subscribers.
-2. **Multi-Process (`Prefork` — Linux Production):**
+2. **Multi-Process (`Prefork` - Linux Production):**
    - The master process binds the socket once and forks `workers` `Daemon` workers.
    - When `preload_app => 0` (default), each worker loads `app.psgi` itself. On `SIGHUP` or `--epoch-file` update, the master spawns a new generation of workers; if the new code fails to compile, it aborts the reload and keeps the old generation running.
    - Workers send `R` (ready), `B` (busy), and `I` (idle) heartbeats to the master over `socketpair`/dual-pipe; `sync_request_timeout` (120 sec) is enforced on long synchronous requests. If the master dies, `lifeline` EOF is detected and workers exit cleanly without leaving orphans.
@@ -175,7 +175,7 @@ server {
         proxy_set_header Connection        "";
     }
 
-    # WebSocket (/ws) — 101 Upgrade + long-lived socket
+    # WebSocket (/ws) - 101 Upgrade + long-lived socket
     location /ws {
         proxy_pass http://127.0.0.1:5000; # 127.0.0.1:5001 if using a separate service
         proxy_http_version 1.1;
@@ -192,7 +192,7 @@ server {
         proxy_send_timeout 75s;
     }
 
-    # Server-Sent Events (/sse) — unbuffered streaming
+    # Server-Sent Events (/sse) - unbuffered streaming
     location /sse {
         proxy_pass http://127.0.0.1:5000; # 127.0.0.1:5001 if using a separate service
         proxy_http_version 1.1;

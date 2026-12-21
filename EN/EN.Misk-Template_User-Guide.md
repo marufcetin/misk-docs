@@ -162,7 +162,7 @@ Shows or hides blocks based on device type. Mobile detection is based on the `$c
 
 ### SLOT
 
-Replaces a placeholder in the template (`<!--SLOT:name-->`) with a widget template declared by the controller at runtime. If the controller does not declare that slot, the tag is replaced with an **empty string** — no need to touch the template file.
+Replaces a placeholder in the template (`<!--SLOT:name-->`) with a widget template declared by the controller at runtime. If the controller does not declare that slot, the tag is replaced with an **empty string** - no need to touch the template file.
 
 **In the template:**
 
@@ -335,7 +335,7 @@ $tpl->{loop}->{product_list} = \@records;
 
 - Inside the loop, only `$data->{key}` variables represent the current row.
 - `$data->{}` used inside a FOR loop belongs only to the current row of that loop; however, `$view->{}` or other root variables (if any) can also be used.
-- `IF` blocks can be used inside `FOR` loops. Conversely, loops can also be used inside `IF` blocks — if the condition is not met, they are automatically removed from the template.
+- `IF` blocks can be used inside `FOR` loops. Conversely, loops can also be used inside `IF` blocks - if the condition is not met, they are automatically removed from the template.
 
 #### FORELSE - Alternative block when the list is empty
 
@@ -679,7 +679,7 @@ $tpl->{view}->{img}->{thumb}         = "img/thumb/path";
 
 ## 9. Slot Map - header.htm / footer.htm
 
-`header.htm` and `footer.htm` together form the page skeleton. Slot names are **position-based** — they describe **where** they sit on the page, not what content fills them. Business logic (products, social media, newsletter, etc.) is not reflected in slot names; those decisions live in the controller or template file.
+`header.htm` and `footer.htm` together form the page skeleton. Slot names are **position-based** - they describe **where** they sit on the page, not what content fills them. Business logic (products, social media, newsletter, etc.) is not reflected in slot names; those decisions live in the controller or template file.
 
 ```text
 page
@@ -835,7 +835,7 @@ Enables in-memory caching of template content; disk reads are not repeated. Simp
 
 4. Create `template/<site>/catalog/my_widget_template.htm`.
 
-> Widget templates are stored in their module's folder; there is no need for a separate wrapper file under `core/`. If no global default is defined and the action does not declare it either, the slot becomes an empty string — the shared template remains unchanged.
+> Widget templates are stored in their module's folder; there is no need for a separate wrapper file under `core/`. If no global default is defined and the action does not declare it either, the slot becomes an empty string - the shared template remains unchanged.
 
 ---
 
@@ -850,7 +850,7 @@ Enables in-memory caching of template content; disk reads are not repeated. Simp
 7. **Nested FOR loop id rule:** On the template side, the child loop's id must be `parent_id` + `_item`, and on the controller side, the inner list must be stored under each item's `records` key.
 8. **INCLUDE deduplication:** An INCLUDE block with the same id is rendered only once; this is intentional to prevent libraries like jQuery from being included multiple times.
 9. **IF limitations:** `IF` blocks do not support `eval`, file checks, or logical operators; only truthy/falsy and `!` negation are supported.
-10. **If a slot is not declared:** The tag is replaced with an empty string; even if assigned later, this does not change — make sure to declare the slot before using it.
+10. **If a slot is not declared:** The tag is replaced with an empty string; even if assigned later, this does not change - make sure to declare the slot before using it.
 11. **Mandatory Deterministic ID:** In `<!--IF:id:...-->` blocks, the exact same `:id` must appear in `<!--ELSE:id-->` and `<!--/IF:id-->` closing tags. ID-less `<!--ELSE-->` or `<!--/IF-->` usage is strictly invalid.
 12. **Widget Controller Responsibility:** Data preparation logic for a widget must be written as a method named after the widget id inside the corresponding Domain Widget Controller module (`$Domain::View::Widget`) declared in the Manifest, not inside the page action controller.
 

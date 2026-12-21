@@ -43,8 +43,8 @@ C:\msys64\usr\bin\perl.exe -Ilib -MTest::Harness -e "runtests(@ARGV)" t\*.t
 
 `Misk::Apps::Test` bilerek en küçük yüzeye sahiptir:
 
-- `Misk::Apps::Test->new(%opts)` — test bağlamını oluşturur (`sandbox` veya `live`).
-- `$ctx->mode` — aktif modu döndürür (`'sandbox'` veya `'live'`).
+- `Misk::Apps::Test->new(%opts)` - test bağlamını oluşturur (`sandbox` veya `live`).
+- `$ctx->mode` - aktif modu döndürür (`'sandbox'` veya `'live'`).
 
 Geçici dizin, görsel, log ve veritabanı yolları bağlam üzerinden hazır gelir: `$ctx->{path}{tmp_dir}`, `$ctx->{path}{img_dir}`, `$ctx->{path}{log_dir}`, `$ctx->{path}{dbase_dir}`.
 

@@ -1,4 +1,4 @@
-# Misk Framework — Domain Bazlı Modüler Monolit Örnek Uygulama Rehberi
+# Misk Framework - Domain Bazlı Modüler Monolit Örnek Uygulama Rehberi
 
 **Amaç:** Misk Framework ile sıfırdan domain bazlı bir modüler monolit uygulamanın (`eticaretim` referans yapısıyla) nasıl kurulduğunu, katmanların nasıl bağlandığını ve `Catalog` örneği üzerinden `Site`, `Admin` ve `API` rollerinin nasıl çalıştığını göstermek.  
 **Ayrıca Bkz.:** [Modüler Monolit Rehberi](TR.Misk-Moduler-Monolit_Rehberi.md) | [Mimari Harita](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md) | [Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) | [Router Rehberi](TR.Misk-Core-Routing_Sistem.md) | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md)

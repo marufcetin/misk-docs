@@ -1,4 +1,4 @@
-# Misk::Core::Message & Misk::Core::Log — User Guide
+# Misk::Core::Message & Misk::Core::Log - User Guide
 
 This guide explains why Misk separates **request-scoped user/application messages** (`Misk::Core::Message`), **persistent technical logging** (`Misk::Core::Log`), and **fatal runtime errors** (`Misk::Core::Runtime`), how each works under the hood, and when to use each in day-to-day code.
 
@@ -28,7 +28,7 @@ This guide explains why Misk separates **request-scoped user/application message
 
 ## 2. `Misk::Core::Message` (`$ctx->msg`)
 
-Lazy-loaded on `Misk::Apps` via `$ctx->msg` — if a request adds no messages, no object is allocated. It has zero dependency on `Log`, `HTTP`, or `Web`, so it works identically across `Site`, `Admin`, `API`, and `CLI`.
+Lazy-loaded on `Misk::Apps` via `$ctx->msg` - if a request adds no messages, no object is allocated. It has zero dependency on `Log`, `HTTP`, or `Web`, so it works identically across `Site`, `Admin`, `API`, and `CLI`.
 
 ### Why Hashref Entries Instead of a Flat String?
 The legacy `$ctx->{error}->{message}` string mixed errors and success notices together and could not associate a message with a specific form field or API error code. `Misk::Core::Message` keeps each entry small and structured:

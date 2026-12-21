@@ -44,7 +44,7 @@ $auth->reset(); # automatically called by $ctx->reset_request()
 | `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Verifies the password against the role's table (`role => ...`) and returns the user hashref (excluding `pass`/`password`); `undef` on failure. If `min_auth => N` is given, enforces `$user_info->{auth} >= N` |
 | `authenticate_role` | `$auth->authenticate_role($role, %opts)` | Unified role authentication: `api` (Bearer JWT / file token, optional `verify_user => 1`), password login (`user`/`password`), token (`token`), or active role-scoped `Misk::Session` (`$ctx->{"${role}_session"}`) |
 | `bind_session` | `$auth->bind_session($role, $identity)` | Binds an authenticated identity into `$ctx->{"${role}_session"}` and `$ctx->{session}` (persisting to `sess_db` when a session ID is active) |
-| `db` | `$auth->db([$role])` | Returns the lazy role-scoped `Misk::DB::AmberDB::Auth` adapter (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists`, etc. — see [Misk::DB Guide](EN.Misk-DB_User-Guide.md)) |
+| `db` | `$auth->db([$role])` | Returns the lazy role-scoped `Misk::DB::AmberDB::Auth` adapter (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists`, etc. - see [Misk::DB Guide](EN.Misk-DB_User-Guide.md)) |
 
 ---
 

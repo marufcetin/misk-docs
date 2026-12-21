@@ -31,7 +31,7 @@ v4.x mimarisiyle sistem üç ana bağımsız katmana ayrılmıştır:
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                Uygulama Etki Alanları (Application Domains)             │
-│  (Örn: Catalog, Member, Sales, Accounting — Controller, API, Manifest)  │
+│  (Örn: Catalog, Member, Sales, Accounting - Controller, API, Manifest)  │
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │
 ┌────────────────────────────────────▼────────────────────────────────────┐
@@ -97,8 +97,8 @@ misk/
 
 Misk mimarisi iki net yaşam döngüsü katmanı sözleşmesine dayanır:
 
-- **Süreç Katmanı (`$msk` — `Misk::Core`):** Süreç ömrü boyunca tekil (`singleton`) olarak yaşar. Yapılandırmaları (`cfg`), yolları (`path`), ana `AmberDB` kökünü, `service` ve `util` fabrikalarını ve domain `manifest` kayıtlarını tutar.
-- **İstek Katmanı (`$ctx` — `Misk::Apps`):** Her HTTP veya CLI isteği için izole olarak üretilir. İstek başına `http`, `web`, `tpl`, `gui`, `rtr`, `adb`, `sess`, `auth`, `log`, `event`, `error` ve rol kimlik (`admin`/`member`/`user`) verilerini taşır. Kalıcı PSGI çalışanlarında her istek sonunda **`$ctx->reset_request()`** çağrılması zorunludur.
+- **Süreç Katmanı (`$msk` - `Misk::Core`):** Süreç ömrü boyunca tekil (`singleton`) olarak yaşar. Yapılandırmaları (`cfg`), yolları (`path`), ana `AmberDB` kökünü, `service` ve `util` fabrikalarını ve domain `manifest` kayıtlarını tutar.
+- **İstek Katmanı (`$ctx` - `Misk::Apps`):** Her HTTP veya CLI isteği için izole olarak üretilir. İstek başına `http`, `web`, `tpl`, `gui`, `rtr`, `adb`, `sess`, `auth`, `log`, `event`, `error` ve rol kimlik (`admin`/`member`/`user`) verilerini taşır. Kalıcı PSGI çalışanlarında her istek sonunda **`$ctx->reset_request()`** çağrılması zorunludur.
 
 ### Yöntem A: Modern OOP / PSGI Akışı (`app.psgi`)
 
@@ -141,7 +141,7 @@ my $msk = Misk::Core->instance();   # Süreç seviyesi kalıcı çekirdek motoru
 my $cfg = $msk->cfg;                # Kalıcı motor yapılandırması
 
 use Misk::Apps;
-my $ctx = Misk::Apps->instance();   # Aktif istek bağlamı ($ctx) — eşdeğeri: Misk::Apps->ctx()
+my $ctx = Misk::Apps->instance();   # Aktif istek bağlamı ($ctx) - eşdeğeri: Misk::Apps->ctx()
 my $adb = $ctx->adb;                # İstek bazlı AmberDB oturumu
 ```
 

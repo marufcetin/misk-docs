@@ -1,4 +1,4 @@
-# Misk Framework — Modular Monolith Guide
+# Misk Framework - Modular Monolith Guide
 
 **Purpose:** Explain the conceptual foundation of the **Modular Monolith** architecture on the Misk Framework, the boundary contract enforced through the `Misk::Core::Domain` object (`$ctx->domain->inside`, `$ctx->domain->outside`, `manifest`), and the rules for PSGI-safe production applications.  
 **See Also:** [Example Application Guide](EN.Misk-Example-App_Guide.md) | [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md) | [Apps Guide](EN.Misk-Apps_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md)
@@ -46,7 +46,7 @@ Three main structures in the Misk core are separated by clear lines:
 
 In Misk, the modular monolith boundary is enforced through two access gates and one shared contract reader on `$ctx->domain`:
 
-### 3.1 `$ctx->domain->inside('layer/name')` — Intra-Domain Kitchen
+### 3.1 `$ctx->domain->inside('layer/name')` - Intra-Domain Kitchen
 
 When a domain needs to access its own internal layers (`Model`, `View`, `Config`, `Web`, `Action`, `Script`, etc.), it uses `inside` **without even writing the domain name**:
 
@@ -68,7 +68,7 @@ my $shop_cfg      = $ctx->domain->inside('config/shop');
 * `inside` always resolves **only to the caller's own domain**. Therefore, reaching from `Sales` into `Catalog`'s internal model is blocked via Misk's domain access API (applies to domain packages calling `inside` directly; no non-Misk helper class should sit in between).
 * If called from outside an active domain package (such as `main`), it immediately throws an error via `Carp::croak`.
 
-### 3.2 `$ctx->domain->outside('domain/action')` — Cross-Domain External Contract
+### 3.2 `$ctx->domain->outside('domain/action')` - Cross-Domain External Contract
 
 When one domain (e.g., `Sales`, `Website`, or `CLI` / `API`) needs synchronous data or workflow execution from another domain, it can only access that domain's **`Action`** layer:
 
@@ -84,7 +84,7 @@ my $product_data    = $catalog_product->get_product(154);
 * `Catalog::Action::Product` is the domain's public contract (validation, price/stock aggregation, and business rules live here).
 * `outside` never grants access to `Model`, `View`, or `Config` layers, so other domains do not break when `Catalog`'s internal table schema or model structure changes.
 
-### 3.3 `$ctx->manifest('domain')` — Reading the Shared Contract
+### 3.3 `$ctx->manifest('domain')` - Reading the Shared Contract
 
 `Manifest.pm` is a domain's identity card exposed to the outside world (controllers, URLs, select definitions, widgets, events). Because it is an outward-facing contract, it is not subject to the `inside`/`outside` split and can be read from anywhere (`$ctx->manifest('catalog')` is equivalent to `$ctx->domain->manifest('catalog')`). Each `Misk::Core::Domain` instance holds **its own copy** of the manifest, so no extra read-only enforcement is needed: modifying a manifest during one request does not affect Core, the central definition, or other requests. The copy is discarded at the end of the request (`reset_request`):
 

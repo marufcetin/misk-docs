@@ -36,6 +36,7 @@ Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavu
 | **[Yönlendirme ve Rota Sistemi](TR.Misk-Core-Routing_Sistem.md)** | URL yönlendirme (`Misk::Core::Router`), mod/op/id çözümleme, parametre kuralları ve SEO rota yapılandırması. |
 | **[Oturum ve Kilit Yönetimi (`Misk::Session`) Rehberi](TR.Misk-Session_Kullanim-Rehberi.md)** | Rol bazlı oturum yaşam döngüsü (`load_session`), CSRF koruması, form/state kilitleri, IP rate-limit ve bot tespiti. |
 | **[Kimlik Doğrulama (`Misk::Auth`) Rehberi](TR.Misk-Auth_Kullanim-Rehberi.md)** | Merkezi parola doğrulama, login lock (brute-force kilit), bearer JWT ve kısa ömürlü token yönetimi (`authenticate`). |
+| **[Güvenlik Mimarisi Rehberi](TR.Misk-Guvenlik-Mimarisi_Rehberi.md)** | Derinlemesine savunma genel bakışı: zero-core statik yasaklama, bot katmanları ve honeypot tuzakları, iki aşamalı rate limiting, CSPRNG, Argon2id/AES-256-GCM, CSRF, JWT, `safe` doğrulama ve üretim kontrol listesi. |
 | **[Veritabanı Köprüsü (`Misk::DB` & `Misk::DB::AmberDB`) Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)** | Süreç/istek bazlı `AmberDB` yaşam döngüsü, rol adaptörleri (`Auth`, `Server`), CRUD, kilit ve varlık tabloları. |
 | **[HTTP ve Ağ Geçidi (`Misk::HTTP`) Rehberi](TR.Misk-HTTP_Kullanım-Rehberi.md)** | CGI ve PSGI birleşik köprüsü (`Misk::HTTP`), istek/yanıt yaşam döngüsü ve alt modül referans haritası. |
 | **[HTTP CGI & PSGI Adaptörleri Rehberi](TR.Misk-HTTP-CGI-PSGI_Kullanim-Rehberi.md)** | `Misk::HTTP::CGI` ve `Misk::HTTP::PSGI` (`Request`, `Response`, `Static`, `Upload`) motorları. |

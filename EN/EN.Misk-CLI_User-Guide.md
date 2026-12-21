@@ -847,7 +847,7 @@ Two natural patterns are supported side by side:
 1. **Standalone script (`bin/*.pl`):** Pass `domain => 'catalog'` and call `$cli->controller->method()` directly.
 2. **Central runner (`bin/misk exec`):** Instead of maintaining a separate `bin/cli.pl` in every project, run `perl bin/misk exec --dom=... --op=...`.
 
-#### Step 1 — Domain CLI Controller (`lib/Catalog/Controller/CLICatalog.pm`)
+#### Step 1 - Domain CLI Controller (`lib/Catalog/Controller/CLICatalog.pm`)
 
 Follows the exact same naming convention as `SiteCatalog`, `AdminCatalog`, and `APICatalog`. Because `Misk::Core::Domain::inside()` inspects the caller package name, `inside('model/...')` and `inside('infra/...')` work natively inside this class, while public actions of other domains are called via `outside('domain/action')`.
 
@@ -899,7 +899,7 @@ sub notify_member {
 
 > **Note:** To override the controller suffix, declare `controller => { cli => { custom => 'Custom' } }` inside the domain's `Manifest.pm`. `$cli->controller('custom')` or `--mod=custom` will then load `Catalog::Controller::CLICustom`.
 
-#### Step 2 — Calling from a Standalone Script (`bin/catalog_sync.pl`)
+#### Step 2 - Calling from a Standalone Script (`bin/catalog_sync.pl`)
 
 ```perl
 #!/usr/bin/env perl
@@ -924,7 +924,7 @@ if ( !$ok || $cli->msg->has_error ) {
 $cli->run->do_exit( undef, 0 );
 ```
 
-#### Step 3 — Calling via the Central `misk exec` Command
+#### Step 3 - Calling via the Central `misk exec` Command
 
 Run domain CLI actions directly through the framework tool with no per-project `bin/cli.pl` boilerplate:
 

@@ -112,14 +112,14 @@ if ( $path_info eq '/ws' ) {
 | Metod | Açıklama |
 |---|---|
 | `id`, `remote_addr`, `subprotocol`, `context`, `adb` | Bağlantı kimliği, istemci IP'si, seçilen alt protokol, kopyalanmış bağlam ve mesaj kapsamlı `AmberDB` |
-| `on_json($cb)` | `sub { my ($conn, $data) = @_; }` — Geçersiz JSON'da `on_error` yoksa `1007` ile kapatır |
-| `on_text($cb)` | `sub { my ($conn, $text) = @_; }` — Çözülmüş UTF-8 metin mesajı |
-| `on_binary($cb)` | `sub { my ($conn, $bytes) = @_; }` — Ham oktet ikili mesaj |
-| `on_message($cb)` | `sub { my ($conn, $payload, $is_binary) = @_; }` — Hem metin hem ikili mesajlarda çalışır |
+| `on_json($cb)` | `sub { my ($conn, $data) = @_; }` - Geçersiz JSON'da `on_error` yoksa `1007` ile kapatır |
+| `on_text($cb)` | `sub { my ($conn, $text) = @_; }` - Çözülmüş UTF-8 metin mesajı |
+| `on_binary($cb)` | `sub { my ($conn, $bytes) = @_; }` - Ham oktet ikili mesaj |
+| `on_message($cb)` | `sub { my ($conn, $payload, $is_binary) = @_; }` - Hem metin hem ikili mesajlarda çalışır |
 | `on_ping($cb)`, `on_pong($cb)` | Kontrol frame bildirimleri (sunucu gelen `PING`'e otomatik `PONG` döner) |
 | `on_drain($cb)` | `out_buf` `write_low_water` altına indiğinde tetiklenir |
 | `on_error($cb)` | `sub { my ($conn, $err) = @_; }` |
-| `on_close($cb)` | `sub { my ($conn, $code, $reason) = @_; }` — Bağlantı ömründe kesinlikle 1 kez çağrılır |
+| `on_close($cb)` | `sub { my ($conn, $code, $reason) = @_; }` - Bağlantı ömründe kesinlikle 1 kez çağrılır |
 | `send_text($str)` | UTF-8 metin frame'i gönderir *(not: `send()` metodu yoktur)* |
 | `send_binary($bytes)` | Ham ikili frame gönderir |
 | `send_json($ref)` | JSON'a çevirip metin frame'i olarak gönderir |

@@ -75,7 +75,7 @@ dynamic_robots	1
 robots_user_agent	*
 robots_disallow	/admin/, /api/
 
-# Bot tuzak (honeypot) yolları — Misk::Session::_is_trap_path ile ortaktır
+# Bot tuzak (honeypot) yolları - Misk::Session::_is_trap_path ile ortaktır
 robots_trap	/usage, /all-maps, /stars
 
 # Opsiyonel sitemap

@@ -29,7 +29,7 @@ File read/write, directory listing, copy/move, tar/zip archiving, and Excel/XML 
 
 ---
 
-## 3. `Misk::Service::Crypt` — Encryption, Passwords, and HMAC
+## 3. `Misk::Service::Crypt` - Encryption, Passwords, and HMAC
 
 Provides AES-GCM symmetric encryption, password hashing/verification, CSPRNG random token generation, and HMAC signing.
 
@@ -53,7 +53,7 @@ my $valid = $crypt->verify( $data, $secret, $sig ); # ($data, $key, $sig) -> 1 o
 
 ---
 
-## 4. `Misk::Service::Image` — Image Resizing and Header Reading
+## 4. `Misk::Service::Image` - Image Resizing and Header Reading
 
 Uses `Imager` / ImageMagick for resizing (`geometry`, `save_as`, `watermark`) when available, and even without external libraries, returns dimensions of PNG, GIF, BMP, JPEG, and WebP (VP8/VP8L/VP8X) files using a Pure-Perl binary header reader.
 
@@ -70,7 +70,7 @@ $img->save_as( '/path/to/src.png', '/path/to/out.webp' );
 
 ---
 
-## 5. `Misk::Service::Token` — Expiring Token Management
+## 5. `Misk::Service::Token` - Expiring Token Management
 
 Provides file-backed token generation, verification, revocation (`revoke`), and cleanup (`sweep`) with TTL and role/scope support.
 
@@ -92,7 +92,7 @@ $token->sweep('web');
 
 ---
 
-## 6. `Misk::Service::Captcha` — Verification Challenge
+## 6. `Misk::Service::Captcha` - Verification Challenge
 
 Generates an encrypted math question and verifies the user's answer.
 
@@ -108,7 +108,7 @@ my $ok = $captcha->read_captcha('iamhuman');
 
 ---
 
-## 7. `Misk::Service::Email` — Queued Email Sending and Built-in SMTP Engine
+## 7. `Misk::Service::Email` - Queued Email Sending and Built-in SMTP Engine
 
 Email validation (`is_email`, `check_email`, `check_dns`, `check_mx`), queued asynchronous sending (`send_email`), real SMTP/SMTPS delivery (`_send_email`), and a built-in raw SMTP socket / MIME engine (`send_smtp`, `build_mime_message`) requiring no external CPAN libraries are unified in a single class.
 

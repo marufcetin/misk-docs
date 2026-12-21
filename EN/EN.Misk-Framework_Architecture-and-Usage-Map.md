@@ -31,7 +31,7 @@ With the v4.x architecture, the system is split into three independent main laye
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                       Application Domains                               │
-│  (e.g., Catalog, Member, Sales, Accounting — Controller, API, Manifest) │
+│  (e.g., Catalog, Member, Sales, Accounting - Controller, API, Manifest) │
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │
 ┌────────────────────────────────────▼────────────────────────────────────┐
@@ -97,8 +97,8 @@ misk/
 
 The Misk architecture is built on two clear lifecycle layer contracts:
 
-- **Process Layer (`$msk` — `Misk::Core`):** Lives as a `singleton` for the lifetime of the process. Holds configurations (`cfg`), paths (`path`), the master `AmberDB` root, `service` and `util` factories, and domain `manifest` registries.
-- **Request Layer (`$ctx` — `Misk::Apps`):** Created in isolation for each HTTP or CLI request. Carries per-request `http`, `web`, `tpl`, `gui`, `rtr`, `adb`, `sess`, `auth`, `log`, `event`, `error`, and role identity (`admin`/`member`/`user`) data. In persistent PSGI workers, **`$ctx->reset_request()`** must be called at the end of every request.
+- **Process Layer (`$msk` - `Misk::Core`):** Lives as a `singleton` for the lifetime of the process. Holds configurations (`cfg`), paths (`path`), the master `AmberDB` root, `service` and `util` factories, and domain `manifest` registries.
+- **Request Layer (`$ctx` - `Misk::Apps`):** Created in isolation for each HTTP or CLI request. Carries per-request `http`, `web`, `tpl`, `gui`, `rtr`, `adb`, `sess`, `auth`, `log`, `event`, `error`, and role identity (`admin`/`member`/`user`) data. In persistent PSGI workers, **`$ctx->reset_request()`** must be called at the end of every request.
 
 ### Method A: Modern OOP / PSGI Flow (`app.psgi`)
 
@@ -141,7 +141,7 @@ my $msk = Misk::Core->instance();   # Process-level persistent core engine ($msk
 my $cfg = $msk->cfg;                # Persistent engine configuration
 
 use Misk::Apps;
-my $ctx = Misk::Apps->instance();   # Active request context ($ctx) — equivalent: Misk::Apps->ctx()
+my $ctx = Misk::Apps->instance();   # Active request context ($ctx) - equivalent: Misk::Apps->ctx()
 my $adb = $ctx->adb;                # Per-request AmberDB session
 ```
 
@@ -579,7 +579,7 @@ my $parts   = $math->split_amount( 100, 3 );       # [ 33.34, 33.33, 33.33 ]
 
 ### `Misk::Util::JSON`, `Hash`, `Markdown`, `HTML`, `Random`, `Excel`, `File`, `XML`, `OS`, `Storage`
 
-- **`Misk::Util::JSON` (`$ctx->util->json`):** `encode_json`, `decode_json`, `read_json`, `write_json` — automatically accelerated with `JSON::XS` when available, falling back to core `JSON::PP`.
+- **`Misk::Util::JSON` (`$ctx->util->json`):** `encode_json`, `decode_json`, `read_json`, `write_json` - automatically accelerated with `JSON::XS` when available, falling back to core `JSON::PP`.
 - **`Misk::Util::Hash` (`$ctx->util->hash`):** `hash_diff`, `hash_reverse`, `hash2array`.
 - **`Misk::Util::Markdown` (`$ctx->util->markdown`):** Zero-dependency `markdown2html`.
 - **`Misk::Util::HTML` (`$ctx->util->html`):** Pure-Perl tokenizer, allowlist-based XSS sanitizer (`sanitize`), and plain-text converter (`to_text`).

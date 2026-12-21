@@ -1,6 +1,6 @@
 # Misk Framework Documentation (`misk-docs`)
 
-Official documentation repository for **Misk Framework (v4.2.0)** — a modern, low-dependency, domain-driven modular monolith Perl framework for Web, REST API, and CLI applications.
+Official documentation repository for **Misk Framework (v4.2.0)** - a modern, low-dependency, domain-driven modular monolith Perl framework for Web, REST API, and CLI applications.
 
 > **Language / Dil:**
 > - 🇬🇧 **English:** [Documentation Index (`EN/EN.README.md`)](EN/EN.README.md) (also listed below)
@@ -18,7 +18,7 @@ Official documentation repository for **Misk Framework (v4.2.0)** — a modern, 
 - **Domain-Driven Modular Monolith:** Cleanly separates the persistent core (`Misk::Core` / `$msk`) from the per-request application context (`Misk::Apps` / `$ctx`). Organize features into isolated business domains (`Catalog`, `Sales`, etc.) and share the same domain logic across `Site`, `Admin`, `API`, and `CLI`.
 - **MVC-Faithful Templating:** `Misk::Template` executes zero Perl code inside template files, keeping HTML clean for designers while supporting nested loops, conditionals, slots, and recursive layouts.
 - **Built-in Server, Realtime & Background Jobs:** Ships with a zero-dependency HTTP/1.1 PSGI server (`Misk::Server`), `WebSocket`, `SSE`, and `Room` support, plus Maildir-backed `Event`, `Queue`, `Job`, `Cron`, and `Daemon` workers.
-- **Security by Default & Minimal Dependencies:** Built-in CSRF/form-lock/rate-limit protection (`Misk::Session`), login locks and JWT (`Misk::Auth`), one-line rule-based input/XSS sanitization (`Misk::Util::Validator`), and Pure-Perl fallbacks across utilities—requiring only `AmberDB` and `CryptX`.
+- **Security by Default & Minimal Dependencies:** Built-in CSRF/form-lock/rate-limit protection (`Misk::Session`), login locks and JWT (`Misk::Auth`), one-line rule-based input/XSS sanitization (`Misk::Util::Validator`), and Pure-Perl fallbacks across utilities-requiring only `AmberDB` and `CryptX`.
 
 ### Where to Start
 
@@ -47,6 +47,7 @@ Official documentation repository for **Misk Framework (v4.2.0)** — a modern, 
 | **[Routing & Route System](EN/EN.Misk-Core-Routing_System.md)** | URL routing (`Misk::Core::Router`), mod/op/id resolution, parameter rules, and SEO route configuration. |
 | **[Session & Lock Management (`Misk::Session`) Guide](EN/EN.Misk-Session_User-Guide.md)** | Role-based session lifecycle (`load_session`), CSRF protection, form/state locks, IP rate-limiting, and bot detection. |
 | **[Authentication (`Misk::Auth`) Guide](EN/EN.Misk-Auth_User-Guide.md)** | Centralized password verification, login lock (brute-force protection), bearer JWT, and short-lived token management (`authenticate`). |
+| **[Security Architecture Guide](EN/EN.Misk-Security-Architecture_Guide.md)** | Defense-in-depth overview: zero-core static bans, bot tiers & honeypot traps, two-phase rate limiting, CSPRNG, Argon2id/AES-256-GCM, CSRF, JWT, `safe` validation, and production checklist. |
 | **[Database Bridge (`Misk::DB` & `Misk::DB::AmberDB`) Guide](EN/EN.Misk-DB_User-Guide.md)** | Process/request-scoped `AmberDB` lifecycle, role adapters (`Auth`, `Server`), CRUD, lock, and asset tables. |
 | **[HTTP & Gateway (`Misk::HTTP`) Guide](EN/EN.Misk-HTTP_User-Guide.md)** | Unified CGI and PSGI bridge (`Misk::HTTP`), request/response lifecycle, and submodule reference map. |
 | **[HTTP CGI & PSGI Adapters Guide](EN/EN.Misk-HTTP-CGI-PSGI_User-Guide.md)** | `Misk::HTTP::CGI` and `Misk::HTTP::PSGI` (`Request`, `Response`, `Static`, `Upload`) engines. |

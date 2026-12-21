@@ -1,4 +1,4 @@
-# Misk Framework — Object Tree & Documentation Map
+# Misk Framework - Object Tree & Documentation Map
 
 Quick reference mapping every Misk class (`lib/Misk/*.pm`) to its lazy-load object path (`$ctx->...` / `$msk->...`) and its English & Turkish guides.
 
@@ -58,9 +58,9 @@ Quick reference mapping every Misk class (`lib/Misk/*.pm`) to its lazy-load obje
 |---|---|---|---|---|
 | `$ctx->service->crypt` | `$ctx->crypt` | `Misk::Service::Crypt` | [EN](EN/EN.Misk-Service_User-Guide.md) | [TR](TR/TR.Misk-Service_Kullanim-Rehberi.md) |
 | `$ctx->service->token` | `$ctx->token` | `Misk::Service::Token` | [EN](EN/EN.Misk-Service_User-Guide.md) | [TR](TR/TR.Misk-Service_Kullanim-Rehberi.md) |
-| `$ctx->service->email` | — | `Misk::Service::Email` | [EN](EN/EN.Misk-Service-Email-SMTP.md) | [TR](TR/TR.Misk-Service-Email-SMTP.md) |
-| `$ctx->service->image` | — | `Misk::Service::Image` | [EN](EN/EN.Misk-Service_User-Guide.md) | [TR](TR/TR.Misk-Service_Kullanim-Rehberi.md) |
-| `$ctx->service->captcha` | — | `Misk::Service::Captcha` | [EN](EN/EN.Misk-Service_User-Guide.md) | [TR](TR/TR.Misk-Service_Kullanim-Rehberi.md) |
+| `$ctx->service->email` | - | `Misk::Service::Email` | [EN](EN/EN.Misk-Service-Email-SMTP.md) | [TR](TR/TR.Misk-Service-Email-SMTP.md) |
+| `$ctx->service->image` | - | `Misk::Service::Image` | [EN](EN/EN.Misk-Service_User-Guide.md) | [TR](TR/TR.Misk-Service_Kullanim-Rehberi.md) |
+| `$ctx->service->captcha` | - | `Misk::Service::Captcha` | [EN](EN/EN.Misk-Service_User-Guide.md) | [TR](TR/TR.Misk-Service_Kullanim-Rehberi.md) |
 
 ---
 
@@ -68,17 +68,17 @@ Quick reference mapping every Misk class (`lib/Misk/*.pm`) to its lazy-load obje
 
 | Object Path | Shortcut | Backing Class | EN Guide | TR Guide |
 |---|---|---|---|---|
-| `$ctx->util->validator` / `$ctx->web->validator` | — | `Misk::Util::Validator` | [EN](EN/EN.Misk-Util-Validator_User-Guide.md) | [TR](TR/TR.Misk-Util-Validator_Kullanim-Rehberi.md) |
+| `$ctx->util->validator` / `$ctx->web->validator` | - | `Misk::Util::Validator` | [EN](EN/EN.Misk-Util-Validator_User-Guide.md) | [TR](TR/TR.Misk-Util-Validator_Kullanim-Rehberi.md) |
 | `$ctx->util->math` | `$ctx->math` | `Misk::Util::Math` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->json` | — | `Misk::Util::JSON` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->hash` | — | `Misk::Util::Hash` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->string` | — | `Misk::Util::String` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->html` | — | `Misk::Util::HTML` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->markdown` | — | `Misk::Util::Markdown` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->random` | — | `Misk::Util::Random` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->file` | — | `Misk::Util::File` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->excel` | — | `Misk::Util::Excel` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->xml` | — | `Misk::Util::XML` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->os` | — | `Misk::Util::OS` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->storage` | — | `Misk::Util::Storage` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
-| `$ctx->util->barcode` | — | `Misk::Util::Barcode` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->json` | - | `Misk::Util::JSON` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->hash` | - | `Misk::Util::Hash` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->string` | - | `Misk::Util::String` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->html` | - | `Misk::Util::HTML` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->markdown` | - | `Misk::Util::Markdown` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->random` | - | `Misk::Util::Random` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->file` | - | `Misk::Util::File` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->excel` | - | `Misk::Util::Excel` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->xml` | - | `Misk::Util::XML` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->os` | - | `Misk::Util::OS` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->storage` | - | `Misk::Util::Storage` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |
+| `$ctx->util->barcode` | - | `Misk::Util::Barcode` | [EN](EN/EN.Misk-Util_User-Guide.md) | [TR](TR/TR.Misk-Util_Kullanim-Rehberi.md) |

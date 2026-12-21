@@ -847,7 +847,7 @@ Bu nedenle iki doğal kullanım yan yana desteklenir:
 1. **Bağımsız betik (`bin/*.pl`):** `domain => 'catalog'` verilerek doğrudan `$cli->controller->metod()` çağrılır.
 2. **Merkezi görev çalıştırıcı (`bin/misk exec`):** Her projede ayrı bir `bin/cli.pl` tutmak yerine `perl bin/misk exec --dom=... --op=...` kullanılır.
 
-#### Adım 1 — Domain CLI Controller (`lib/Catalog/Controller/CLICatalog.pm`)
+#### Adım 1 - Domain CLI Controller (`lib/Catalog/Controller/CLICatalog.pm`)
 
 `SiteCatalog`, `AdminCatalog` ve `APICatalog` ile aynı isimlendirme sözleşmesini izler. `Misk::Core::Domain::inside()` çağıran paketin adını okuduğu için bu sınıfın içinden `inside('model/...')` ve `inside('infra/...')` doğrudan çalışır; başka bir domain'in herkese açık aksiyonuna ise `outside('domain/action')` ile ulaşılır.
 
@@ -899,7 +899,7 @@ sub notify_member {
 
 > **Not:** Farklı bir controller adı kullanmak isterseniz domain `Manifest.pm` dosyasında `controller => { cli => { custom => 'Custom' } }` tanımı yapabilirsiniz. Bu durumda `$cli->controller('custom')` veya `--mod=custom` ifadesi `Catalog::Controller::CLICustom` sınıfını yükler.
 
-#### Adım 2 — Bağımsız Betikten Çağırma (`bin/catalog_sync.pl`)
+#### Adım 2 - Bağımsız Betikten Çağırma (`bin/catalog_sync.pl`)
 
 ```perl
 #!/usr/bin/env perl
@@ -924,7 +924,7 @@ if ( !$ok || $cli->msg->has_error ) {
 $cli->run->do_exit( undef, 0 );
 ```
 
-#### Adım 3 — Merkezi `misk exec` Komutuyla Çağırma
+#### Adım 3 - Merkezi `misk exec` Komutuyla Çağırma
 
 Proje içinde ayrı bir `bin/cli.pl` yazmaya gerek kalmadan doğrudan framework aracıyla çalıştırılır:
 

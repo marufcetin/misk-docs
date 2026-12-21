@@ -75,7 +75,7 @@ dynamic_robots	1
 robots_user_agent	*
 robots_disallow	/admin/, /api/
 
-# Honeypot trap paths — shared with Misk::Session::_is_trap_path
+# Honeypot trap paths - shared with Misk::Session::_is_trap_path
 robots_trap	/usage, /all-maps, /stars
 
 # Optional sitemap

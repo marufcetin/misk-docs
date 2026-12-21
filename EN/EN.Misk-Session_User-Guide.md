@@ -90,8 +90,8 @@ my $res = $sess->check_rate_limit(
 Requests are evaluated at 4 levels based on behavior and `User-Agent`:
 * **`human`:** Normal browser users.
 * **`clean`:** Search engines and live AI search bots (`Googlebot`, `Bingbot`, `ChatGPT-User`, `OAI-SearchBot`, `Claude-User`, `Perplexity-User`, `GrokBot`, `Qwen`, etc.).
-* **`gray`:** Automation tools, scrapers, and bulk training crawlers (`curl`, `wget`, `GPTBot`, `ClaudeBot`, etc.) — subject to lower quotas and a short minimum request interval.
-* **`black`:** Banned IPs that hit trap paths (`/usage`, `/all-maps`, `/stars`), exceed the login lock, or repeatedly violate limits — blocked directly with `403 Forbidden`.
+* **`gray`:** Automation tools, scrapers, and bulk training crawlers (`curl`, `wget`, `GPTBot`, `ClaudeBot`, etc.) - subject to lower quotas and a short minimum request interval.
+* **`black`:** Banned IPs that hit trap paths (`/usage`, `/all-maps`, `/stars`), exceed the login lock, or repeatedly violate limits - blocked directly with `403 Forbidden`.
 
 Banned IPs are stored in RAM-disk-backed `.amberdb/session/<ip>.ban` files, and consecutive `min_interval` violations in `.amberdb/session/<ip>.incorr` files, so CGI processes and all PSGI workers share the same counters and bans. IPv4 and IPv6 addresses are canonicalized (`:` is replaced with `_` in IPv6 filenames). Once expired, `<ip>.ban` is deleted and access is restored; daily `.amberdb/logs/banned_YYYY-MM-DD.ban` logs (`ip \t epoch \t reason`) are kept under `log_dir` for persistent analysis.
 

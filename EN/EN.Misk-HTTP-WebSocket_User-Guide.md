@@ -112,14 +112,14 @@ In `app.psgi`, `%WORKER_CTX` reuses `$ctx`, `$http`, `$web`, and `$session` obje
 | Method | Description |
 |---|---|
 | `id`, `remote_addr`, `subprotocol`, `context`, `adb` | Connection ID, client IP, selected subprotocol, cloned context, and message-scoped `AmberDB` |
-| `on_json($cb)` | `sub { my ($conn, $data) = @_; }` — Closes with `1007` on invalid JSON if `on_error` is not set |
-| `on_text($cb)` | `sub { my ($conn, $text) = @_; }` — Decoded UTF-8 text message |
-| `on_binary($cb)` | `sub { my ($conn, $bytes) = @_; }` — Raw octet binary message |
-| `on_message($cb)` | `sub { my ($conn, $payload, $is_binary) = @_; }` — Invoked for both text and binary messages |
+| `on_json($cb)` | `sub { my ($conn, $data) = @_; }` - Closes with `1007` on invalid JSON if `on_error` is not set |
+| `on_text($cb)` | `sub { my ($conn, $text) = @_; }` - Decoded UTF-8 text message |
+| `on_binary($cb)` | `sub { my ($conn, $bytes) = @_; }` - Raw octet binary message |
+| `on_message($cb)` | `sub { my ($conn, $payload, $is_binary) = @_; }` - Invoked for both text and binary messages |
 | `on_ping($cb)`, `on_pong($cb)` | Control frame notifications (the server automatically replies `PONG` to incoming `PING`) |
 | `on_drain($cb)` | Triggered when `out_buf` drops below `write_low_water` |
 | `on_error($cb)` | `sub { my ($conn, $err) = @_; }` |
-| `on_close($cb)` | `sub { my ($conn, $code, $reason) = @_; }` — Guaranteed to be called exactly once in the connection lifetime |
+| `on_close($cb)` | `sub { my ($conn, $code, $reason) = @_; }` - Guaranteed to be called exactly once in the connection lifetime |
 | `send_text($str)` | Sends a UTF-8 text frame *(note: there is no `send()` method)* |
 | `send_binary($bytes)` | Sends a raw binary frame |
 | `send_json($ref)` | Serializes to JSON and sends as a text frame |

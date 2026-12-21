@@ -14,7 +14,7 @@ This directory contains detailed architectural guides, API references, and user 
 - **Domain-Driven Modular Monolith:** Separates the persistent core (`Misk::Core` / `$msk`) from the per-request context (`Misk::Apps` / `$ctx`), allowing isolated business domains to serve `Site`, `Admin`, `API`, and `CLI`.
 - **MVC-Faithful Templating:** `Misk::Template` executes zero Perl code inside templates while supporting nested loops, conditionals, slots, and recursive layouts.
 - **Built-in Runtime & Background Services:** Includes `Misk::Server` (zero-dependency HTTP/1.1 PSGI), `WebSocket`, `SSE`, `Room`, and Maildir-backed `Event`, `Queue`, `Job`, `Cron`, and `Daemon` processing.
-- **Security by Default & Minimal Dependencies:** Built-in CSRF/rate-limit protection, JWT/login locks, rule-based input/XSS validation, and Pure-Perl fallbacks—requiring only `AmberDB` and `CryptX`.
+- **Security by Default & Minimal Dependencies:** Built-in CSRF/rate-limit protection, JWT/login locks, rule-based input/XSS validation, and Pure-Perl fallbacks-requiring only `AmberDB` and `CryptX`.
 
 **Recommended starting points:** [Architecture & Usage Map](EN.Misk-Framework_Architecture-and-Usage-Map.md) · [Example Application Guide](EN.Misk-Example-App_Guide.md)
 
@@ -38,6 +38,7 @@ This directory contains detailed architectural guides, API references, and user 
 | **[Routing & Route System](EN.Misk-Core-Routing_System.md)** | URL routing (`Misk::Core::Router`), mod/op/id resolution, parameter rules, and SEO route configuration. |
 | **[Session & Lock Management (`Misk::Session`) Guide](EN.Misk-Session_User-Guide.md)** | Role-based session lifecycle (`load_session`), CSRF protection, form/state locks, IP rate-limiting, and bot detection. |
 | **[Authentication (`Misk::Auth`) Guide](EN.Misk-Auth_User-Guide.md)** | Centralized password verification, login lock (brute-force protection), bearer JWT, and short-lived token management (`authenticate`). |
+| **[Security Architecture Guide](EN.Misk-Security-Architecture_Guide.md)** | Defense-in-depth overview: zero-core static bans, bot tiers & honeypot traps, two-phase rate limiting, CSPRNG, Argon2id/AES-256-GCM, CSRF, JWT, `safe` validation, and production checklist. |
 | **[Database Bridge (`Misk::DB` & `Misk::DB::AmberDB`) Guide](EN.Misk-DB_User-Guide.md)** | Process/request-scoped `AmberDB` lifecycle, role adapters (`Auth`, `Server`), CRUD, lock, and asset tables. |
 | **[HTTP & Gateway (`Misk::HTTP`) Guide](EN.Misk-HTTP_User-Guide.md)** | Unified CGI and PSGI bridge (`Misk::HTTP`), request/response lifecycle, and submodule reference map. |
 | **[HTTP CGI & PSGI Adapters Guide](EN.Misk-HTTP-CGI-PSGI_User-Guide.md)** | `Misk::HTTP::CGI` and `Misk::HTTP::PSGI` (`Request`, `Response`, `Static`, `Upload`) engines. |

@@ -1,4 +1,4 @@
-# Misk::Core::Message ve Misk::Core::Log — Kullanım Rehberi
+# Misk::Core::Message ve Misk::Core::Log - Kullanım Rehberi
 
 Bu rehber, Misk'te **istek bazlı kullanıcı/uygulama mesajlarının** (`Misk::Core::Message`), **kalıcı teknik loglamanın** (`Misk::Core::Log`) ve **fatal çalışma zamanı hatalarının** (`Misk::Core::Runtime`) neden birbirinden ayrıldığını, arka planda nasıl çalıştığını ve günlük geliştirmede hangi durumda hangisinin kullanılacağını açıklar.
 

@@ -60,16 +60,16 @@ perl bin/misk server stop   --pid-file /run/misk.pid
 | `-a, --app <dosya>` | PSGI uygulama dosyası | `app.psgi` |
 | `-h, --host <adres>` | Dinlenecek IP adresi | `127.0.0.1` |
 | `-p, --port <port>` | Dinlenecek TCP portu | `5000` |
-| `-l, --listen <hedef>` | `port`, `host:port` veya `[ipv6]:port` kısayolu | — |
+| `-l, --listen <hedef>` | `port`, `host:port` veya `[ipv6]:port` kısayolu | - |
 | `-m, --mode <kip>` | `daemon` (tek süreç) veya `prefork` (Linux çoklu worker) | `daemon` |
 | `-n, --workers <adet>` | `prefork` modunda worker sayısı | `4` |
 | `--preload-app` | Uygulamayı fork öncesi master'da yükle | Kapalı (`0`) |
 | `-d, --daemonize` | POSIX üzerinde arka plana al (`--pid-file` zorunlu) | Kapalı |
-| `--pid-file <yol>` | `flock` kilitli PID dosyası (`daemon` ve `prefork`) | — |
-| `--epoch-file <yol>` | Değiştiğinde rolling reload tetikleyen dosya | — |
+| `--pid-file <yol>` | `flock` kilitli PID dosyası (`daemon` ve `prefork`) | - |
+| `--epoch-file <yol>` | Değiştiğinde rolling reload tetikleyen dosya | - |
 | `-E, --env <ortam>` | `development` veya `production` | `development` |
 | `-w, --watch` | Kod/ayar dosyaları değişince yeniden başlat | Kapalı |
-| `--watch-dir <yol>` | İzlenecek ek klasör/dosya (tekrarlanabilir) | — |
+| `--watch-dir <yol>` | İzlenecek ek klasör/dosya (tekrarlanabilir) | - |
 | `--allowed-host <host>` | İzin verilen `Host` (`.domain.com` alt alanları içerir) | `[]` |
 | `--allow-any-host` | `production` modunda zorunlu `allowed_hosts` kontrolünü kapatır | Kapalı |
 | `--trusted-proxy <cidr>` | Güvenilen reverse proxy IP/CIDR | `[]` |
@@ -121,7 +121,7 @@ $server->run();
 1. **Tek Süreç (`Daemon`):**
    - Windows (`MSWin32`) ve `MSYS2`/`Cygwin` ortamlarında varsayılan ve önerilen kiptir (Windows `FD_SETSIZE=64` sınırına takılmamak için varsayılan `max_connections = 60` ayarlıdır).
    - Linux'ta yalnızca WebSocket/SSE için ayrılan tek süreçli servislerde (`-p 5001`) de `Daemon` kullanılır; bellek içi `EventHub` tüm abonelere doğrudan yayın yapar.
-2. **Çoklu Süreç (`Prefork` — Linux Üretim):**
+2. **Çoklu Süreç (`Prefork` - Linux Üretim):**
    - Master süreç soketi bir kez açar ve `workers` adet `Daemon` worker fork'lar.
    - `preload_app => 0` (varsayılan) iken her worker `app.psgi` kodunu kendisi yükler. `SIGHUP` veya `--epoch-file` güncellemesinde master yeni nesil worker'ları ayağa kaldırır; yeni kod derlenemezse reload'u iptal edip eski nesli ayakta tutar.
    - Worker'lar `socketpair`/dual-pipe üzerinden master'a `R` (ready), `B` (busy) ve `I` (idle) heartbeat gönderir; uzun senkron isteklerde `sync_request_timeout` (120 sn) uygulanır. Master ölürse `lifeline` EOF algılanır ve yetim worker bırakılmadan çıkılır.
@@ -175,7 +175,7 @@ server {
         proxy_set_header Connection        "";
     }
 
-    # WebSocket (/ws) — 101 Upgrade + uzun ömürlü soket
+    # WebSocket (/ws) - 101 Upgrade + uzun ömürlü soket
     location /ws {
         proxy_pass http://127.0.0.1:5000; # Ayrı servis kullanılıyorsa 127.0.0.1:5001
         proxy_http_version 1.1;
@@ -192,7 +192,7 @@ server {
         proxy_send_timeout 75s;
     }
 
-    # Server-Sent Events (/sse) — tamponlamasız akış
+    # Server-Sent Events (/sse) - tamponlamasız akış
     location /sse {
         proxy_pass http://127.0.0.1:5000; # Ayrı servis kullanılıyorsa 127.0.0.1:5001
         proxy_http_version 1.1;

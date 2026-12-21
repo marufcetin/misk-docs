@@ -29,7 +29,7 @@ Dosya okuma/yazma, dizin listeleme, kopyalama/taşıma, tar/zip arşivleme ve Ex
 
 ---
 
-## 3. `Misk::Service::Crypt` — Şifreleme, Parola ve HMAC
+## 3. `Misk::Service::Crypt` - Şifreleme, Parola ve HMAC
 
 AES-GCM simetrik şifreleme, parola hashleme/doğrulama, CSPRNG rastgele token üretimi ve HMAC imzalama sağlar.
 
@@ -53,7 +53,7 @@ my $valid = $crypt->verify( $data, $secret, $sig ); # ($data, $key, $sig) -> 1 v
 
 ---
 
-## 4. `Misk::Service::Image` — Görsel Boyutlandırma ve Header Okuma
+## 4. `Misk::Service::Image` - Görsel Boyutlandırma ve Header Okuma
 
 `Imager` / ImageMagick varsa boyutlandırma (`geometry`, `save_as`, `watermark`), harici kütüphane yoksa bile PNG, GIF, BMP, JPEG ve WebP (VP8/VP8L/VP8X) dosyalarının boyutlarını Pure-Perl binary header okuyucuyla döndürür.
 
@@ -70,7 +70,7 @@ $img->save_as( '/path/to/src.png', '/path/to/out.webp' );
 
 ---
 
-## 5. `Misk::Service::Token` — Süreli Token Yönetimi
+## 5. `Misk::Service::Token` - Süreli Token Yönetimi
 
 Dosya tabanlı, TTL ve rol/kapsam destekli token üretimi, doğrulama, iptal (`revoke`) ve temizlik (`sweep`) sağlar.
 
@@ -92,7 +92,7 @@ $token->sweep('web');
 
 ---
 
-## 6. `Misk::Service::Captcha` — Doğrulama Sorusu
+## 6. `Misk::Service::Captcha` - Doğrulama Sorusu
 
 Şifreli matematik sorusu üretir ve kullanıcı yanıtını doğrular.
 
@@ -108,7 +108,7 @@ my $ok = $captcha->read_captcha('iamhuman');
 
 ---
 
-## 7. `Misk::Service::Email` — Kuyruklu E-Posta Gönderimi ve Dahili SMTP Motoru
+## 7. `Misk::Service::Email` - Kuyruklu E-Posta Gönderimi ve Dahili SMTP Motoru
 
 E-posta doğrulama (`is_email`, `check_email`, `check_dns`, `check_mx`), kuyruklu asenkron gönderim (`send_email`), gerçek SMTP/SMTPS gönderimi (`_send_email`) ve harici CPAN kütüphanesi gerektirmeyen dahili raw SMTP soket / MIME motoru (`send_smtp`, `build_mime_message`) tek sınıfta birleştirilmiştir.
 

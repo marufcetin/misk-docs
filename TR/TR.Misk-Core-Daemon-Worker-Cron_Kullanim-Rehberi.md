@@ -62,7 +62,7 @@ Tüm çalışma dosyaları `dbase_dir` (varsayılan `./.amberdb`) altında tutul
 
 ## 3. `Misk::Core::Job` ve `Misk::Core::Queue` (Kalıcı İş Kuyruğu)
 
-### 3.1 `Misk::Core::Job` — İş Adı → Handler Kayıt Defteri
+### 3.1 `Misk::Core::Job` - İş Adı → Handler Kayıt Defteri
 
 `Misk::Core::Job` zamanlayıcı değildir; kuyruktaki `event` adını çalıştırılacak Perl fonksiyonuna bağlar. CGI/PSGI performansını korumak için **`defer`** ile lazy kayıt önerilir (modül yalnızca worker işi işlerken `require` edilir):
 
@@ -80,7 +80,7 @@ Misk::Core::Job->register('cache.warm', sub {
 });
 ```
 
-### 3.2 `Misk::Core::Queue` — Maildir + Base64-TSV Spool
+### 3.2 `Misk::Core::Queue` - Maildir + Base64-TSV Spool
 
 `Queue`, JSON payload'larını `Misk::Util::Storage` ile Base64-TSV satırları olarak `.job` dosyalarına atomik yazar (`tmp/` → `sync` → `atomic_rename` → `pending/`).
 
@@ -134,7 +134,7 @@ my $job_id = $q->push(
 
 **Hazır Makrolar:** `@hourly` (`0 * * * *`), `@daily` / `@midnight` (`0 0 * * *`), `@weekly` (`0 0 * * 0`), `@monthly` (`0 0 1 * *`), `@yearly` / `@annually` (`0 0 1 1 *`).
 
-> **Vixie DOM/DOW Kuralı:** Hem ayın günü hem haftanın günü `*` değilse (ör. `0 9 15 * 1`), ikisinden **biri** tuttuğunda (`veya` / OR mantığıyla — yani her ayın 15'i **veya** her Pazartesi 09:00'da) çalışır. İkisinden biri `*` ise her iki koşulun da sağlanması gerekir.
+> **Vixie DOM/DOW Kuralı:** Hem ayın günü hem haftanın günü `*` değilse (ör. `0 9 15 * 1`), ikisinden **biri** tuttuğunda (`veya` / OR mantığıyla - yani her ayın 15'i **veya** her Pazartesi 09:00'da) çalışır. İkisinden biri `*` ise her iki koşulun da sağlanması gerekir.
 
 ### 4.2 Doğrudan API Kullanımı
 

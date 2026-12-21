@@ -10,7 +10,7 @@ If you are using your own mail server or a custom mail service, you need to fill
 
 *   **SMTP Host:** Your mail server address (e.g., `mail.yoursite.com`).
 *   **SMTP Port:** 
-    *   `587` (Recommended — for TLS/STARTTLS)
+    *   `587` (Recommended - for TLS/STARTTLS)
     *   `465` (For SSL)
 *   **SMTP User:** Your full email address (e.g., `info@yoursite.com`).
 *   **SMTP Password:** Your email account password.

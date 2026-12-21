@@ -44,7 +44,7 @@ $auth->reset(); # $ctx->reset_request() tarafından otomatik çağrılır
 | `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Rolün tablosunda (`role => ...`) parolayı doğrular ve kullanıcı hashref'ini (`pass`/`password` hariç) döner; başarısızsa `undef`. `min_auth => N` verilirse `$user_info->{auth} >= N` şartını denetler |
 | `authenticate_role` | `$auth->authenticate_role($role, %opts)` | Birleşik rol doğrulaması: `api` (Bearer JWT / dosya token, opsiyonel `verify_user => 1`), parola girişi (`user`/`password`), token (`token`) veya aktif rol bazlı `Misk::Session` (`$ctx->{"${role}_session"}`) |
 | `bind_session` | `$auth->bind_session($role, $identity)` | Doğrulanmış kimliği `$ctx->{"${role}_session"}` ve `$ctx->{session}` içine bağlar (aktif session ID varsa `sess_db`'ye de yazar) |
-| `db` | `$auth->db([$role])` | Rol bazlı lazy `Misk::DB::AmberDB::Auth` adaptörünü döner (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists` vb. — bkz. [Misk::DB Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)) |
+| `db` | `$auth->db([$role])` | Rol bazlı lazy `Misk::DB::AmberDB::Auth` adaptörünü döner (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists` vb. - bkz. [Misk::DB Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)) |
 
 ---
 

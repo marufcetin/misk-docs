@@ -1,4 +1,4 @@
-# Misk Framework — Misk ile Modüler Monolit Rehberi
+# Misk Framework - Misk ile Modüler Monolit Rehberi
 
 **Amaç:** Misk Framework üzerinde **Modüler Monolit (Modular Monolith)** mimarisinin kavramsal temelini, `Misk::Core::Domain` nesnesi üzerinden işleyen sınır sözleşmesini (`$ctx->domain->inside`, `$ctx->domain->outside`, `manifest`) ve üretimde PSGI güvenli uygulama kurallarını anlatmak.  
 **Ayrıca Bkz.:** [Örnek Uygulama Rehberi](TR.Misk-Ornek-Uygulama_Rehberi.md) | [Mimari Harita](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md) | [Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) | [Router Rehberi](TR.Misk-Core-Routing_Sistem.md)
@@ -46,7 +46,7 @@ Misk çekirdeğinde üç ana yapı birbirinden net çizgilerle ayrılmıştır:
 
 Misk'te modüler monolit sınırı `$ctx->domain` nesnesinin iki erişim kapısı ve bir ortak sözleşme okuması ile korunur:
 
-### 3.1 `$ctx->domain->inside('layer/name')` — Domain İçi Mutfak
+### 3.1 `$ctx->domain->inside('layer/name')` - Domain İçi Mutfak
 
 Bir domain kendi iç katmanlarına (`Model`, `View`, `Config`, `Web`, `Action`, `Script` vb.) erişmek istediğinde **domain adını bile yazmadan** `inside` kullanır:
 
@@ -68,7 +68,7 @@ my $shop_cfg      = $ctx->domain->inside('config/shop');
 * `inside` her zaman **yalnızca çağıranın kendi domainine** çözümlenir. Dolayısıyla `Sales` içinden `Catalog` iç modeline sızmak Misk'in domain erişim API'si üzerinden engellenir (doğrudan `inside` çağıran domain paketleri için geçerlidir; araya Misk dışı bir yardımcı sınıf girmemelidir).
 * Eğer `main` gibi aktif bir domain paketi dışından çağrılırsa `Carp::croak` ile anında hata fırlatır.
 
-### 3.2 `$ctx->domain->outside('domain/action')` — Domainler Arası Dış Sözleşme
+### 3.2 `$ctx->domain->outside('domain/action')` - Domainler Arası Dış Sözleşme
 
 Bir domain (ör. `Sales`, `Website` veya `CLI` / `API`) başka bir domainden senkron veri veya iş akışı istediğinde yalnızca o domainin **`Action`** katmanına erişebilir:
 
@@ -84,7 +84,7 @@ my $product_data    = $catalog_product->get_product(154);
 * `Catalog::Action::Product` domainin dışa açık sözleşmesidir (validasyon, fiyat/stok birleştirme, iş kuralları burada yapılır).
 * `outside` `Model`, `View` veya `Config` katmanlarına hiçbir zaman geçit vermez; böylece `Catalog` içindeki tablo şeması veya model yapısı değiştiğinde diğer domainler kırılmaz.
 
-### 3.3 `$ctx->manifest('domain')` — Ortak Sözleşme Okuma
+### 3.3 `$ctx->manifest('domain')` - Ortak Sözleşme Okuma
 
 `Manifest.pm`, bir domainin dış dünyaya sunduğu kimlik kartıdır (controller'lar, URL'ler, select tanımları, widget'lar, event'ler). Dışa dönük bir sözleşme olduğu için `inside`/`outside` ayrımına tabi değildir; her yerden okunabilir (`$ctx->manifest('catalog')`, `$ctx->domain->manifest('catalog')` ile aynıdır). Her `Misk::Core::Domain` nesnesi manifestin **kendi kopyasını** tutar; bu yüzden ayrıca bir salt okunur zorunluluğu yoktur: bir istekte manifesti değiştirmek Core'u, merkezi tanımı ve diğer istekleri etkilemez. Kopya istek sonunda (`reset_request`) atılır:
 

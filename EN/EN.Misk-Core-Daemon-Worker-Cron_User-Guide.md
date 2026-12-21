@@ -62,7 +62,7 @@ All runtime files are stored under `dbase_dir` (default `./.amberdb`) and resolv
 
 ## 3. `Misk::Core::Job` and `Misk::Core::Queue` (Persistent Job Queue)
 
-### 3.1 `Misk::Core::Job` — Job Name → Handler Registry
+### 3.1 `Misk::Core::Job` - Job Name → Handler Registry
 
 `Misk::Core::Job` is not a scheduler; it maps a queued `event` name to the Perl function to execute. To preserve CGI/PSGI performance, lazy registration with **`defer`** is recommended (the module is `require`d only when a worker processes the job):
 
@@ -80,7 +80,7 @@ Misk::Core::Job->register('cache.warm', sub {
 });
 ```
 
-### 3.2 `Misk::Core::Queue` — Maildir + Base64-TSV Spool
+### 3.2 `Misk::Core::Queue` - Maildir + Base64-TSV Spool
 
 `Queue` atomically writes JSON payloads as Base64-TSV lines into `.job` files via `Misk::Util::Storage` (`tmp/` → `sync` → `atomic_rename` → `pending/`).
 
@@ -134,7 +134,7 @@ While `interval` simply waits a fixed number of seconds between runs, `Misk::Cor
 
 **Built-in Macros:** `@hourly` (`0 * * * *`), `@daily` / `@midnight` (`0 0 * * *`), `@weekly` (`0 0 * * 0`), `@monthly` (`0 0 1 * *`), `@yearly` / `@annually` (`0 0 1 1 *`).
 
-> **Vixie DOM/DOW Rule:** When neither day-of-month nor day-of-week is `*` (e.g., `0 9 15 * 1`), the job runs when **either** matches (OR logic — i.e., on the 15th of every month **or** every Monday at 09:00). If either field is `*`, both conditions must be satisfied.
+> **Vixie DOM/DOW Rule:** When neither day-of-month nor day-of-week is `*` (e.g., `0 9 15 * 1`), the job runs when **either** matches (OR logic - i.e., on the 15th of every month **or** every Monday at 09:00). If either field is `*`, both conditions must be satisfied.
 
 ### 4.2 Direct API Usage
 

@@ -107,9 +107,9 @@ my $http = Misk::HTTP->new( http_mode => 'psgi', env => $env );
 
 * **Ortam Proxy Metotları (`Misk::HTTP::Env`):** `env([$key])`, `method()`, `script_name()`, `path_info()`, `protocol()`, `query_string()`, `request_uri()`, `server_name()`, `server_port()`, `user_agent()`, `referer()`, `content_type()`, `content_length()`, `remote_user()`, `remote_addr()`, `remote_host()`, `secure()`, `document_root()`, `auth_type()`.
 * **İstek Başlığı ve Format Tespiti:**
-  * `header_in($name)` / `http_header($name)` — Gelen HTTP başlığını okur (`$http->env->header($name)`).
-  * `is_json()` — `Accept` veya `Content-Type` içinde `json` varsa `1` döner.
-  * `is_partial()` — `wire->is_partial` true veya `X-Requested-With: XMLHttpRequest` ise `1` döner.
+  * `header_in($name)` / `http_header($name)` - Gelen HTTP başlığını okur (`$http->env->header($name)`).
+  * `is_json()` - `Accept` veya `Content-Type` içinde `json` varsa `1` döner.
+  * `is_partial()` - `wire->is_partial` true veya `X-Requested-With: XMLHttpRequest` ise `1` döner.
 * **Çerez (`cookie`):**
   * Okuma: `my $sid = $http->cookie('site_sess_id');`
   * Yazma: `$http->cookie( -name => 'token', -value => $val, -httponly => 1, -samesite => 'Lax' );`

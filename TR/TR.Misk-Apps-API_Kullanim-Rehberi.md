@@ -91,9 +91,9 @@ Bir API isteği `resolve_role()` tarafından şu iki yoldan biriyle `api` rolün
 2. `config/` dizini salt-okunursa o süreç için geçici SHA-256 tabanlı bir anahtar üretilir (üretim ortamında kalıcı `api_secret.conf` dosyası önerilir).
 
 ### Token Girişi: `/api/login` (`api_login`)
-- **Kabul edilen alanlar:** `user` (veya `username`), `pass` (veya `password`) — HTTP parametresinden veya JSON gövdesinden okunabilir.
+- **Kabul edilen alanlar:** `user` (veya `username`), `pass` (veya `password`) - HTTP parametresinden veya JSON gövdesinden okunabilir.
 - **Brute-Force Koruması:** `api_login` önekiyle **5 hatalı deneme / 300 saniye kilit** uygulanır (`$ctx->sess->login_lock_check` / `login_lock_fail` / `login_lock_clear`); eşik aşımında IP `.amberdb/session/<ip>.ban` kara listesine de alınır.
-- **Parola Doğrulama:** `Misk::Auth` / `Misk::DB::AmberDB::Auth` üzerinden `user_account` tablosunda `Misk::Service::Crypt` (`verify_password` — Argon2id ve eski hash geri dönüşleri) ile doğrulama yapılır; doğrulama geçerse `$ctx->{cfg}->{api_token_ttl} // 86400` saniye geçerli JWT üretilir.
+- **Parola Doğrulama:** `Misk::Auth` / `Misk::DB::AmberDB::Auth` üzerinden `user_account` tablosunda `Misk::Service::Crypt` (`verify_password` - Argon2id ve eski hash geri dönüşleri) ile doğrulama yapılır; doğrulama geçerse `$ctx->{cfg}->{api_token_ttl} // 86400` saniye geçerli JWT üretilir.
 - **Başarılı Yanıt:**
   ```json
   {

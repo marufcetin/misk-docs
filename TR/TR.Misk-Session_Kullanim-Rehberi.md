@@ -90,8 +90,8 @@ my $res = $sess->check_rate_limit(
 İstekler davranışa ve `User-Agent` bilgisine göre 4 seviyede değerlendirilir:
 * **`human`:** Normal tarayıcı kullanıcıları.
 * **`clean`:** Arama motorları ve canlı AI arama botları (`Googlebot`, `Bingbot`, `ChatGPT-User`, `OAI-SearchBot`, `Claude-User`, `Perplexity-User`, `GrokBot`, `Qwen` vb.).
-* **`gray`:** Otomasyon araçları, kazıyıcılar ve toplu eğitim tarayıcıları (`curl`, `wget`, `GPTBot`, `ClaudeBot` vb.) — daha düşük kota ve kısa bekleme aralığı uygulanır.
-* **`black`:** Tuzak yollara (`/usage`, `/all-maps`, `/stars`) giren, giriş kilidini aşan veya sürekli limit ihlali yapan yasaklı IP'ler — doğrudan `403 Forbidden` ile engellenir.
+* **`gray`:** Otomasyon araçları, kazıyıcılar ve toplu eğitim tarayıcıları (`curl`, `wget`, `GPTBot`, `ClaudeBot` vb.) - daha düşük kota ve kısa bekleme aralığı uygulanır.
+* **`black`:** Tuzak yollara (`/usage`, `/all-maps`, `/stars`) giren, giriş kilidini aşan veya sürekli limit ihlali yapan yasaklı IP'ler - doğrudan `403 Forbidden` ile engellenir.
 
 Yasaklı IP'ler RAM-disk destekli `.amberdb/session/<ip>.ban` dosyasında, ardışık `min_interval` ihlalleri ise `.amberdb/session/<ip>.incorr` dosyasında tutulur; böylece CGI süreçleri ve tüm PSGI işçileri aynı sayacı ve yasağı görür. IPv4 ve IPv6 adresleri kanonikleştirilir (IPv6 dosya adında `:` yerine `_` kullanılır). Süre bitince `<ip>.ban` silinip erişim açılır; günlük `.amberdb/logs/banned_YYYY-MM-DD.ban` kayıtları (`ip \t epoch \t sebep`) ise kalıcı analiz için `log_dir` altında saklanır.
 

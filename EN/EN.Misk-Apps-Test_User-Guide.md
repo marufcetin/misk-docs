@@ -43,8 +43,8 @@ C:\msys64\usr\bin\perl.exe -Ilib -MTest::Harness -e "runtests(@ARGV)" t\*.t
 
 `Misk::Apps::Test` intentionally exposes a minimal surface:
 
-- `Misk::Apps::Test->new(%opts)` — creates the test context (`sandbox` or `live`).
-- `$ctx->mode` — returns the active mode (`'sandbox'` or `'live'`).
+- `Misk::Apps::Test->new(%opts)` - creates the test context (`sandbox` or `live`).
+- `$ctx->mode` - returns the active mode (`'sandbox'` or `'live'`).
 
 Ready-to-use directories are already available on `$ctx->{path}`: `tmp_dir`, `img_dir`, `log_dir`, `dbase_dir`.
 
