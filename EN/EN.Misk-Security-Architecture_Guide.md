@@ -1,6 +1,6 @@
 # Misk Framework - Security Architecture Guide
 
-**Purpose:** Explain the low-dependency **defense in depth** security architecture of the Misk Framework—walking through every layer an HTTP request passes from initial arrival to final response, along with design decisions, practical code examples, and a production hardening checklist.  
+**Purpose:** Explain the low-dependency **defense in depth** security architecture of the Misk Framework-walking through every layer an HTTP request passes from initial arrival to final response, along with design decisions, practical code examples, and a production hardening checklist.  
 **Related Modules:** `Misk::HTTP::PSGI::Static`, `Misk::Session`, `Misk::HTTP::Env`, `Misk::Server::Util::Proxy`, `Misk::Util::Random`, `Misk::Service::Crypt`, `Misk::Auth`, `Misk::DB::AmberDB::Auth`, `Misk::Service::Token`, `Misk::Util::Validator`, `Misk::Util::HTML`, `Misk::Service::Captcha`  
 **See Also:** [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md) | [Authentication (`Misk::Auth`)](EN.Misk-Auth_User-Guide.md) | [Session (`Misk::Session`)](EN.Misk-Session_User-Guide.md) | [Services (`Misk::Service`)](EN.Misk-Service_User-Guide.md) | [Input Validator (`Misk::Util::Validator`)](EN.Misk-Util-Validator_User-Guide.md) | [Static Assets (`Static`)](EN.Misk-Apps-Static_User-Guide.md) | [Application Server (`Misk::Server`)](EN.Misk-Server_User-Guide.md)  
 **Version:** `4.2.0`
@@ -11,7 +11,7 @@
 
 > **Being a lightweight framework does not mean having a lightweight security architecture.**
 
-In Misk, security is not bolted on as an optional middleware or a third-party package bundle—it is a **native part of the core design**. Without heavy dependency chains, it operates consistently across both classic **CGI** and persistent **PSGI** (Persistent Worker) runtimes.
+In Misk, security is not bolted on as an optional middleware or a third-party package bundle-it is a **native part of the core design**. Without heavy dependency chains, it operates consistently across both classic **CGI** and persistent **PSGI** (Persistent Worker) runtimes.
 
 Misk's security model follows **defense in depth**. Bypassing a single mechanism does not compromise the system; each layer is responsible for its own boundary:
 
@@ -33,7 +33,7 @@ flowchart TD
 
 Three core principles anchor this architecture:
 
-1. **Fail-Closed:** If a cryptographically secure random source (CSPRNG) is unavailable, a key is invalid, or ciphertext has been tampered with, the framework never silently degrades to an insecure fallback—it rejects the operation or throws an exception.
+1. **Fail-Closed:** If a cryptographically secure random source (CSPRNG) is unavailable, a key is invalid, or ciphertext has been tampered with, the framework never silently degrades to an insecure fallback-it rejects the operation or throws an exception.
 2. **Non-Short-Circuit Comparison (`Misk::Auth::ct_eq`):** Token, CSRF, signature, and CAPTCHA comparisons use `Misk::Auth::ct_eq` instead of standard `eq`, avoiding character-by-character early exit. *(Note: It returns early when lengths differ, which is rarely an issue for fixed-length hex/HMAC outputs. At the Perl interpreter level, a `substr` loop cannot guarantee strict hardware constant-time execution, so this layer should be viewed as non-short-circuit comparison.)*
 3. **Cross-Request Security Isolation (PSGI Isolation):** In persistent PSGI workers, `Misk::Auth::reset()` and `Misk::Session::reset()` run at the end of every request to clear cached database adapters, session state, bot classification, and lock states. A request's security context (e.g., an authenticated member or admin handle) never leaks into the next request.
 
@@ -76,14 +76,14 @@ Default trap paths can be customized with `robots_trap`. An IP requesting any of
 
 ### 3.2 Non-Blocking `min_interval` and Two-Phase Rate Limiting
 
-Instead of calling `sleep()`—which ties up worker processes and actually helps attackers—Misk compares sub-second timestamps via `Time::HiRes::time()`. Requests arriving too early are immediately rejected with `429 Too Many Requests` and a `Retry-After` header. Once violations exceed `black_violation_threshold` (default `5`), the IP is automatically promoted to the `black` list.
+Instead of calling `sleep()`-which ties up worker processes and actually helps attackers-Misk compares sub-second timestamps via `Time::HiRes::time()`. Requests arriving too early are immediately rejected with `429 Too Many Requests` and a `Retry-After` header. Once violations exceed `black_violation_threshold` (default `5`), the IP is automatically promoted to the `black` list.
 
 Rate limiting runs in two phases:
 
 - **`pre_session`**: Keyed by IP + `route_group` (`scan`, `bot`, `auth`, `heavy`, `crawler`, `write`, `api`, `admin`, `public`).
 - **`post_session`**: Keyed by client class (`api`, `auth`, `session`, `anon`) and actual identity (API key, username, or session ID) + `route_group`.
 
-To prevent memory bloat (memory DoS) in long-lived PSGI workers, in-memory stores are capped (default `4,096` entries); when the cap is reached, expired entries—and oldest entries if needed—are evicted automatically.
+To prevent memory bloat (memory DoS) in long-lived PSGI workers, in-memory stores are capped (default `4,096` entries); when the cap is reached, expired entries-and oldest entries if needed-are evicted automatically.
 
 > [!WARNING]
 > **CGI vs. Multi-Worker PSGI Trade-Off:** Because `%RATE_STORE` lives in per-process memory:
@@ -124,7 +124,7 @@ A security architecture is only as strong as its cryptographic primitives.
 
 ### 4.1 Cross-Platform CSPRNG (`Misk::Util::Random`)
 
-Everywhere randomness matters—from password salts to session and CSRF tokens—Misk uses a cryptographically secure random number generator (CSPRNG) in the following priority order:
+Everywhere randomness matters-from password salts to session and CSRF tokens-Misk uses a cryptographically secure random number generator (CSPRNG) in the following priority order:
 
 1. `Crypt::PRNG` (XS-accelerated when installed),
 2. `advapi32` / `RtlGenRandom` (`SystemFunction036`) on native Windows (`MSWin32`),
@@ -259,7 +259,7 @@ During verification, `verify_jwt($token, %opts)`:
 Both the admin panel and API login check IP/key-based login locks **before** running password verification (Argon2). Thresholds differ by layer:
 
 - **Admin Panel (`Misk::Apps::Admin`):** Default `Misk::Auth::login_lock_check($ip)` locks for **5 minutes (300 s) after 3 failed attempts**; at **5 failed attempts** (`login_black_threshold => 5`), `Misk::Session::login_lock_fail()` promotes the IP to a persistent `black` bot ban for **30 minutes (`1800 s`)**.
-- **REST API (`Misk::Apps::API`):** Uses the separate `api_login` prefix—locking for **5 minutes (300 s) after 5 failed attempts**, with the same threshold promoting the IP to a **30-minute (`1800 s`)** `black` bot ban.
+- **REST API (`Misk::Apps::API`):** Uses the separate `api_login` prefix-locking for **5 minutes (300 s) after 5 failed attempts**, with the same threshold promoting the IP to a **30-minute (`1800 s`)** `black` bot ban.
 
 ```perl
 my $auth = $ctx->auth;
@@ -315,7 +315,7 @@ Every new session generates a **32-hex-character** (16 bytes = **128 bits of ent
 
 ## 7. Input Validation, `safe` Mode, and Application Security
 
-Security is not limited to authentication and cryptography—**every external input is untrusted**. `Misk::Util::Validator` is a first-class part of Misk's security architecture, integrated directly into the request layer through `$web->param($name, $rule)`.
+Security is not limited to authentication and cryptography-**every external input is untrusted**. `Misk::Util::Validator` is a first-class part of Misk's security architecture, integrated directly into the request layer through `$web->param($name, $rule)`.
 
 ### 7.1 Rule-Based Validation and `safe` Mode (`Misk::Util::Validator`)
 
