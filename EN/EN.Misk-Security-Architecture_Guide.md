@@ -282,11 +282,23 @@ else {
 }
 ```
 
-Authorization inside a controller is a single line:
+### Authorization Layer: `permission($min_level, $role)`
+
+Logging in (*authentication*) does not mean a user is allowed to access every layer of the system (*authorization*). In Misk, every user or session identity carries a numeric **authority level** (`authority` / `auth`; typically `1–9` for admin accounts). Sensitive modules and operations enforce a minimum required level before running.
+
+`$ctx->auth->permission($min_level, $role)` works as follows:
+
+- If omitted, `$min_level` defaults to **`1`** and `$role` defaults to the active request role (`$ctx->opt('role')`, otherwise `'site'`).
+- The authority value is read from the role-isolated identity: `$ctx->{admin}{authority}` (or `$ctx->{admin_session}{auth}`) for `admin`, `$ctx->{api}{authority}` (or `$ctx->{api_session}{auth}`) for `api`, and `$ctx->{"${role}_session"}` / `$ctx->{user}` / `$ctx->{member}` for other roles. If absent, it defaults to `0`.
+- When `$authority >= $min_level`, it returns `1` and execution continues.
+- Otherwise, it records `$ctx->msg->error(..., code => 'FORBIDDEN')` and aborts with `$ctx->web->error(..., status => 403, role => $role)` in web contexts (or `$ctx->run->error()` / `croak` outside web contexts).
 
 ```perl
 # Requires minimum authority level 7 for the active role; returns 403 Forbidden otherwise
 $ctx->auth->permission(7);
+
+# Role can also be passed explicitly
+$ctx->auth->permission(9, 'admin');
 ```
 
 ---

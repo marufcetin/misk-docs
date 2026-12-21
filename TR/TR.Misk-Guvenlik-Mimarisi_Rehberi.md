@@ -282,11 +282,23 @@ else {
 }
 ```
 
-Controller içinde yetkilendirme ise tek satırdır:
+### Yetkilendirme Katmanı: `permission($min_level, $role)`
+
+Bir kullanıcının sisteme giriş yapmış olması (kimlik doğrulama / *authentication*), uygulamanın her katmanına erişebileceği anlamına gelmez (*authorization*). Misk'te her kullanıcı veya oturum kimliği sayısal bir **yetki seviyesi** (`authority` / `auth`; yönetici hesaplarında tipik olarak `1–9` arası) taşır. Kritik modüller ve işlemler, çalışmadan önce asgari bir yetki seviyesini zorunlu kılar.
+
+`$ctx->auth->permission($min_level, $role)` metodu şu adımları izler:
+
+- `$min_level` verilmezse varsayılan olarak **`1`** kabul edilir; `$role` verilmezse aktif istek rolü (`$ctx->opt('role')`, yoksa `'site'`) kullanılır.
+- Yetki değeri rol izoleli kaynaklardan okunur: `admin` için `$ctx->{admin}{authority}` (veya `$ctx->{admin_session}{auth}`), `api` için `$ctx->{api}{authority}` (veya `$ctx->{api_session}{auth}`), diğer roller için `$ctx->{"${role}_session"}` / `$ctx->{user}` / `$ctx->{member}`. Kayıt yoksa değer `0` kabul edilir.
+- `$authority >= $min_level` koşulu sağlanıyorsa `1` döner ve işlem devam eder.
+- Yetersizse `$ctx->msg->error(..., code => 'FORBIDDEN')` kaydedilir ve web bağlamında `$ctx->web->error(..., status => 403, role => $role)` ile yanıt kesilir (web dışı/CLI bağlamda `$ctx->run->error()` veya `croak` çağrılır).
 
 ```perl
-# Aktif rolde minimum yetki seviyesi 7 gerektirir; yetersizse 403 Forbidden döner
+# Aktif rolde asgari yetki seviyesi 7 gerektirir; yetersizse 403 Forbidden döner
 $ctx->auth->permission(7);
+
+# İstenirse rol açıkça belirtilebilir
+$ctx->auth->permission(9, 'admin');
 ```
 
 ---
