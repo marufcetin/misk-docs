@@ -50,13 +50,18 @@ Misk tek seferde masabaşında tasarlanmış bir framework değildir; yaklaşık
 
 ### 3. Mojolicious (veya benzeri modern çatılarda) olmayan ne var?
 
-Mojolicious da kendi sunucusu, WebSocket desteği ve güçlü özellikleri vardır; dolayısıyla fark bu araçların varlığı değildir. Her çatının odaklandığı problem farklıdır. Misk'in asıl farklılaştığı noktalar:
+Modern web çerçeveleri kendi sunucusu, router'ı, HTTP işleyicisi, WebSocket desteği ve daha birçok güçlü özellikle gelir. Dolayısıyla Misk'in farkı bu araçlara sahip olması değil, hangi problemleri nasıl ele aldığıdır.
 
-- Domain sınırlarının (`inside`/`outside`) mimarinin doğrudan parçası olması,
-- Tek uygulama sözleşmesiyle hem CGI hem PSGI ortamında kod değiştirmeden çalışabilmesi,
-- `AmberDB` ile bütünleşik oturum, kuyruk ve `EventHub` altyapısı,
-- İçinde Perl kodu çalıştırmayan saf HTML şablon yaklaşımı,
-- Modüler monolit odaklı, rol tabanlı (`Site`, `Admin`, `API`, `Static`, `CLI`) hazır yapı.
+Misk'in öne çıkan farklılıkları:
+
+- **Çift çalışma ortamı:** Tek bir uygulama sözleşmesiyle kod değişikliği gerektirmeden hem CGI hem PSGI ortamında çalışabilmesi.
+- **Veri ve güvenlik bütünlüğü:** AmberDB ile bütünleşik veri yönetimi ve çok katmanlı güvenlik mimarisi.
+- **Güvenli şablon yaklaşımı:** İçinde Perl kodu çalıştırmayan, saf HTML tabanlı şablon sistemi.
+- **Hazır uygulama rolleri:** Site, Admin, API, Static ve CLI gibi farklı uygulama türleri için tanımlı yapılar.
+- **Merkezi kimlik ve yetki yönetimi:** Session yönetiminin ötesinde Authentication ve Authorization süreçlerinin merkezi olarak yürütülmesi.
+- **Trafik yönetimi:** Botların tespiti ve sınıflandırılması, gerektiğinde trafik hızının sınırlandırılması ve rotasyon temelli DDoS azaltma mekanizmaları.
+- **Domain mimarisi:** Modüler monolit geliştirme için `inside` / `outside` sınırlarının mimarinin doğrudan bir parçası olması.
+- **Hazır uygulama servisleri:** Wire, Validator, GUI, SEO, akıllı slug, Queue, Job, Cron, kalıcı kuyruk ve işleme sistemi gibi pek çok bileşenin doğrudan sunulması.
 
 ### 4. Misk ne zaman yayınlanır?
 

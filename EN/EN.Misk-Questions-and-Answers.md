@@ -50,13 +50,18 @@ Key highlights:
 
 ### 3. What does Misk have that Mojolicious doesn't?
 
-Mojolicious also ships with its own server, WebSocket support, and rich tooling, so the difference is not simply having those features. Each framework optimizes for a different problem. Misk's core differentiators are:
+Modern web frameworks come with their own servers, routers, HTTP handlers, WebSocket support, and many other powerful features. Therefore, Misk's distinction is not simply having these tools, but in the problems it focuses on and how it addresses them.
 
-- Domain boundaries (`inside`/`outside`) built into the architecture,
-- A shared contract for running the same app on both CGI and PSGI,
-- Deep integration with `AmberDB` for sessions, queues, and `EventHub` state,
-- Pure HTML templates with zero embedded Perl code,
-- A modular monolith layout with built-in roles (`Site`, `Admin`, `API`, `Static`, `CLI`).
+Misk's key differentiators include:
+
+- **Dual deployment environments:** Running the same application, without code changes, in both CGI and PSGI environments through a unified application contract.
+- **Data and security integration:** Integrated data management with AmberDB and a multi-layered security architecture.
+- **Secure templating:** A pure HTML-based template system that does not execute Perl code.
+- **Built-in application types:** Defined structures for different application roles, including Site, Admin, API, Static, and CLI.
+- **Centralized identity and access management:** Going beyond session management to centrally handle Authentication and Authorization.
+- **Traffic management:** Detecting and classifying bots, throttling traffic when necessary, and mitigating DDoS attacks through rotation-based mechanisms.
+- **Domain architecture:** Making `inside` / `outside` domain boundaries a built-in part of the architecture for developing modular monoliths.
+- **Built-in application services:** Providing a wide range of ready-to-use components, including Wire, Validator, GUI, SEO, smart slug generation, Queue, Job, Cron, persistent queues, and job processing systems.
 
 ### 4. When will Misk be released?
 
