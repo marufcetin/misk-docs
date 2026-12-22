@@ -55,7 +55,8 @@ Modern web frameworks come with their own servers, routers, HTTP handlers, WebSo
 Misk's key differentiators include:
 
 - **Dual deployment environments:** Running the same application, without code changes, in both CGI and PSGI environments through a unified application contract.
-- **Data and security integration:** Integrated data management with AmberDB and a multi-layered security architecture.
+- **Data and security integrity:** Data management integrated with AmberDB
+- **Security approach:** Multi-layered security architecture: Auth, Crypt, Permission, Session, CSRF, bot/ban management and speed limits, Validator.
 - **Secure templating:** A pure HTML-based template system that does not execute Perl code.
 - **Built-in application types:** Defined structures for different application roles, including Site, Admin, API, Static, and CLI.
 - **Centralized identity and access management:** Going beyond session management to centrally handle Authentication and Authorization.
@@ -73,7 +74,7 @@ Yes, Square develops a Kotlin framework named Misk. We originally chose "Misk & 
 
 ### 6. Can I use a single component (AmberDB, Template, etc.) standalone?
 
-Most Misk components work together as a cohesive organism, though several lower-level components have minimal coupling and can be used independently: `AmberDB`, `Misk::Util`, `Misk::Template`, `Misk::HTTP`, and `Misk::Server`.
+Most Misk components work together as a cohesive organism, though several lower-level engines have minimal coupling and can be used independently: `AmberDB`, `Misk::Util`, `Misk::Template`, `Misk::HTTP`, and `Misk::Server`.
 
 ### 7. Is Misk suitable for small projects?
 

@@ -55,7 +55,8 @@ Modern web çerçeveleri kendi sunucusu, router'ı, HTTP işleyicisi, WebSocket 
 Misk'in öne çıkan farklılıkları:
 
 - **Çift çalışma ortamı:** Tek bir uygulama sözleşmesiyle kod değişikliği gerektirmeden hem CGI hem PSGI ortamında çalışabilmesi.
-- **Veri ve güvenlik bütünlüğü:** AmberDB ile bütünleşik veri yönetimi ve çok katmanlı güvenlik mimarisi.
+- **Veri ve güvenlik bütünlüğü:** AmberDB ile bütünleşik veri yönetimi 
+- **Güvenlik yaklaşımı:** Çok katmanlı güvenlik mimarisi: Auth, Crypt, Permission, Session, CSRF, bot/ban yönetimi ve hız limitleri, Validator.
 - **Güvenli şablon yaklaşımı:** İçinde Perl kodu çalıştırmayan, saf HTML tabanlı şablon sistemi.
 - **Hazır uygulama rolleri:** Site, Admin, API, Static ve CLI gibi farklı uygulama türleri için tanımlı yapılar.
 - **Merkezi kimlik ve yetki yönetimi:** Session yönetiminin ötesinde Authentication ve Authorization süreçlerinin merkezi olarak yürütülmesi.
@@ -73,7 +74,7 @@ Evet, Kotlin tarafında Square'in geliştirdiği Misk adında bir framework var.
 
 ### 6. Tek bir bileşeni (AmberDB, Template vb.) bağımsız kullanabilir miyim?
 
-Misk çerçevesi bileşenleri genellikle birbirine bağlantılı bir organizma gibi çalışır. Yine de çerçeveye sıkı bağımlı olmayan bazı iç bileşenleri bağımsız kullanabilirsiniz: `AmberDB`, `Misk::Util`, `Misk::Template`, `Misk::HTTP`, `Misk::Server`.
+Misk çerçevesi bileşenleri genellikle birbirine bağlantılı bir organizma gibi çalışır. Yine de çerçeveye sıkı bağımlı olmayan bazı iç motorları bağımsız kullanabilirsiniz: `AmberDB`, `Misk::Util`, `Misk::Template`, `Misk::HTTP`, `Misk::Server`.
 
 ### 7. Küçük projeler için uygun mu?
 
