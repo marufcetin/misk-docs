@@ -15,7 +15,7 @@ Misk arka plan işleme katmanı; kısa ömürlü HTTP (CGI/PSGI) isteklerini uzu
 HTTP / CLI İsteği ($ctx)
   ├── Senkron olaylar ──────────► Misk::Core::Event (istek içi pub/sub & filter)
   ├── İş kuyruğuna atma ────────► Misk::Core::Queue ($ctx->queue('mail')->push(...))
-  └── Tekillik denetimi ────────► Misk::Core::Daemon ($ctx->daemon()->ensure_running())
+  └── Tekillik denetimi ────────► Misk::Core::Daemon ($ctx->daemon->ensure_running())
                                         │  (O(1) flock yoklaması; çalışmıyorsa spawn)
                                         ▼
                           Misk::Core::Daemon (Süpervizör)
@@ -157,7 +157,7 @@ my $next_ts = Misk::Core::Cron->next_run( '*/15 * * * *', time() );
 ### 5.1 Tip 1: `queue` (Kuyruk Tüketicisi)
 
 ```perl
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name             => 'mail',
     type             => 'queue',
     queue            => 'mail',
@@ -175,7 +175,7 @@ $ctx->daemon()->ensure_worker(
 
 ```perl
 # A) Doğrudan modül/metot çağıran cron worker
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name          => 'daily_cleanup',
     type          => 'cron',
     cron          => '30 3 * * *',              # Her gece 03:30
@@ -185,7 +185,7 @@ $ctx->daemon()->ensure_worker(
 );
 
 # B) Belirli saatte kuyruğa iş bırakan cron worker (rapor kuyruğu ile)
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name          => 'daily_sales_cron',
     type          => 'cron',
     cron          => '0 2 * * *',               # Her gece 02:00
@@ -202,7 +202,7 @@ $ctx->daemon()->ensure_worker(
 
 ```perl
 # Kalıcı kayıt (workers.json'a yazar ve çalışan daemon'a reload sinyali gönderir):
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name     => 'amberdb_sync',
     type     => 'interval',
     interval => 5,                   # Her 5 saniyede bir
@@ -211,12 +211,12 @@ $ctx->daemon()->ensure_worker(
 );
 ```
 
-> **`Worker->register(...)` vs `$daemon->ensure_worker(...)`:** `Misk::Core::Worker->register(...)` yalnızca mevcut süreç belleğine kayıt yapar (`workers.json`'a yazmaz; kendi başına `Worker->run()` çalıştıran CLI/test betiklerinde kullanılır). Arka plan `Misk::Core::Daemon` süpervizörünün worker'ı sahiplenmesi için `$ctx->daemon()->ensure_worker(...)` kullanılmalıdır (`workers.json`'a atomik yazar ve `reload()` tetikler).
+> **`Worker->register(...)` vs `$daemon->ensure_worker(...)`:** `Misk::Core::Worker->register(...)` yalnızca mevcut süreç belleğine kayıt yapar (`workers.json`'a yazmaz; kendi başına `Worker->run()` çalıştıran CLI/test betiklerinde kullanılır). Arka plan `Misk::Core::Daemon` süpervizörünün worker'ı sahiplenmesi için `$ctx->daemon->ensure_worker(...)` kullanılmalıdır (`workers.json`'a atomik yazar ve `reload()` tetikler).
 
 ### 5.4 Tip 4: `command` (Harici Komut Süreci)
 
 ```perl
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name => 'custom_indexer',
     type => 'command',
     cmd  => [ $^X, 'bin/cli.pl', 'catalog', 'reindex' ],
@@ -294,8 +294,8 @@ sub on_order_created {
         idempotency_key => "invoice:$order_id",
         max_attempts    => 3,
     );
-    $ctx->daemon()->ensure_worker( name => 'invoice', type => 'queue', queue => 'invoice' );
-    $ctx->daemon()->ensure_running();
+    $ctx->daemon->ensure_worker( name => 'invoice', type => 'queue', queue => 'invoice' );
+    $ctx->daemon->ensure_running();
 }
 ```
 

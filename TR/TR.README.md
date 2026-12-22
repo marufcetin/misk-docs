@@ -23,6 +23,7 @@ Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavu
 | Kılavuz | Konu ve Kapsam |
 |---|---|
 | **[Mimari ve Tam Bileşen Kullanım Haritası](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md)** | **Ana Başvuru Kılavuzu:** Boot flow, Misk::Core, Misk::Apps, HTTP, Web/GUI, Servisler, Util, AmberDB RAM-Disk mimarisi ve Cheat Sheet. |
+| **[Sorular ve Cevaplar (SSS)](TR.Misk-Sorular-Cevaplar.md)** | Hedef kullanım alanları, tasarım tercihleri, CGI/PSGI geçişi, `AmberDB` vs SQL, `inside`/`outside` domain sınırları, güvenlik ve topluluk SSS. |
 | **[Örnek Uygulama (Domain Bazlı Modüler Monolit)](TR.Misk-Ornek-Uygulama_Rehberi.md)** | **Başlangıç / Uygulamalı Rehber:** `myapp/` proje şeması, `Catalog` domaini (`Manifest`, `Controller`, `API`, `Model`, `View`), `.amberdb/schema`, `app.psgi`/`app.cgi` ve `template/` kurulumu. |
 | **[Modüler Monolit Rehberi](TR.Misk-Moduler-Monolit_Rehberi.md)** | Domain bazlı modüler monolit yapısı, `Manifest` ve domain keşfi. |
 | **[Uygulama Katmanı (`Misk::Apps`) Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)** | Ortak uygulama yaşam döngüsü (`$msk` vs `$ctx`), tekil `app.cgi` / `app.psgi` ön denetleyicisi, `.htaccess`, `resolve_role`, `dispatch`, `run` ve `reset_request`. |

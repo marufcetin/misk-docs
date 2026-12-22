@@ -34,6 +34,7 @@ Official documentation repository for **Misk Framework (v4.2.0)** - a modern, lo
 | Guide | Topic & Scope |
 |---|---|
 | **[Architecture & Complete Component Usage Map](EN/EN.Misk-Framework_Architecture-and-Usage-Map.md)** | **Main Reference Guide:** Boot flow, `Misk::Core`, `Misk::Apps`, HTTP, Web/GUI, Services, Util, AmberDB RAM-Disk architecture, and Cheat Sheet. |
+| **[Questions & Answers (FAQ)](EN/EN.Misk-Questions-and-Answers.md)** | Target use cases, design trade-offs, CGI/PSGI portability, `AmberDB` vs SQL, `inside`/`outside` domain boundaries, security, and community Q&A. |
 | **[Example Application (Domain-Based Modular Monolith)](EN/EN.Misk-Example-App_Guide.md)** | **Getting Started / Hands-On Guide:** `myapp/` project layout, `Catalog` domain (`Manifest`, `Controller`, `API`, `Model`, `View`), `.amberdb/schema`, `app.psgi`/`app.cgi`, and `template/` setup. |
 | **[Modular Monolith Guide](EN/EN.Misk-Modular-Monolith_Guide.md)** | Domain-based modular monolith architecture, `Manifest`, and domain discovery. |
 | **[Application Layer (`Misk::Apps`) Guide](EN/EN.Misk-Apps_User-Guide.md)** | Shared application lifecycle (`$msk` vs `$ctx`), unified `app.cgi` / `app.psgi` front controller, `.htaccess`, `resolve_role`, `dispatch`, `run`, and `reset_request`. |

@@ -304,7 +304,7 @@ my $price = $ev->filter( 'sales.price.calc', $base_price, $product );
 
 - **`Misk::Core::Config`:** Zero-dependency singleton configuration store (`core.conf`, `server.conf`, and RAM-disk config cache). Accessed via `$msk->load_config($name)` / `$ctx->load_config($name)` and `$msk->cfg('section', 'key')`.
 - **`Misk::Core::Queue` & `Misk::Core::Job`:** Processes heavy tasks asynchronously (`queue_dir/<name>/{tmp,pending,processing,failed,done}` Maildir + Base64-TSV spool). Handlers are registered with `Misk::Core::Job->register(...)` or lazily with `Misk::Core::Job->defer(...)`, and jobs are enqueued via `$ctx->queue($name)->push($event, \%payload)`.
-- **`Misk::Core::Worker`, `Misk::Core::Cron` & `Misk::Core::Daemon`:** Runs `queue`, `interval`, `cron` (5-field schedule + macros), and `command` workers as isolated child processes (`$ctx->daemon()->ensure_worker(...)`, `ensure_running()`, `bin/misk daemon|worker`). See the [Background Processing Guide](EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) for details.
+- **`Misk::Core::Worker`, `Misk::Core::Cron` & `Misk::Core::Daemon`:** Runs `queue`, `interval`, `cron` (5-field schedule + macros), and `command` workers as isolated child processes (`$ctx->daemon->ensure_worker(...)`, `ensure_running()`, `bin/misk daemon|worker`). See the [Background Processing Guide](EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) for details.
 
 ---
 

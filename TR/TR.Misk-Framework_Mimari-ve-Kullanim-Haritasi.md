@@ -304,7 +304,7 @@ my $price = $ev->filter( 'sales.price.calc', $base_price, $product );
 
 - **`Misk::Core::Config`:** Sıfır bağımlılıklı tekil yapılandırma deposudur (`core.conf`, `server.conf` ve RAM-disk config önbelleği). `$msk->load_config($name)` / `$ctx->load_config($name)` ve `$msk->cfg('section', 'key')` üzerinden erişilir.
 - **`Misk::Core::Queue` & `Misk::Core::Job`:** Ağır işleri (`queue_dir/<ad>/{tmp,pending,processing,failed,done}` Maildir + Base64-TSV spool) asenkron işler. İşleyici kayıtları `Misk::Core::Job->register(...)` veya lazy `Misk::Core::Job->defer(...)` ile yapılır; `$ctx->queue($name)->push($event, \%payload)` ile eklenir.
-- **`Misk::Core::Worker`, `Misk::Core::Cron` & `Misk::Core::Daemon`:** `queue`, `interval`, `cron` (5 alanlı takvim + makrolar) ve `command` worker'larını izole alt süreçler olarak çalıştırır (`$ctx->daemon()->ensure_worker(...)`, `ensure_running()`, `bin/misk daemon|worker`). Ayrıntılar için bkz. [Arka Plan İşleme Rehberi](TR.Misk-Core-Daemon-Worker-Cron_Kullanim-Rehberi.md).
+- **`Misk::Core::Worker`, `Misk::Core::Cron` & `Misk::Core::Daemon`:** `queue`, `interval`, `cron` (5 alanlı takvim + makrolar) ve `command` worker'larını izole alt süreçler olarak çalıştırır (`$ctx->daemon->ensure_worker(...)`, `ensure_running()`, `bin/misk daemon|worker`). Ayrıntılar için bkz. [Arka Plan İşleme Rehberi](TR.Misk-Core-Daemon-Worker-Cron_Kullanim-Rehberi.md).
 
 ---
 

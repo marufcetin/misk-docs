@@ -15,7 +15,7 @@ The Misk background processing layer is designed to completely decouple short-li
 HTTP / CLI Request ($ctx)
   ├── Synchronous events ────────► Misk::Core::Event (in-request pub/sub & filter)
   ├── Job enqueueing ────────────► Misk::Core::Queue ($ctx->queue('mail')->push(...))
-  └── Singleton check ───────────► Misk::Core::Daemon ($ctx->daemon()->ensure_running())
+  └── Singleton check ───────────► Misk::Core::Daemon ($ctx->daemon->ensure_running())
                                         │  (O(1) flock probe; spawns if not running)
                                         ▼
                           Misk::Core::Daemon (Supervisor)
@@ -157,7 +157,7 @@ my $next_ts = Misk::Core::Cron->next_run( '*/15 * * * *', time() );
 ### 5.1 Type 1: `queue` (Queue Consumer)
 
 ```perl
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name             => 'mail',
     type             => 'queue',
     queue            => 'mail',
@@ -175,7 +175,7 @@ Can operate in two modes: invoke a module/method directly **or** push a periodic
 
 ```perl
 # A) Cron worker calling a module/method directly
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name          => 'daily_cleanup',
     type          => 'cron',
     cron          => '30 3 * * *',              # Every night at 03:30
@@ -185,7 +185,7 @@ $ctx->daemon()->ensure_worker(
 );
 
 # B) Cron worker enqueueing a job at a scheduled time (with reports queue)
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name          => 'daily_sales_cron',
     type          => 'cron',
     cron          => '0 2 * * *',               # Every night at 02:00
@@ -202,7 +202,7 @@ $ctx->daemon()->ensure_worker(
 
 ```perl
 # Persistent registration (writes to workers.json and sends reload signal to running daemon):
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name     => 'amberdb_sync',
     type     => 'interval',
     interval => 5,                   # Every 5 seconds
@@ -211,12 +211,12 @@ $ctx->daemon()->ensure_worker(
 );
 ```
 
-> **`Worker->register(...)` vs `$daemon->ensure_worker(...)`:** `Misk::Core::Worker->register(...)` only registers in the current process memory (does not write to `workers.json`; used in standalone CLI/test scripts running `Worker->run()`). To have the background `Misk::Core::Daemon` supervisor manage the worker, use `$ctx->daemon()->ensure_worker(...)` (writes atomically to `workers.json` and triggers `reload()`).
+> **`Worker->register(...)` vs `$daemon->ensure_worker(...)`:** `Misk::Core::Worker->register(...)` only registers in the current process memory (does not write to `workers.json`; used in standalone CLI/test scripts running `Worker->run()`). To have the background `Misk::Core::Daemon` supervisor manage the worker, use `$ctx->daemon->ensure_worker(...)` (writes atomically to `workers.json` and triggers `reload()`).
 
 ### 5.4 Type 4: `command` (External Command Process)
 
 ```perl
-$ctx->daemon()->ensure_worker(
+$ctx->daemon->ensure_worker(
     name => 'custom_indexer',
     type => 'command',
     cmd  => [ $^X, 'bin/cli.pl', 'catalog', 'reindex' ],
@@ -294,8 +294,8 @@ sub on_order_created {
         idempotency_key => "invoice:$order_id",
         max_attempts    => 3,
     );
-    $ctx->daemon()->ensure_worker( name => 'invoice', type => 'queue', queue => 'invoice' );
-    $ctx->daemon()->ensure_running();
+    $ctx->daemon->ensure_worker( name => 'invoice', type => 'queue', queue => 'invoice' );
+    $ctx->daemon->ensure_running();
 }
 ```
 
