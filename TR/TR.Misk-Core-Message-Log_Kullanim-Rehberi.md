@@ -183,10 +183,3 @@ $ctx->{log}->clear() if $ctx->{log} && eval { $ctx->{log}->can('clear') };
 
 ---
 
-## 5. Eski Yapıdan Geçiş Özeti
-
-- `$ctx->{error}->{message}` ve `$ctx->error(...)` `Misk::Apps`'tan kaldırılmıştır. Yerine `$ctx->msg->error(...)` / `warn(...)` / `info(...)` / `success(...)` / `has_error` / `text(...)` kullanın.
-- Kullanılmayan `$self->{error}->{dbase}` alanı `Misk::Core::Runtime::debug()` içinden ve `$ctx->{error}->{member}` okumaları `eticaretim` controller'larından kaldırılmıştır.
-- Eski `user_permission` → `$ctx->auth->permission($level, $role)`.
-- Eski `del_confirm` → `$web->confirm(@extra_param)`.
-- Eski `site_error` / `admin_error` / `form_error` → `$web->error($message, %opts)` (`Misk::Apps::Site` ve `Misk::Apps::Admin` içindeki ince uyumluluk sarmalayıcıları korunmaktadır).

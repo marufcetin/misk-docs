@@ -36,39 +36,41 @@
 use Misk::Template;
 
 my $tpl = Misk::Template->new({
-    path         => \%path,   # Path info such as tpl_dir, tpl_url
-    cfg          => \%cfg,    # Configuration such as mobile flag
-    allowed_vars => {},       # Root variables allowed besides $view
-    view         => {},       # View data to pass to the template
-    loop         => {},       # FOR loop data
+    path => \%path,   # Internal path info such as tpl_dir, tpl_url
+    cfg  => \%cfg,    # Internal configuration such as mobile flag
+    view => {},       # View data to pass to the template
+    loop => {},       # FOR loop data
 });
 ```
 
-### `allowed_vars` - Additional root variables
+### `set_vars`, `set_loops`, `clear_vars`, `clear_loops`
 
-By default, the template engine **only** accepts the `$view->{}` variable. If you want to use other root variables (`$param`, `$cfg`, `$path`, etc.), declare them via `allowed_vars` when creating the object:
+The template engine accepts **only** `$view->{}` and, inside loops, `$data->{}`. The `cfg` and `path` constructor arguments are strictly for internal engine use and are never exposed automatically to templates for security reasons.
+
+In controllers, use these helper methods instead of writing directly to internal hash references:
 
 ```perl
-$tpl = Misk::Template->new(
-    cfg          => {},
-    path         => {},
-    allowed_vars => { param => \%param, cfg => \%cfg, path => \%path },
+# Set a single or multiple view variables (hashref is also accepted)
+$tpl->set_vars( 'title', 'Home' );
+$tpl->set_vars(
+    title => 'Home',
+    count => scalar @records,
 );
-```
 
-After this, `$param->{method}` is rendered in the template. To assign or update a value later:
+# Set a single or multiple FOR loops
+$tpl->set_loops( 'product_list', \@records );
 
-```perl
-$tpl->{param}->{metod} = "new value";
+# Clear keys (separate helpers for view and loop)
+$tpl->clear_vars( 'title', 'count' );
+$tpl->clear_loops( 'product_list' );
 ```
 
 ### Root variable table
 
 | Variable | Source |
 | --- | --- |
-| `$view->{...}` | `$tpl->{view}` (populated by the controller) |
-| `$data->{...}` | `$tpl->{loop}` (FOR loop data) |
-| others | Variables assigned via `allowed_vars` |
+| `$view->{...}` | View data assigned via `$tpl->set_vars(...)` |
+| `$data->{...}` | FOR loop row data assigned via `$tpl->set_loops(...)` |
 
 ---
 
@@ -87,7 +89,7 @@ When `$tpl->load_template($template_id, $model_object)` is called, operations ar
 | 7 | - | Loads `TEMPLATE` tags (recursively) |
 | 8 | `tmplt_forloop` | Processes `FOR` loops |
 | 9 | `tmplt_ifloop` | Evaluates `IF / ELSIF / ELSE` blocks |
-| 10 | `tmplt_allvars` | Substitutes `$view`, `$cfg`, `$param`, etc. variables |
+| 10 | `tmplt_allvars` | Substitutes `$view` and `$data` variables |
 
 ### Model object (controller trigger)
 
@@ -314,12 +316,12 @@ The file path is resolved as `<theme_dir>/<template_id>.htm`. You can use subdir
 
 ### FOR loop
 
-Repeats the block for each record assigned to `$tpl->{loop}->{block_name}` in the controller.
+Repeats the block for each record assigned via `$tpl->set_loops( 'block_name', \@records )` in the controller.
 
 **Controller:**
 
 ```perl
-$tpl->{loop}->{product_list} = \@records;
+$tpl->set_loops( 'product_list', \@records );
 ```
 
 **Template:**
@@ -339,7 +341,7 @@ $tpl->{loop}->{product_list} = \@records;
 
 #### FORELSE - Alternative block when the list is empty
 
-If `$tpl->{loop}->{block_name}` is empty (`[]`) or undefined, the optional `<!--FORELSE:block_name-->` block is rendered:
+If the array assigned via `$tpl->set_loops( 'block_name', \@records )` is empty (`[]`) or undefined, the optional `<!--FORELSE:block_name-->` block is rendered:
 
 ```html
 <!--FOR:product_list-->
@@ -389,7 +391,7 @@ foreach my $modul ( @modules ) {
         records => \@sub_items,
     };
 }
-$tpl->{loop}->{admin_menu} = \@menu;
+$tpl->set_loops( 'admin_menu', \@menu );
 ```
 
 **Example - HTML template:**
@@ -473,10 +475,10 @@ Index-based fields in loop or model arrays (e.g., `$data->[29]` or `$data->[10]-
 
 ## 6. Variables
 
-- Variables are used in templates with `$view->{}`; in the controller, they are assigned via `$tpl->{view}->{}`.
-- Variables inside a `FOR` loop are used in templates with `$data->{}`.
+- Variables are used in templates with `$view->{}`; in the controller, they are assigned via `$tpl->set_vars(...)`.
+- Variables inside a `FOR` loop are used in templates with `$data->{}`; in the controller, they are assigned via `$tpl->set_loops(...)`.
 - Variables must be **at least one hash/array ref** deep. Direct scalar, hash, or array variables are not accepted. For example, `$view` alone is not rendered, whereas `$view->{title}` is rendered.
-- Using a literal `$` sign in templates is **safe**. Apart from root variables (`view`, `data`) and `allowed_vars`, any `$` sign is left untouched. For example, jQuery usage works without issue; if `$example` appears in a template, it remains as is.
+- Using a literal `$` sign in templates is **safe**. Apart from root variables (`view`, `loop`, `data`), any `$` sign is left untouched. For example, jQuery usage works without issue; if `$example` appears in a template, it remains as is.
 
 ### Chained access examples
 
@@ -497,9 +499,11 @@ $data->{records}->[0]->{name}
 
 ```perl
 # Data preparation
-$tpl->{view}->{title}  = "Home";
-$tpl->{view}->{count}  = scalar @records;
-$tpl->{loop}->{items}  = \@records;  # For FOR loop
+$tpl->set_vars(
+    title => "Home",
+    count => scalar @records,
+);
+$tpl->set_loops( 'items', \@records );  # For FOR loop
 
 # SLOT declaration (must be done before rendering header.htm and footer.htm)
 # Global defaults are already defined at the router/base layer.
@@ -556,14 +560,14 @@ Data preparation logic (controller code) for a module's widget must never be wri
        my ($self) = @_;
        my $ctx = $self->{ctx};
        # Read categories from database and populate the loop:
-       $ctx->{tpl}->{loop}->{category_menu} = \@categories;
+       $ctx->{tpl}->set_loops( 'category_menu', \@categories );
    }
 
    # Called when 'catalog/widget/most_product' is loaded
    sub most_product {
        my ($self) = @_;
        my $ctx = $self->{ctx};
-       $ctx->{tpl}->{loop}->{most_product} = \@products;
+       $ctx->{tpl}->set_loops( 'most_product', \@products );
    }
    ```
 3. **Template Loading and Automatic Controller Trigger:**
@@ -631,8 +635,10 @@ print $tpl->load_template("template_id", $widget);
 Page-specific URLs not present in core slot templates are set in the relevant controller's own action sub using `$ctx->rtr->link(...)`:
 
 ```perl
-$ctx->{tpl}->{view}->{url_review_post} = $ctx->rtr->link('catalog/review_post', $id);
-$ctx->{tpl}->{view}->{url_review}      = $ctx->rtr->link('catalog/review', $id);
+$ctx->{tpl}->set_vars(
+    url_review_post => $ctx->rtr->link('catalog/review_post', $id),
+    url_review      => $ctx->rtr->link('catalog/review', $id),
+);
 ```
 
 ### Template usage examples
@@ -667,12 +673,18 @@ function add_basket(id) {
 **Assignments in Controller:**
 
 ```perl
-$tpl->{view}->{img}->{banner}        = "/images/banner";
-$tpl->{view}->{img}->{catalog}       = "/images/catalog";
-$tpl->{view}->{hero_banner_static}   = "foo bar";
-$tpl->{view}->{url}->{base}          = "site/url";
-$tpl->{view}->{img}->{logo}          = "logo/image";
-$tpl->{view}->{img}->{thumb}         = "img/thumb/path";
+$tpl->set_vars(
+    img => {
+        banner  => "/images/banner",
+        catalog => "/images/catalog",
+        logo    => "logo/image",
+        thumb   => "img/thumb/path",
+    },
+    hero_banner_static => "foo bar",
+    url                => {
+        base => "site/url",
+    },
+);
 ```
 
 ---

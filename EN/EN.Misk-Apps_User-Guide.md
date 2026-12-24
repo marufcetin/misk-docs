@@ -222,7 +222,7 @@ Misk organizes applications into **Domain-Driven** modules rather than monolithi
 - `controller => { site => {...}, admin => {...}, api => {...} }`: Maps the `(dom, mod)` route pair to a target controller class suffix (`Site<Suffix>`, `Admin<Suffix>`, `API::<Suffix>`).
 - `api_public => { 'license/activate' => 1, ... }`: Declares open API endpoints that do not require a Bearer JWT.
 - `url => { site => ..., admin => ... }`: Domain-wide URL maps injected into templates.
-- `routes`, `select`, `image`: Router, Core API (`select`), and `Misk::Web::Image` resolution rules.
+- `routes`, `select`, `image`: Router, Core API (`select`), and `Misk::Web::Photo` resolution rules.
 
 If no explicit `controller` mapping exists in `Manifest.pm`, `Misk::Apps` applies convention-over-configuration:
 - For `site` role → `{Domain}::Controller::Site{Mod}` (fallback `{Domain}::Controller::Site{Domain}`)
@@ -274,7 +274,7 @@ Related core framework guides: [Authentication (`Misk::Auth`)](EN.Misk-Auth_User
 Provides high-speed media/image delivery without loading the session or template engine (`role=static`, compatible with the legacy `role=image` alias):
 - `_init_loading($c)` only initializes `web->init_vars`, `web->init_paths`, and `$adb->set_datadir($ctx->{path}->{dbase_dir})`.
 - `handle_image($self, $ctx, %opts)` reads input (`type`, `path`) from `$web->param` or `PATH_INFO` / `QUERY_STRING` / `REQUEST_URI`; validates `type` against `[a-z0-9\-]+` and checks for `..` directory traversal (`400 Bad Request`).
-- Parses the filename as `{slug}_{variant}.{ext}` (`thumbnail` or numeric slot; `jpg|jpeg|png|gif|webp`), and locates the actual file via `$adb->get_slug($route_info->{table}, 1, $slug)` and `$WebImage->resolve_route_image(...)`.
+- Parses the filename as `{slug}_{variant}.{ext}` (`thumbnail` or numeric slot; `jpg|jpeg|png|gif|webp`), and locates the actual file via `$adb->get_slug($route_info->{table}, 1, $slug)` and `$WebPhoto->resolve_route_image(...)`.
 - Returns `ETag` (`md5_hex`) and `Cache-Control: public, max-age=2592000, immutable` headers in both PSGI and CGI modes; returns `304 Not Modified` on `If-None-Match` match, or `404` if the file does not exist.
 
 ### 10.2 `Misk::Apps::Test` (Unit and Integration Test Context)

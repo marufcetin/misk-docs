@@ -15,7 +15,7 @@
 my $web  = $ctx->web;
 my $api  = $web->api;       # Misk::Web::API
 my $gui  = $web->gui;       # Misk::Web::GUI
-my $img  = $web->image;     # Misk::Web::Image
+my $img  = $web->photo;     # Misk::Web::Photo
 my $seo  = $web->seo;       # Misk::Web::SEO
 my $sess = $web->session;   # Misk::Session (takma adı: $web->sess)
 ```
@@ -121,6 +121,6 @@ $web->api->json_error( 'Kayıt bulunamadı', 404 );
 |---|---|---|
 | `Misk::Web::API` | `$web->api` | Bu rehber (Bölüm 4) |
 | `Misk::Web::GUI` | `$web->gui` | [Web GUI Rehberi](TR.Misk-Web-GUI_Interface.md) |
-| `Misk::Web::Image` | `$web->image` | [Web Image Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md) |
+| `Misk::Web::Photo` | `$web->photo` | [Web Image Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md) |
 | `Misk::Web::SEO` | `$web->seo` | [Web SEO Rehberi](TR.Misk-Web-SEO_Kullanim-Rehberi.md) |
 | `Misk::Session` | `$web->session` / `$web->sess` | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md) |

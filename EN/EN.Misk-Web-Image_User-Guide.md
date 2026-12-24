@@ -1,7 +1,7 @@
-# Misk::Web::Image User Guide
+# Misk::Web::Photo User Guide
 
-**Related Module:** `Misk::Web::Image` (`lib/Misk/Web/Image.pm`)  
-**Access:** `$ctx->web->image` or `$web->image`  
+**Related Module:** `Misk::Web::Photo` (`lib/Misk/Web/Photo.pm`)  
+**Access:** `$ctx->web->photo` or `$web->photo`  
 **Write / Processing Side:** `Misk::Service::Image` ([Service Guide](EN.Misk-Service_User-Guide.md))  
 **See Also:** [Web Guide](EN.Misk-Web_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md)  
 **Version:** `4.2.0`
@@ -10,7 +10,7 @@
 
 ## 1. Overview and Standards
 
-`Misk::Web::Image` is the **read/service standard** for resolving image files from disk, URL generation, multi-gallery slot management, cleanup, and WebP conversion. Uploading, resizing, and compression are handled by the write side, `Misk::Service::Image`.
+`Misk::Web::Photo` is the **read/service standard** for resolving image files from disk, URL generation, multi-gallery slot management, cleanup, and WebP conversion. Uploading, resizing, and compression are handled by the write side, `Misk::Service::Image`.
 
 ### Canonical Constants and Accessors
 
@@ -23,7 +23,7 @@
 | `no_pict()` (`$NO_PICT`) | `'no-pict'` | Default fallback image name |
 
 ```perl
-my $Image = $ctx->web->image;
+my $Photo = $ctx->web->photo;
 my $max   = $Image->gallery_max; # 7
 my $ext   = $Image->default_ext; # 'webp'
 ```

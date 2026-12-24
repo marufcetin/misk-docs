@@ -165,4 +165,3 @@ sub form {
 | `$web->confirm(...)` | Metot | Silme onay bileşeni oluşturur |
 | `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Metot | Admin arayüz başlık/altlık şablonlarını basar |
 | `check_section()` / `change_section()` | Fonksiyon | Çoklu şube ve mali yıl geçiş yönetimi |
-| `user_root($user)` | Fonksiyon | Yönetici kullanıcı kök yolunu (`.amberdb_members/$user`) AmberDB veri dizini olarak ayarlar |

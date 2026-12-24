@@ -222,7 +222,7 @@ Misk, uygulamaları monolitik dosya yığınları yerine **Domain-Driven (Etki A
 - `controller => { site => {...}, admin => {...}, api => {...} }`: Rota `(dom, mod)` ikilisini hedef controller sınıfı sonekine (`Site<Suffix>`, `Admin<Suffix>`, `API::<Suffix>`) bağlar.
 - `api_public => { 'license/activate' => 1, ... }`: Bearer JWT gerektirmeyen açık API uç noktalarını bildirir.
 - `url => { site => ..., admin => ... }`: Domain genelinde şablonlara enjekte edilen URL haritaları.
-- `routes`, `select`, `image`: Router, Core API (`select`) ve `Misk::Web::Image` çözümleme kuralları.
+- `routes`, `select`, `image`: Router, Core API (`select`) ve `Misk::Web::Photo` çözümleme kuralları.
 
 Eğer `Manifest.pm` içinde açık bir `controller` eşlemesi yoksa `Misk::Apps`, konvansiyon (convention-over-configuration) kuralını uygular:
 - `site` rolü için → `{Domain}::Controller::Site{Mod}` (yoksa `{Domain}::Controller::Site{Domain}`)
@@ -274,7 +274,7 @@ Her uygulamanın kendi güvenlik, oturum, yönlendirme ve yardımcı API ayrınt
 Oturum veya şablon motoru yüklemeden yüksek hızlı medya/görsel dağıtımı sağlar (`role=static`, eski `role=image` takma adıyla uyumlu):
 - `_init_loading($c)` yalnızca `web->init_vars`, `web->init_paths` ve `$adb->set_datadir($ctx->{path}->{dbase_dir})` kurulumunu yapar.
 - `handle_image($self, $ctx, %opts)` girdiyi (`type`, `path`) `$web->param` veya `PATH_INFO` / `QUERY_STRING` / `REQUEST_URI` üzerinden okur; `type` için `[a-z0-9\-]+` ve `..` dizin aşımı denetimi (`400 Bad Request`) uygular.
-- Dosya adını `{slug}_{variant}.{ext}` biçiminde (`thumbnail` veya sayısal slot; `jpg|jpeg|png|gif|webp`) ayrıştırır, `$adb->get_slug($route_info->{table}, 1, $slug)` ve `$WebImage->resolve_route_image(...)` ile gerçek dosyayı bulur.
+- Dosya adını `{slug}_{variant}.{ext}` biçiminde (`thumbnail` veya sayısal slot; `jpg|jpeg|png|gif|webp`) ayrıştırır, `$adb->get_slug($route_info->{table}, 1, $slug)` ve `$WebPhoto->resolve_route_image(...)` ile gerçek dosyayı bulur.
 - Hem PSGI hem CGI modlarında `ETag` (`md5_hex`) ve `Cache-Control: public, max-age=2592000, immutable` başlıkları döner; `If-None-Match` eşleşmesinde `304 Not Modified`, dosya yoksa `404` üretir.
 
 ### 10.2 `Misk::Apps::Test` (Birim ve Entegrasyon Test Bağlamı)

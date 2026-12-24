@@ -29,7 +29,7 @@ Quick reference mapping every Misk class (`lib/Misk/*.pm`) to its lazy-load obje
 | `$ctx->web` | `Misk::Web` | [EN](EN/EN.Misk-Web_User-Guide.md) | [TR](TR/TR.Misk-Web_Kullanim-Rehberi.md) |
 | `$ctx->web->api` | `Misk::Web::API` | [EN](EN/EN.Misk-Web_User-Guide.md) | [TR](TR/TR.Misk-Web_Kullanim-Rehberi.md) |
 | `$ctx->web->gui` / `$ctx->gui` | `Misk::Web::GUI` | [EN](EN/EN.Misk-Web-GUI_Interface.md) | [TR](TR/TR.Misk-Web-GUI_Interface.md) |
-| `$ctx->web->image` | `Misk::Web::Image` | [EN](EN/EN.Misk-Web-Image_User-Guide.md) | [TR](TR/TR.Misk-Web-Image_Kullanim-Rehberi.md) |
+| `$ctx->web->photo` | `Misk::Web::Photo` | [EN](EN/EN.Misk-Web-Image_User-Guide.md) | [TR](TR/TR.Misk-Web-Image_Kullanim-Rehberi.md) |
 | `$ctx->web->seo` | `Misk::Web::SEO` | [EN](EN/EN.Misk-Web-SEO_User-Guide.md) | [TR](TR/TR.Misk-Web-SEO_Kullanim-Rehberi.md) |
 | `$ctx->http` / `$ctx->web->http` | `Misk::HTTP` | [EN](EN/EN.Misk-HTTP_User-Guide.md) | [TR](TR/TR.Misk-HTTP_Kullanım-Rehberi.md) |
 | `$ctx->http->wire` | `Misk::HTTP::Wire` | [EN](EN/EN.Misk-HTTP-Wire_User-Guide.md) | [TR](TR/TR.Misk-HTTP-Wire_Kullanim-Rehberi.md) |

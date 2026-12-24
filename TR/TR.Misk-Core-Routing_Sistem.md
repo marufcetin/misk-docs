@@ -101,12 +101,12 @@ Framework seviyesindeki mikro servisler, AJAX arama ve sistem çağrıları içi
 ---
 
 ### Desen 5: Medya ve Dinamik Görsel Rotaları (Image Routing)
-Statik ve dinamik görseller için Router + Manifest + `Misk::Web::Image` tabanlı temiz rota:
+Statik ve dinamik görseller için Router + Manifest + `Misk::Web::Photo` tabanlı temiz rota:
 ```
 /img/{type}/{slug}_{variant}.{ext}
 ```
 * `/img/product/urun-resmi_thumbnail.webp` ➔ `resolve_route()` çıktısı `{ role: 'image', path: 'product/urun-resmi_thumbnail.webp' }` olur (`Misk::Apps::resolve_role` ise bu isteği `static` koşucusu olan `Misk::Apps::Static->handle_image` hattına yönlendirir).
-* `Misk::Core::Router::get_image_route($type)` metodu `routes()`, manifest `select` tanımları ve `.slg` tablosu üzerinden `{ dom, op, entity, table }` bilgisini çözer; `Misk::Web::Image::resolve_route_image()` ise domain manifestindeki `image` ayarlarına (veya dizin kurallarına) göre diskteki gerçek dosyayı bulur.
+* `Misk::Core::Router::get_image_route($type)` metodu `routes()`, manifest `select` tanımları ve `.slg` tablosu üzerinden `{ dom, op, entity, table }` bilgisini çözer; `Misk::Web::Photo::resolve_route_image()` ise domain manifestindeki `image` ayarlarına (veya dizin kurallarına) göre diskteki gerçek dosyayı bulur.
 
 ---
 

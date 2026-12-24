@@ -182,11 +182,3 @@ $ctx->{log}->clear() if $ctx->{log} && eval { $ctx->{log}->can('clear') };
 - **Don't confuse `$ctx->log->error(...)` with `$ctx->msg->error(...)`:** The former persists technical records on disk; the latter queues user-facing feedback for the current request.
 
 ---
-
-## 5. Migration Summary (from Legacy State)
-
-- `$ctx->{error}->{message}` and `$ctx->error(...)` have been removed from `Misk::Apps`. Use `$ctx->msg->error(...)` / `warn(...)` / `info(...)` / `success(...)` / `has_error` / `text(...)`.
-- Unused `$self->{error}->{dbase}` has been removed from `Misk::Core::Runtime::debug()`, and dead `$ctx->{error}->{member}` reads have been removed from `eticaretim` controllers.
-- Legacy `user_permission` → `$ctx->auth->permission($level, $role)`.
-- Legacy `del_confirm` → `$web->confirm(@extra_param)`.
-- Legacy `site_error` / `admin_error` / `form_error` → `$web->error($message, %opts)` (thin compatibility wrappers remain in `Misk::Apps::Site` and `Misk::Apps::Admin`).

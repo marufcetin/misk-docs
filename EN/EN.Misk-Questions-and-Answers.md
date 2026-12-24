@@ -230,7 +230,7 @@ First, feedback on naming and the modular monolith design is very valuable. Afte
 
 ### 34. Does Misk support file uploads and media processing?
 
-Yes. `Misk::HTTP::PSGI::Upload` and `Misk::Util::Validator` (`validate_file`) handle and validate uploads. `Misk::Service::Image` and `Misk::Web::Image` provide resizing, thumbnails, watermarking, WebP conversion, and gallery/slot management (using `Image::Magick` or `Imager` when installed).
+Yes. `Misk::HTTP::PSGI::Upload` and `Misk::Util::Validator` (`validate_file`) handle and validate uploads. `Misk::Service::Image` and `Misk::Web::Photo` provide resizing, thumbnails, watermarking, WebP conversion, and gallery/slot management (using `Image::Magick` or `Imager` when installed).
 
 ### 35. How does Misk handle email delivery?
 

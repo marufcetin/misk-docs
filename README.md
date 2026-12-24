@@ -54,7 +54,7 @@ Official documentation repository for **Misk Framework (v4.2.0)** - a modern, lo
 | **[HTTP CGI & PSGI Adapters Guide](EN/EN.Misk-HTTP-CGI-PSGI_User-Guide.md)** | `Misk::HTTP::CGI` and `Misk::HTTP::PSGI` (`Request`, `Response`, `Static`, `Upload`) engines. |
 | **[HTTP Helper Modules Guide](EN/EN.Misk-HTTP-Helper-Modules_User-Guide.md)** | `Misk::HTTP::Client`, `Cookie`, `Env`, `Exit`, and `Util` API reference. |
 | **[Web Layer (`Misk::Web` & `Misk::Web::API`) Guide](EN/EN.Misk-Web_User-Guide.md)** | Parameter allowlist (`init_vars`), theme/mobile detection, `page_head`/`page_foot`, `json_ok`/`json_error`, and `select` data selector. |
-| **[Web Image Standard (`Misk::Web::Image`) Guide](EN/EN.Misk-Web-Image_User-Guide.md)** | Canonical WebP, fallback chain, gallery/slot management (`1..7`), `resolve_route_image`, and `convert`. |
+| **[Web Image Standard (`Misk::Web::Photo`) Guide](EN/EN.Misk-Web-Image_User-Guide.md)** | Canonical WebP, fallback chain, gallery/slot management (`1..7`), `resolve_route_image`, and `convert`. |
 | **[Web SEO Helpers (`Misk::Web::SEO`) Guide](EN/EN.Misk-Web-SEO_User-Guide.md)** | `set_metatag(%args)`, canonical, robots, OpenGraph (`set_og`), and product schema (`set_product`). |
 | **[GUI Interface Components (`Misk::Web::GUI`) Guide](EN/EN.Misk-Web-GUI_Interface.md)** | Table builder (`table_view`), form elements, and pagination (`pagenation`) components. |
 | **[Application Server (`Misk::Server`) Guide](EN/EN.Misk-Server_User-Guide.md)** | Zero-dependency HTTP/1.1 PSGI server (`Daemon`, `Prefork`, `Watcher`), `misk server` CLI, `Proxy` security rules, and Apache/Nginx configs. |

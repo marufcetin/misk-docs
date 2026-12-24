@@ -106,32 +106,33 @@ On PSGI servers (`Misk::Server`, Starman, Plack), `$msk` is initialized once at 
 
 ```perl
 use Misk;
-use Misk::Apps;
 
-# 1. Initialize the persistent process engine ($msk) once
-my $misk = Misk->new(
+# 1. Initialize the persistent process engine ($msk) once (auto-boots)
+my $msk = Misk->msk(
     http_mode => 'psgi',          # psgi | cgi | cli
-    language  => 'gb',            # Works with AmberDB::Locale. Default language (default: 'gb')
     root_dir  => '/srv/myapp',    # Optional root directory
     dbase_dir => '/srv/myapp/.amberdb',
 );
-my $msk = $misk->boot();
 
 # 2. PSGI application closure for each HTTP request
 my $app = sub {
     my ($env) = @_;
 
-    my $role = Misk::Apps->resolve_role( $env, $msk );
-    my $ctx  = Misk::Apps->dispatch( $role, env => $env, msk => $msk );
+    my $ctx = Misk->ctx( http_mode => 'psgi', role => 'site', env => $env );
 
-    my $res  = $ctx->http->finalize();
+    my $module = $web->param('module');
+    my $action = $web->param('action');
+    $ctx->dispatch($module, $action);
+
+    my $res = $ctx->http->finalize();
     $ctx->reset_request();
     return $res;
 };
 ```
 
 > [!NOTE]
-> In custom PSGI applications or tests, you can also create an isolated request context directly with `my $ctx = Misk::Apps->new( role => 'site', env => $env, msk => $msk );`, and call `$ctx->http->finalize()` and `$ctx->reset_request()` when finished.
+> `Misk->new(%args)` defaults to `layer => 'ctx'` and returns a fresh `Misk::Apps` request context. Use `Misk->new( layer => 'msk', %args )` (or `Misk->msk(%args)`) to get the persistent `Misk::Core` engine.
+> The `'gb'` language fallback is applied only when constructing `AmberDB` instances; `language` is read from `.misk` configuration.
 
 #### Global `$msk` and `$ctx` Access
 
@@ -173,11 +174,11 @@ my $ctx = Misk::Apps::CLI->new(
     options => [ 'date=s' => 'Target date', 'dry-run|n' => 'Simulation' ],
 );
 $ctx->header( chcp => 'utf8' );
-$ctx->run->call_action( 'MyApp::Task::DailyReport', 'run' );
+$ctx->dispatch( dom => 'report', mod => 'daily', op => 'run' );
 
-# Quick one-line launch (boot + call_action + do_exit)
+# Quick launch via Misk facade
 use Misk;
-Misk->dispatch( 'MyApp::Controller::Home', 'index' );
+Misk->ctx( role => 'cli' )->dispatch( dom => 'catalog', op => 'list_product' );
 ```
 
 ### Controller Usage Contract
@@ -318,7 +319,7 @@ my $price = $ev->filter( 'sales.price.calc', $base_price, $product );
 | `Misk::Apps::Admin` | `admin` | `/admin` or `?role=admin` | Admin panel, token/`privatekey`, `no_write` guard, branch/year | [Admin](EN.Misk-Apps-Admin_User-Guide.md) |
 | `Misk::Apps::API` | `api` | `/api` or `?role=api` | JSON REST service, HS256 JWT (`authenticate`), `api_public`, `api_ok`/`api_error` | [API](EN.Misk-Apps-API_User-Guide.md) |
 | `Misk::Apps::CLI` | `cli` | Command-line scripts | Argument parsing, UTF-8/chcp console, terminal GUI, cron | [CLI](EN.Misk-CLI_User-Guide.md) |
-| `Misk::Apps::Static` | `static` | `/img/*`, `/image/*` or `?role=static` | Lightweight image serving based on Router, Manifest, and `Misk::Web::Image` (ETag/304) | [Apps](EN.Misk-Apps_User-Guide.md) |
+| `Misk::Apps::Static` | `static` | `/img/*`, `/image/*` or `?role=static` | Lightweight image serving based on Router, Manifest, and `Misk::Web::Photo` (ETag/304) | [Apps](EN.Misk-Apps_User-Guide.md) |
 | `Misk::Apps::Test` | `test` | `t/*.t` | Isolated test environment simulating Admin and Member sessions | - |
 
 ### Controller and API Class Resolution Order
@@ -417,7 +418,7 @@ my $id   = $ctx->web->param( 'id', { type => 'int', default => 0 } );
 
 ### `Misk::Web` (`$ctx->web`)
 
-Manages the web request lifecycle: allowed router parameters (`$web->param`), mobile device detection (`$web->is_mobile`), theme loading (`$web->init_theme`), page layout (`$web->page_head`, `$web->page_foot`), and submodules (`$web->gui`, `$web->seo`, `$web->image`, `$web->api`, `$web->session`).
+Manages the web request lifecycle: allowed router parameters (`$web->param`), mobile device detection (`$web->is_mobile`), theme loading (`$web->init_theme`), page layout (`$web->page_head`, `$web->page_foot`), and submodules (`$web->gui`, `$web->seo`, `$web->photo`, `$web->api`, `$web->session`).
 
 ### `Misk::Server` and Real-Time Subsystems
 

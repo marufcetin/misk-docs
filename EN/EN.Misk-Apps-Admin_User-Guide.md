@@ -165,4 +165,3 @@ sub form {
 | `$web->confirm(...)` | Method | Creates a delete confirmation component |
 | `$ctx->web->page_head()` / `$ctx->web->page_foot()` | Method | Outputs admin UI header/footer templates |
 | `check_section()` / `change_section()` | Function | Multi-branch and fiscal year switch management |
-| `user_root($user)` | Function | Sets the admin user root path (`.amberdb_members/$user`) as the AmberDB data directory |

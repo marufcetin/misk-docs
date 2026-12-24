@@ -1,7 +1,7 @@
-# Misk::Web::Image Kullanım Rehberi
+# Misk::Web::Photo Kullanım Rehberi
 
-**İlgili Modül:** `Misk::Web::Image` (`lib/Misk/Web/Image.pm`)  
-**Erişim:** `$ctx->web->image` veya `$web->image`  
+**İlgili Modül:** `Misk::Web::Photo` (`lib/Misk/Web/Photo.pm`)  
+**Erişim:** `$ctx->web->photo` veya `$web->photo`  
 **Yazım / İşleme Tarafı:** `Misk::Service::Image` ([Service Rehberi](TR.Misk-Service_Kullanim-Rehberi.md))  
 **Ayrıca Bkz.:** [Web Rehberi](TR.Misk-Web_Kullanim-Rehberi.md) | [Router Rehberi](TR.Misk-Core-Routing_Sistem.md)  
 **Sürüm:** `4.2.0`
@@ -10,7 +10,7 @@
 
 ## 1. Genel Bakış ve Standartlar
 
-`Misk::Web::Image`, görsel dosyaların diskten çözümlenmesi, URL üretimi, çoklu galeri slodu yönetimi, temizliği ve WebP dönüşümü için **okuma/servis standardıdır**. Yükleme, boyutlandırma ve sıkıştırma yazım tarafı olan `Misk::Service::Image` tarafından yürütülür.
+`Misk::Web::Photo`, görsel dosyaların diskten çözümlenmesi, URL üretimi, çoklu galeri slodu yönetimi, temizliği ve WebP dönüşümü için **okuma/servis standardıdır**. Yükleme, boyutlandırma ve sıkıştırma yazım tarafı olan `Misk::Service::Image` tarafından yürütülür.
 
 ### Kanonik Sabitler ve Erişimciler
 
@@ -23,7 +23,7 @@
 | `no_pict()` (`$NO_PICT`) | `'no-pict'` | Varsayılan yedek görsel adı |
 
 ```perl
-my $Image = $ctx->web->image;
+my $Photo = $ctx->web->photo;
 my $max   = $Image->gallery_max; # 7
 my $ext   = $Image->default_ext; # 'webp'
 ```

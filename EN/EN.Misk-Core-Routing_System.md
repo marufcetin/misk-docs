@@ -101,12 +101,12 @@ Reserved for framework-level microservices, AJAX lookups, and system calls:
 ---
 
 ### Pattern 5: Media and Dynamic Image Routes (Image Routing)
-Clean Router + Manifest + `Misk::Web::Image`-based route for static and dynamic images:
+Clean Router + Manifest + `Misk::Web::Photo`-based route for static and dynamic images:
 ```
 /img/{type}/{slug}_{variant}.{ext}
 ```
 * `/img/product/urun-resmi_thumbnail.webp` ➔ `resolve_route()` outputs `{ role: 'image', path: 'product/urun-resmi_thumbnail.webp' }` (`Misk::Apps::resolve_role` dispatches this request to the `static` runner `Misk::Apps::Static->handle_image`).
-* `Misk::Core::Router::get_image_route($type)` resolves `{ dom, op, entity, table }` via `routes()`, manifest `select` definitions, and the `.slg` table; `Misk::Web::Image::resolve_route_image()` locates the actual file on disk based on the domain manifest's `image` settings (or directory conventions).
+* `Misk::Core::Router::get_image_route($type)` resolves `{ dom, op, entity, table }` via `routes()`, manifest `select` definitions, and the `.slg` table; `Misk::Web::Photo::resolve_route_image()` locates the actual file on disk based on the domain manifest's `image` settings (or directory conventions).
 
 ---
 

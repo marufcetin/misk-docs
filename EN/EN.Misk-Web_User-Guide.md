@@ -15,7 +15,7 @@
 my $web  = $ctx->web;
 my $api  = $web->api;       # Misk::Web::API
 my $gui  = $web->gui;       # Misk::Web::GUI
-my $img  = $web->image;     # Misk::Web::Image
+my $img  = $web->photo;     # Misk::Web::Photo
 my $seo  = $web->seo;       # Misk::Web::SEO
 my $sess = $web->session;   # Misk::Session (alias: $web->sess)
 ```
@@ -121,6 +121,6 @@ The `Misk::Web::API::select($role, $params)` method runs on the `/core/api/selec
 |---|---|---|
 | `Misk::Web::API` | `$web->api` | This guide (Section 4) |
 | `Misk::Web::GUI` | `$web->gui` | [Web GUI Guide](EN.Misk-Web-GUI_Interface.md) |
-| `Misk::Web::Image` | `$web->image` | [Web Image Guide](EN.Misk-Web-Image_User-Guide.md) |
+| `Misk::Web::Photo` | `$web->photo` | [Web Image Guide](EN.Misk-Web-Image_User-Guide.md) |
 | `Misk::Web::SEO` | `$web->seo` | [Web SEO Guide](EN.Misk-Web-SEO_User-Guide.md) |
 | `Misk::Session` | `$web->session` / `$web->sess` | [Session Guide](EN.Misk-Session_User-Guide.md) |

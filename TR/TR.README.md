@@ -43,7 +43,7 @@ Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavu
 | **[HTTP CGI & PSGI Adaptörleri Rehberi](TR.Misk-HTTP-CGI-PSGI_Kullanim-Rehberi.md)** | `Misk::HTTP::CGI` ve `Misk::HTTP::PSGI` (`Request`, `Response`, `Static`, `Upload`) motorları. |
 | **[HTTP Yardımcı Modülleri Rehberi](TR.Misk-HTTP-Yardimci-Moduller_Kullanim-Rehberi.md)** | `Misk::HTTP::Client`, `Cookie`, `Env`, `Exit` ve `Util` API referansı. |
 | **[Web Katmanı (`Misk::Web` & `Misk::Web::API`) Rehberi](TR.Misk-Web_Kullanim-Rehberi.md)** | Parametre beyaz listesi (`init_vars`), tema/mobil tespiti, `page_head`/`page_foot`, `json_ok`/`json_error` ve `select` veri seçicisi. |
-| **[Web Görsel Standardı (`Misk::Web::Image`) Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md)** | Kanonik WebP, fallback zinciri, galeri/slot yönetimi (`1..7`), `resolve_route_image` ve `convert`. |
+| **[Web Görsel Standardı (`Misk::Web::Photo`) Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md)** | Kanonik WebP, fallback zinciri, galeri/slot yönetimi (`1..7`), `resolve_route_image` ve `convert`. |
 | **[Web SEO Yardımcıları (`Misk::Web::SEO`) Rehberi](TR.Misk-Web-SEO_Kullanim-Rehberi.md)** | `set_metatag(%args)`, canonical, robots, OpenGraph (`set_og`) ve ürün şeması (`set_product`). |
 | **[GUI Arayüz Bileşenleri (`Misk::Web::GUI`) Rehberi](TR.Misk-Web-GUI_Interface.md)** | Tablo oluşturucu (`table_view`), form elemanları ve sayfalama (`pagenation`) bileşenleri. |
 | **[Uygulama Sunucusu (`Misk::Server`) Rehberi](TR.Misk-Server_Kullanim-Rehberi.md)** | Sıfır bağımlılıklı HTTP/1.1 PSGI sunucusu (`Daemon`, `Prefork`, `Watcher`), `misk server` CLI, `Proxy` güvenlik kuralları ve Apache/Nginx ayarları. |

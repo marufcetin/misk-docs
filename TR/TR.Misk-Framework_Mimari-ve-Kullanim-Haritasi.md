@@ -106,32 +106,31 @@ PSGI sunucularında (`Misk::Server`, Starman, Plack) `$msk` boot sırasında bir
 
 ```perl
 use Misk;
-use Misk::Apps;
 
-# 1. Kalıcı süreç motorunu ($msk) bir kez başlatın
-my $misk = Misk->new(
+# 1. Kalıcı süreç motorunu ($msk) bir kez başlatın (otomatik boot edilir)
+my $msk = Misk->msk(
     http_mode => 'psgi',          # psgi | cgi | cli
-    language  => 'gb',            # AmberDB::Locale ile çalışır. Varsayılan dil (default: 'gb')
     root_dir  => '/srv/myapp',    # İsteğe bağlı kök dizin
     dbase_dir => '/srv/myapp/.amberdb',
 );
-my $msk = $misk->boot();
 
 # 2. Her HTTP isteği için PSGI uygulama kapanışı
 my $app = sub {
     my ($env) = @_;
 
-    my $role = Misk::Apps->resolve_role( $env, $msk );
-    my $ctx  = Misk::Apps->dispatch( $role, env => $env, msk => $msk );
+    my $ctx = Misk->ctx( http_mode => 'psgi', role => 'site', env => $env );
+    my $module = $web->param('module');
+    $ctx->dispatch();
 
-    my $res  = $ctx->http->finalize();
+    my $res = $ctx->http->finalize();
     $ctx->reset_request();
     return $res;
 };
 ```
 
 > [!NOTE]
-> Özel PSGI uygulamalarında veya testlerde doğrudan `my $ctx = Misk::Apps->new( role => 'site', env => $env, msk => $msk );` ile de izole istek bağlamı oluşturabilir, işlem bitiminde `$ctx->http->finalize()` ve `$ctx->reset_request()` çağırabilirsiniz.
+> `Misk->new(%args)` varsayılan olarak `layer => 'ctx'` kabul eder ve yeni bir `Misk::Apps` istek bağlamı döndürür. Kalıcı `Misk::Core` motoru için `Misk->new( layer => 'msk', %args )` (veya doğrudan `Misk->msk(%args)`) kullanılır.
+> `'gb'` dil fallback değeri yalnızca `AmberDB` nesnesi oluşturulurken uygulanır; `language` değeri `.misk` yapılandırmasından okunur.
 
 #### Global `$msk` ve `$ctx` Erişimi
 
@@ -173,11 +172,11 @@ my $ctx = Misk::Apps::CLI->new(
     options => [ 'date=s' => 'Hedef tarih', 'dry-run|n' => 'Simülasyon' ],
 );
 $ctx->header( chcp => 'utf8' );
-$ctx->run->call_action( 'MyApp::Task::DailyReport', 'run' );
+$ctx->dispatch( dom => 'report', mod => 'daily', op => 'run' );
 
-# Hızlı tek satır başlatma (boot + call_action + do_exit)
+# Misk facade üzerinden hızlı kullanım
 use Misk;
-Misk->dispatch( 'MyApp::Controller::Home', 'index' );
+Misk->ctx( role => 'cli' )->dispatch( dom => 'catalog', op => 'list_product' );
 ```
 
 ### Controller Kullanım Sözleşmesi
@@ -318,7 +317,7 @@ my $price = $ev->filter( 'sales.price.calc', $base_price, $product );
 | `Misk::Apps::Admin` | `admin` | `/admin` veya `?role=admin` | Yönetici paneli, token/`privatekey`, `no_write` koruması, şube/yıl | [Admin](TR.Misk-Apps-Admin_Kullanim-Rehberi.md) |
 | `Misk::Apps::API` | `api` | `/api` veya `?role=api` | JSON REST servisi, HS256 JWT (`authenticate`), `api_public`, `api_ok`/`api_error` | [API](TR.Misk-Apps-API_Kullanim-Rehberi.md) |
 | `Misk::Apps::CLI` | `cli` | Komut satırı betikleri | Argüman ayrıştırma, UTF-8/chcp konsol, terminal GUI, cron | [CLI](TR.Misk-CLI_Kullanim-Rehberi.md) |
-| `Misk::Apps::Static` | `static` | `/img/*`, `/image/*` veya `?role=static` | Router, Manifest ve `Misk::Web::Image` tabanlı hafif görsel sunumu (ETag/304) | [Apps](TR.Misk-Apps_Kullanim-Rehberi.md) |
+| `Misk::Apps::Static` | `static` | `/img/*`, `/image/*` veya `?role=static` | Router, Manifest ve `Misk::Web::Photo` tabanlı hafif görsel sunumu (ETag/304) | [Apps](TR.Misk-Apps_Kullanim-Rehberi.md) |
 | `Misk::Apps::Test` | `test` | `t/*.t` | Admin ve Üye oturumlarını taklit eden izole test ortamı | - |
 
 ### Controller ve API Sınıf Çözümleme Kuralı
@@ -417,7 +416,7 @@ my $id   = $ctx->web->param( 'id', { type => 'int', default => 0 } );
 
 ### `Misk::Web` (`$ctx->web`)
 
-Web isteği yaşam döngüsünü yönetir: izinli router parametreleri (`$web->param`), mobil cihaz tespiti (`$web->is_mobile`), tema yükleme (`$web->init_theme`), sayfa yerleşimi (`$web->page_head`, `$web->page_foot`) ve alt modüller (`$web->gui`, `$web->seo`, `$web->image`, `$web->api`, `$web->session`).
+Web isteği yaşam döngüsünü yönetir: izinli router parametreleri (`$web->param`), mobil cihaz tespiti (`$web->is_mobile`), tema yükleme (`$web->init_theme`), sayfa yerleşimi (`$web->page_head`, `$web->page_foot`) ve alt modüller (`$web->gui`, `$web->seo`, `$web->photo`, `$web->api`, `$web->session`).
 
 ### `Misk::Server` ve Gerçek Zamanlı Alt Sistemler
 

@@ -36,39 +36,41 @@
 use Misk::Template;
 
 my $tpl = Misk::Template->new({
-    path         => \%path,   # tpl_dir, tpl_url gibi yol bilgileri
-    cfg          => \%cfg,    # mobile bayrağı vb. yapılandırma
-    allowed_vars => {},       # $view dışında izin verilen kök değişkenler
-    view         => {},       # şablona aktarılacak görünüm verileri
-    loop         => {},       # FOR döngüsü verileri
+    path => \%path,   # tpl_dir, tpl_url gibi iç yol bilgileri
+    cfg  => \%cfg,    # mobile bayrağı vb. iç yapılandırma
+    view => {},       # şablona aktarılacak görünüm verileri
+    loop => {},       # FOR döngüsü verileri
 });
 ```
 
-### `allowed_vars` - Ek kök değişkenler
+### `set_vars`, `set_loops`, `clear_vars`, `clear_loops`
 
-Şablon motoru varsayılan olarak **yalnızca** `$view->{}` değişkenini kabul eder. Başka kök değişkenler (`$param`, `$cfg`, `$path` vb.) kullanmak isterseniz obje oluştururken `allowed_vars` ile bildirin:
+Şablon motoru **yalnızca** `$view->{}` ve döngü içinde `$data->{}` değişkenlerini kabul eder. `cfg` ve `path` parametreleri şablon motorunun iç kullanımı içindir; güvenlik nedeniyle şablona otomatik açılmaz.
+
+Controller tarafında doğrudan hash referansına yazmak yerine şu yardımcı metotlar kullanılır:
 
 ```perl
-$tpl = Misk::Template->new(
-    cfg          => {},
-    path         => {},
-    allowed_vars => { param => \%param, cfg => \%cfg, path => \%path },
+# Tek veya çoklu view değişkeni atama (hashref de kabul eder)
+$tpl->set_vars( 'title', 'Anasayfa' );
+$tpl->set_vars(
+    title => 'Anasayfa',
+    count => scalar @records,
 );
-```
 
-Bundan sonra şablonda `$param->{method}` render edilir. Sonradan değer atamak veya değiştirmek için:
+# Tek veya çoklu FOR döngüsü atama
+$tpl->set_loops( 'product_list', \@records );
 
-```perl
-$tpl->{param}->{metod} = "new value";
+# Temizleme (view ve loop için ayrı)
+$tpl->clear_vars( 'title', 'count' );
+$tpl->clear_loops( 'product_list' );
 ```
 
 ### Kök değişken tablosu
 
 | Değişken | Kaynak |
 | --- | --- |
-| `$view->{...}` | `$tpl->{view}` (denetleyici tarafından doldurulur) |
-| `$data->{...}` | `$tpl->{loop}` (FOR döngüsü verileri) |
-| diğerleri | `allowed_vars` ile atanan değişkenler |
+| `$view->{...}` | `$tpl->set_vars(...)` ile atanan görünüm verileri |
+| `$data->{...}` | `$tpl->set_loops(...)` ile atanan FOR döngüsü satır verileri |
 
 ---
 
@@ -87,7 +89,7 @@ $tpl->{param}->{metod} = "new value";
 | 7 | - | `TEMPLATE` etiketlerini yükler (özyinelemeli) |
 | 8 | `tmplt_forloop` | `FOR` döngülerini işler |
 | 9 | `tmplt_ifloop` | `IF / ELSIF / ELSE` bloklarını değerlendirir |
-| 10 | `tmplt_allvars` | `$view`, `$cfg`, `$param` vb. değişkenleri yerleştirir |
+| 10 | `tmplt_allvars` | `$view` ve `$data` değişkenlerini yerleştirir |
 
 ### Model objesi (controller tetikleme)
 
@@ -314,12 +316,12 @@ Dosya yolu `<tema_dizini>/<template_id>.htm` şeklinde çözülür. Dizinleri wi
 
 ### FOR döngüsü
 
-Denetleyicide `$tpl->{loop}->{blok_adı}` dizisine atanan her kayıt için bloğu tekrarlar.
+Denetleyicide `$tpl->set_loops( 'blok_adı', \@records )` ile atanan her kayıt için bloğu tekrarlar.
 
 **Denetleyici:**
 
 ```perl
-$tpl->{loop}->{product_list} = \@records;
+$tpl->set_loops( 'product_list', \@records );
 ```
 
 **Şablon:**
@@ -339,7 +341,7 @@ $tpl->{loop}->{product_list} = \@records;
 
 #### FORELSE - Liste boş olduğunda alternatif blok
 
-`$tpl->{loop}->{blok_adı}` dizisi boş (`[]`) veya hiç tanımlanmamışsa, isteğe bağlı `<!--FORELSE:blok_adı-->` bloğu render edilir:
+`$tpl->set_loops( 'blok_adı', \@records )` ile atanan dizi boş (`[]`) veya hiç tanımlanmamışsa, isteğe bağlı `<!--FORELSE:blok_adı-->` bloğu render edilir:
 
 ```html
 <!--FOR:product_list-->
@@ -389,7 +391,7 @@ foreach my $modul ( @modules ) {
         records => \@sub_items,
     };
 }
-$tpl->{loop}->{admin_menu} = \@menu;
+$tpl->set_loops( 'admin_menu', \@menu );
 ```
 
 **Örnek - HTML şablonu:**
@@ -473,10 +475,10 @@ Döngü veya model dizilerindeki indeks bazlı alanlar (örneğin `$data->[29]` 
 
 ## 6. Değişkenler
 
-- Değişkenler şablonda `$view->{}` ile kullanılır; controller içindeki ataması `$tpl->{view}->{}` şeklindedir.
-- FOR döngüsü içindeki değişkenler şablonda `$data->{}` ile kullanılır.
+- Değişkenler şablonda `$view->{}` ile kullanılır; controller tarafında `$tpl->set_vars(...)` ile atanır.
+- FOR döngüsü içindeki değişkenler şablonda `$data->{}` ile kullanılır; controller tarafında `$tpl->set_loops(...)` ile atanır.
 - Değişkenlerin **en az bir ref hash/array** olması gerekir. Doğrudan scalar, hash veya array değişkenleri kabul edilmez. Örneğin sadece `$view` render edilmez ama `$view->{title}` render edilir.
-- Literal `$` işaretini şablon içinde kullanmak **güvenlidir**. Kök (view, data) ve `allowed_vars` değişkenleri dışında `$` işareti olduğu gibi bırakılır. Örneğin jQuery kullanımı sorun yaratmaz; şablonda `$example` varsa olduğu gibi kalır.
+- Literal `$` işaretini şablon içinde kullanmak **güvenlidir**. Kök (`view`, `loop`, `data`) değişkenleri dışında `$` işareti olduğu gibi bırakılır. Örneğin jQuery kullanımı sorun yaratmaz; şablonda `$example` varsa olduğu gibi kalır.
 
 ### Zincirleme erişim örnekleri
 
@@ -497,9 +499,11 @@ $data->{records}->[0]->{name}
 
 ```perl
 # Veri hazırlama
-$tpl->{view}->{title}  = "Anasayfa";
-$tpl->{view}->{count}  = scalar @records;
-$tpl->{loop}->{items}  = \@records;  # FOR döngüsü için
+$tpl->set_vars(
+    title => "Anasayfa",
+    count => scalar @records,
+);
+$tpl->set_loops( 'items', \@records );  # FOR döngüsü için
 
 # SLOT bildirimi (header.htm ve footer.htm render edilmeden önce yapılmalı)
 # Global default'lar zaten router/base katmanında tanımlanmıştır.
@@ -556,14 +560,14 @@ Bir modülün widget'ına ait veri hazırlama mantığı (controller kodu), kesi
        my ($self) = @_;
        my $ctx = $self->{ctx};
        # Veritabanından kategorileri oku ve döngüyü doldur:
-       $ctx->{tpl}->{loop}->{category_menu} = \@categories;
+       $ctx->{tpl}->set_loops( 'category_menu', \@categories );
    }
 
    # 'catalog/widget/most_product' yüklendiğinde bu metot çağrılır
    sub most_product {
        my ($self) = @_;
        my $ctx = $self->{ctx};
-       $ctx->{tpl}->{loop}->{most_product} = \@products;
+       $ctx->{tpl}->set_loops( 'most_product', \@products );
    }
    ```
 3. **Şablon Yükleme ve Otomatik Controller Tetikleme:**
@@ -631,8 +635,10 @@ print $tpl->load_template("template_id", $widget);
 Core slot template'lerinde bulunmayan, belirli bir sayfaya ait URL'ler ilgili controller'ın kendi action sub'ında `$ctx->rtr->link(...)` ile set edilir:
 
 ```perl
-$ctx->{tpl}->{view}->{url_review_post} = $ctx->rtr->link('catalog/review_post', $id);
-$ctx->{tpl}->{view}->{url_review}      = $ctx->rtr->link('catalog/review', $id);
+$ctx->{tpl}->set_vars(
+    url_review_post => $ctx->rtr->link('catalog/review_post', $id),
+    url_review      => $ctx->rtr->link('catalog/review', $id),
+);
 ```
 
 ### Şablon örnek kullanımı
@@ -667,12 +673,18 @@ function add_basket(id) {
 **Controller'da atamaları:**
 
 ```perl
-$tpl->{view}->{img}->{banner}        = "/images/banner";
-$tpl->{view}->{img}->{catalog}       = "/images/catalog";
-$tpl->{view}->{hero_banner_static}   = "foo bar";
-$tpl->{view}->{url}->{base}          = "site/url";
-$tpl->{view}->{img}->{logo}          = "logo/image";
-$tpl->{view}->{img}->{thumb}         = "img/thumb/path";
+$tpl->set_vars(
+    img => {
+        banner  => "/images/banner",
+        catalog => "/images/catalog",
+        logo    => "logo/image",
+        thumb   => "img/thumb/path",
+    },
+    hero_banner_static => "foo bar",
+    url                => {
+        base => "site/url",
+    },
+);
 ```
 
 ---

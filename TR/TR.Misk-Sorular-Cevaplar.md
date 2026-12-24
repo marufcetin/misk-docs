@@ -230,7 +230,7 @@ Yayın sonrasında ise özellikle farklı ortamlar için test katkıları, dokü
 
 ### 34. Dosya yükleme ve görsel işleme destekleniyor mu?
 
-Evet. `Misk::HTTP::PSGI::Upload` ve `Misk::Util::Validator` (`validate_file`) dosya yüklemelerini yönetip doğrular. Görsel tarafında `Misk::Service::Image` ve `Misk::Web::Image` yeniden boyutlandırma, thumbnail, filigran ve WebP dönüşümü ile galeri/slot yönetimi sunar (`Image::Magick` veya `Imager` varsa kullanır).
+Evet. `Misk::HTTP::PSGI::Upload` ve `Misk::Util::Validator` (`validate_file`) dosya yüklemelerini yönetip doğrular. Görsel tarafında `Misk::Service::Image` ve `Misk::Web::Photo` yeniden boyutlandırma, thumbnail, filigran ve WebP dönüşümü ile galeri/slot yönetimi sunar (`Image::Magick` veya `Imager` varsa kullanır).
 
 ### 35. E-posta gönderimi nasıl yapılıyor?
 
