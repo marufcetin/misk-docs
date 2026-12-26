@@ -169,7 +169,7 @@ Uygulama hem kalıcı PSGI sunucusunda (`Misk::Server` / Plack) hem de klasik CG
 
 ### 4.1 `app.psgi` (PSGI / Üretim Önerilen)
 
-PSGI modunda `BEGIN` bloğunda `lib/init.pl` ve `Misk::Core->boot` bir kez çalışır, `*CORE::GLOBAL::exit` koruması eklenir, şemalar ve çekirdek modüller önceden yüklenir. Her istekte statik dosyalar ve `/ws` / `/sse` uç noktaları hızlı yoldan ayrılır; diğer istekler `%WORKER_CTX{$role}` üzerinden yeniden kullanılabilir `$ctx` nesnesiyle `dispatch` edilir ve istek sonunda `$ctx->reset_request()` çağrılır:
+PSGI modunda `BEGIN` bloğunda `lib/init.pl` ve `Misk::Core->boot` bir kez çalışır, `*CORE::GLOBAL::exit` koruması eklenir, şemalar ve çekirdek modüller önceden yüklenir. Her istekte statik dosyalar ve `/ws` / `/sse` uç noktaları hızlı yoldan ayrılır; diğer istekler `%WORKER_CTX{$role}` üzerinden yeniden kullanılabilir `$ctx` nesnesiyle `dispatch` edilir ve istek sonunda `$ctx->end_request()` çağrılır:
 
 ```perl
 use File::Basename ();
@@ -284,7 +284,7 @@ my $app = sub {
     }
 
     # 2. Rol çözümü ve worker bağlamının alınması
-    my $role = Misk::Apps->resolve_role( $env, $msk );
+    my $role = Misk::Apps->resolve_role($env);
     my $ctx  = $WORKER_CTX{$role} //= Misk::Apps->new(
         role      => $role,
         http_mode => 'psgi',
@@ -296,7 +296,7 @@ my $app = sub {
     # 3. Role göre dispatch
     if ( $role eq 'image' || $role eq 'static' ) {
         my $res = $ctx->dispatch( 'static', http_mode => 'psgi', env => $env );
-        $ctx->reset_request();
+        $ctx->end_request();
         return $res;
     }
 
@@ -336,7 +336,7 @@ my $app = sub {
 
     # 4. Yanıtı sonlandır ve istek kapsamlı kaynakları sıfırla
     my $response = $ctx->http->finalize();
-    $ctx->reset_request();
+    $ctx->end_request();
     return $response;
 };
 
@@ -345,7 +345,7 @@ return $app;
 
 ### 4.2 `app.cgi` (CGI Alternatifi)
 
-CGI modunda da önce `lib/init.pl` yüklenir; ardından kısa ömürlü `/sse` istekleri veya normal `Misk::Apps->dispatch( http_mode => 'cgi' )` akışı çalıştırılır:
+CGI modunda da önce `lib/init.pl` yüklenir; ardından kısa ömürlü `/sse` istekleri veya normal `Misk::Apps->new` + `$ctx->dispatch()` akışı çalıştırılır:
 
 ```perl
 #!/usr/bin/env perl
@@ -387,7 +387,8 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
 }
 
 # /sse yoksa doğrudan cgi
-Misk::Apps->dispatch( http_mode => 'cgi' );
+my $ctx = Misk::Apps->new( http_mode => 'cgi', env => \%ENV );
+$ctx->dispatch();
 ```
 
 ---
@@ -743,7 +744,7 @@ Bir kullanıcı `/catalog/product/tolstoy-war-and-peace` adresine istek attığ�
 3. **Rol ve Bağlam (`Misk::Apps->resolve_role` & `%WORKER_CTX`):** İstek rolü (`site`, `admin`, `api`) çözülür ve worker bağlamı (`$ctx`) alınır.
 4. **Dispatch (`$ctx->dispatch($role, ...)`):** `init_web()` parametreleri ve rotayı çözer, `load_session()` oturum ve CSRF kontrollerini uygular.
 5. **Controller / API Çalıştırma:** İlgili domain controller'ı (ör. `Catalog::Controller::SiteCatalog`) çalışır, Model (`Catalog::Model::Product`) veriyi çeker, View (`Catalog::View::Site`) biçimlendirir ve `$http->print($tpl->load_template(...))` ile yanıt hazırlanır.
-6. **Sonlandırma (`$ctx->http->finalize()` & `$ctx->reset_request()`):** PSGI yanıtı döndürülür ve istek kapsamlı kaynaklar bir sonraki istek için sıfırlanır.
+6. **Sonlandırma (`$ctx->http->finalize()` & `$ctx->end_request()`):** PSGI yanıtı döndürülür ve istek kapsamlı kaynaklar bir sonraki istek için sıfırlanır.
 
 ### Router ve `init_vars` ile Çözülen Hazır Değişkenler
 

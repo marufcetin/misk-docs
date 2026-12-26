@@ -23,12 +23,12 @@
 
 ## 1. Overview and Differences from the Common Architecture
 
-`Misk::Apps::API` is the JSON-based REST and microservice layer for Misk applications. It uses the common `Misk::Apps` infrastructure for front-controller initialization (`app.cgi` / `app.psgi`), role resolution (`resolve_role`), and request cleanup (`reset_request`) (see [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md)).
+`Misk::Apps::API` is the JSON-based REST and microservice layer for Misk applications. It uses the common `Misk::Apps` infrastructure for front-controller initialization (`app.cgi` / `app.psgi`), role resolution (`resolve_role`), and request cleanup (`end_request`) (see [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md)).
 
 Key differences from other roles:
 - **No HTML Templates or Visitor Sessions:** Requests are treated as stateless; neither the template engine nor visitor cookies are required.
 - **Secure by Default:** Bearer JWT verification is automatically enforced on all API actions unless explicitly marked as `api_public` in the manifest.
-- **No CGI Timeout Restriction:** While `Misk::Apps->dispatch` sets short CGI alarm timeouts for `site`/`static`, no automatic CGI `alarm()` is applied to the `api` role.
+- **No CGI Timeout Restriction:** While `app.cgi` sets short CGI alarm timeouts for `site`/`static`, no automatic CGI `alarm()` is applied to the `api` role.
 
 ---
 
@@ -55,7 +55,7 @@ An API request is routed to the `api` role by `resolve_role()` in one of two way
 
 ## 3. API Request Dispatch Flow (`dispatch('api')`)
 
-`Misk::Apps->dispatch('api')` executes the following decision tree in order:
+`$ctx->dispatch()` (in the `api` role) executes the following decision tree in order:
 
 ```
 Request (role = 'api')
@@ -267,9 +267,10 @@ my $env = {
 };
 
 my $role = Misk::Apps->resolve_role($env);   # 'api'
-my $ctx  = Misk::Apps->dispatch($role, env => $env, http_mode => 'psgi');
+my $ctx  = Misk::Apps->new( role => $role, env => $env, http_mode => 'psgi' );
+$ctx->dispatch();
 my $res  = $ctx->http->finalize();           # [200, [...], [...]]
-$ctx->reset_request();
+$ctx->end_request();
 ```
 
 ---

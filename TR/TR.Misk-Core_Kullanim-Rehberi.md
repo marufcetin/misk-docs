@@ -2,13 +2,13 @@
 
 **İlgili Modüller:** `Misk::Core`, `Misk::Core::Config`, `Misk::Core::Log`, `Misk::Core::Event`, `Misk::Core::Job`, `Misk::Core::Queue`, `Misk::Core::Worker`, `Misk::Core::Cron`, `Misk::Core::Daemon`, `Misk::Core::Instance`  
 **Ayrıca Bkz.:** [Arka Plan İşleme Rehberi (Daemon/Worker/Cron/Queue)](TR.Misk-Core-Daemon-Worker-Cron_Kullanim-Rehberi.md) | [Router Rehberi](TR.Misk-Core-Routing_Sistem.md) | [Runtime Rehberi](TR.Misk-Core-Runtime_Kullanim-Rehberi.md) | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md) | [Mimari Harita](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 
 ## 1. Genel Bakış ve İki Katmanlı Mimari
 
-`Misk::Core` (`lib/Misk/Core.pm`), Misk framework'ünün **kalıcı motor (persistent engine)** katmanıdır. CGI, PSGI/Plack, CLI ve arka plan işçileri (worker/daemon) dahil tüm çalışma modlarında uygulama ömrü boyunca yaşayan singleton çekirdek bağlamını (`$msk`) yönetir.
+`Misk::Core` (`lib/Misk/Core.pm`), Misk framework'ünün **kalıcı motor (persistent engine)** katmanıdır. CGI, PSGI, CLI ve arka plan işçileri (worker/daemon) dahil tüm çalışma modlarında uygulama ömrü boyunca yaşayan singleton çekirdek bağlamını (`$msk`) yönetir.
 
 * **Kalıcı Katman (`Misk::Core` / `$msk`):** Güvenlik ortamı temizliği, yol çözümleme, yapılandırma (`cfg`, `path`), loglama (`log`), olay yöneticisi (`event`), veritabanı (`adb`), servis/yardımcı yöneticiler (`service`, `util`), yönlendirici (`rtr`) ve sinyal yakalayıcılar (`__WARN__`, `__DIE__`, `PIPE`, `TERM`, `INT`).
 * **Geçici Katman (`Misk::Apps` / `$ctx`):** Her HTTP/CLI isteğinde üretilen istek bağlamı (`$ctx->msk` ile çekirdeğe erişebilir). Ayrıntılar için bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md).

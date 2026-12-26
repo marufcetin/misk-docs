@@ -106,11 +106,11 @@ Misk separates the core into two layers:
 - **`Misk::Core` (`$msk`):** The persistent process-level layer (site configuration and shared infrastructure).
 - **`Misk::Apps` (`$ctx`):** The isolated per-request context.
 
-`Core` boots once when the server starts; `Apps` is created per request and links to `Core`. At the end of each request, `reset_request()` clears `Apps`, while `Core` stays alive across requests in worker processes.
+`Core` boots once when the server starts; `Apps` is created per request and links to `Core`. At the end of each request, `end_request()` clears `Apps`, while `Core` stays alive across requests in worker processes.
 
 ### 11. How do you prevent memory leaks and state bleeding in long-lived PSGI workers?
 
-In addition to separating `Core ($msk)` from `Apps ($ctx)`, `reset_request()` runs automatically at the end of every request. It clears accumulated error/message objects, loaded module caches, and `Router`, `Session`, `Auth`, and `Domain` caches; closes open `AmberDB` file handles; and clears the active request pointer. Nothing from one request leaks into the next.
+In addition to separating `Core ($msk)` from `Apps ($ctx)`, `end_request()` runs automatically at the end of every request. It clears accumulated error/message objects, loaded module caches, and `Router`, `Session`, `Auth`, and `Domain` caches; closes open `AmberDB` file handles; and clears the active request pointer. Nothing from one request leaks into the next.
 
 ### 12. What happens to startup time and memory with dozens of domains?
 
@@ -122,7 +122,7 @@ For two practical reasons: **zero-friction setup** and **backward compatibility*
 
 ### 14. Why not use Plack as the foundation?
 
-Misk is compatible with the PSGI contract, so you can run your app behind Plack or Starman if you want. However, we chose not to require Plack and its middleware chain as a hard dependency, keeping the base install lighter and enabling `Misk::Server` to run out of the box across platforms including Windows.
+Misk is compatible with the PSGI contract, so you can run your app behind Misk::Server if you want. However, we chose not to require Plack and its middleware chain as a hard dependency, keeping the base install lighter and enabling `Misk::Server` to run out of the box across platforms including Windows.
 
 ---
 

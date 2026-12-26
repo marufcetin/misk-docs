@@ -8,7 +8,7 @@
 
 ## 1. Genel Bakış ve Temel Sözleşme
 
-Misk Router, hem modern **PSGI/Plack (PATH_INFO)** ortamlarında hem de geleneksel **CGI** isteklerinde deterministik çalışan, kural tabanlı (convention-driven) bir yönlendirme motorudur. 
+Misk Router, hem modern **PSGI (PATH_INFO)** ortamlarında hem de geleneksel **CGI** isteklerinde deterministik çalışan, kural tabanlı (convention-driven) bir yönlendirme motorudur. 
 
 Router'ın temel ve yegane görevi: **Gelen HTTP/URL yolunu çözümleyerek hedef rol, modül, eylem ve parametreleri (`role, mod, op, id, op2, dom`) içeren bir rota sözlüğü (hashref) üretmektir.**
 

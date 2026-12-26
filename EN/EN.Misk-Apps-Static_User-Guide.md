@@ -2,7 +2,7 @@
 
 **Modules:** `Misk::HTTP::PSGI::Static` (`lib/Misk/HTTP/PSGI/Static.pm`), `Misk::Apps::Static` (`lib/Misk/Apps/Static.pm`), `Website::Config::Static` (`config/static.conf`)  
 **See Also:** [Apps Guide](EN.Misk-Apps_User-Guide.md) | [Session Guide](EN.Misk-Session_User-Guide.md) | [Web Image Guide](EN.Misk-Web-Image_User-Guide.md)  
-**Version:** `4.2.0` | **Last Updated:** `2026-12-20`
+**Version:** `4.2.2` | **Last Updated:** `2026-12-20`
 
 ---
 

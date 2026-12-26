@@ -1,9 +1,9 @@
 # Misk::Session Kullanım Rehberi
 
 **İlgili Modül:** `Misk::Session` (`lib/Misk/Session.pm`)  
-**Erişim:** `$ctx->sess` veya `$ctx->web->session` (oturum verileri: `$ctx->{session}` / `$ctx->{"${role}_session"}`)  
+**Erişim:** `$ctx->sess` veya `$web->sess` (oturum verileri: `$sess->{session}` / `$sess->get_session`)  
 **Ayrıca Bkz.:** [Core Rehberi](TR.Misk-Core_Kullanim-Rehberi.md) | [Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) | [Web Rehberi](TR.Misk-Web_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 
@@ -24,7 +24,7 @@ Başlıca yaptığı işlemler:
 ## 2. Temel Kullanım
 
 * **Oturum Depolama ve Yaşam Döngüsü:** Oturum verileri, aktif IP yasakları (`<ip>.ban`) ve `min_interval` ihlal sayaçları (`<ip>.incorr`) RAM-disk destekli `AmberDB` (`use_simple => 1, use_ramdisk => 3, no_backup => 1`) dizini `$sess_dir` (`.amberdb/session/`) içinde tutulur; kalıcı ban analiz logları (`banned_YYYY-MM-DD.ban`) ise `log_dir` altında saklanır.
-* **PSGI İşçi Sıfırlama (`$sess->reset()`):** Kalıcı PSGI işçilerinde istek sonunda `_bot`, `_bot_risk`, `_bot_tier`, `_client_ip`, `session` ve `lock` önbellekleri temizlenir, `sess_db->close_all()` çağrılır ve `$ctx->{session}` / `$ctx->{lock}` sıfırlanır.
+* **PSGI İşçi Sıfırlama (`$sess->reset()`):** Kalıcı PSGI işçilerinde istek sonunda `_bot`, `_bot_risk`, `_bot_tier`, `_client_ip`, `session` ve `lock` önbellekleri temizlenir, `sess_db->close_all()` çağrılır ve `$ctx->{lock}` sıfırlanır.
 
 ```perl
 my $sess = $ctx->sess;
@@ -33,7 +33,7 @@ my $sess = $ctx->sess;
 $sess->load_session('site');
 
 # Oturum verilerine erişim
-my $sid   = $ctx->{session}->{id};
+my $sid   = $sess->{session}->{id};
 my $token = $sess->csrf_token();
 my $class = $sess->client_class();   # api | auth | session | anon
 ```
@@ -296,7 +296,7 @@ my $sess = $ctx->sess;
 # 1. Düzenleme ekranı açılırken kontrol et
 if ( $sess->lock_exists( 'fatura', $id ) ) {
     my $info = $sess->lock_info( 'fatura', $id );
-    if ( $info->{session_id} ne ( $ctx->{session}->{id} // '' ) ) {
+    if ( $info->{session_id} ne ( $sess->{session}->{id} // '' ) ) {
         return "Bu kayıt şu an $info->{user} tarafından düzenleniyor (kalan: $info->{remaining} sn).";
     }
     $sess->lock_touch( 'fatura', $id ); # Kendi kilidinin süresini yenile

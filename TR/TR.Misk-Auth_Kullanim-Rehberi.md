@@ -3,7 +3,7 @@
 **İlgili Modüller:** `Misk::Auth` (`lib/Misk/Auth.pm`), `Misk::DB::AmberDB::Auth` (`lib/Misk/DB/AmberDB/Auth.pm`), `Misk::Service::Token`  
 **Erişim:** `$ctx->auth`  
 **Ayrıca Bkz.:** [Admin Rehberi](TR.Misk-Apps-Admin_Kullanim-Rehberi.md) | [API Rehberi](TR.Misk-Apps-API_Kullanim-Rehberi.md) | [CLI Rehberi](TR.Misk-CLI_Kullanim-Rehberi.md) | [Veritabanı (`Misk::DB`) Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 
@@ -31,7 +31,7 @@ my $auth = Misk::Auth->new($ctx);
 # ya da: Misk::Auth->new( ctx => $ctx )
 
 # PSGI işçilerinde istek sonu önbellek temizliği:
-$auth->reset(); # $ctx->reset_request() tarafından otomatik çağrılır
+$auth->reset(); # $ctx->end_request() tarafından otomatik çağrılır
 ```
 
 ---
@@ -40,10 +40,11 @@ $auth->reset(); # $ctx->reset_request() tarafından otomatik çağrılır
 
 | Metot | İmza | Dönüş / Açıklama |
 |---|---|---|
-| `table_for_role` | `$auth->table_for_role([$role])` | `$role` için auth tablosunu çözer (`admin`/`api`/`cli` → `user_account`, `site` → `member_account` veya `$cfg->{auth_tables}->{$role}`); rol eksik veya bilinmiyorsa `croak` fırlatır |
+| `authenticate_table` | `$auth->authenticate_table([$role])` | `$role` için auth tablosunu çözer (`admin`/`api`/`cli` → `user_account`, `site` → `member_account` veya `$cfg->{_authenticate_table}->{$role}`); rol eksik veya bilinmiyorsa `croak` fırlatır |
 | `authenticate_user` | `$auth->authenticate_user($user, $pass, %opts)` | Rolün tablosunda (`role => ...`) parolayı doğrular ve kullanıcı hashref'ini (`pass`/`password` hariç) döner; başarısızsa `undef`. `min_auth => N` verilirse `$user_info->{auth} >= N` şartını denetler |
 | `authenticate_role` | `$auth->authenticate_role($role, %opts)` | Birleşik rol doğrulaması: `api` (Bearer JWT / dosya token, opsiyonel `verify_user => 1`), parola girişi (`user`/`password`), token (`token`) veya aktif rol bazlı `Misk::Session` (`$ctx->{"${role}_session"}`) |
-| `bind_session` | `$auth->bind_session($role, $identity)` | Doğrulanmış kimliği `$ctx->{"${role}_session"}` ve `$ctx->{session}` içine bağlar (aktif session ID varsa `sess_db`'ye de yazar) |
+| `bind_session` | `$auth->bind_session($role, $identity)` | Doğrulanmış kimliği `$ctx->{"${role}_session"}` ve `$ctx->sess->{session}` içine bağlar (aktif session ID varsa `sess_db`'ye de yazar) |
+| `bearer_token` | `$auth->bearer_token([$http])` | HTTP `Authorization` başlığından Bearer token değerini çıkarır (baştaki boşluğu tolere eder), yoksa `''` döndürür |
 | `db` | `$auth->db([$role])` | Rol bazlı lazy `Misk::DB::AmberDB::Auth` adaptörünü döner (`get_user`, `authenticate`, `get_private_key`/`verify_private_key`, `is_ip_allowed`/`allow_ip`, `section_exists` vb. - bkz. [Misk::DB Rehberi](TR.Misk-DB_Kullanim-Rehberi.md)) |
 
 ---

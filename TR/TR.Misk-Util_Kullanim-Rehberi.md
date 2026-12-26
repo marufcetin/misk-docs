@@ -3,7 +3,7 @@
 **İlgili Modüller:** `Misk::Util`, `Misk::Util::JSON`, `Misk::Util::Math`, `Misk::Util::Markdown`, `Misk::Util::String`, `Misk::Util::Hash`, `Misk::Util::Validator`, `Misk::Util::HTML`, `Misk::Util::Random`, `Misk::Util::Excel`, `Misk::Util::File`, `Misk::Util::XML`, `Misk::Util::OS`, `Misk::Util::Storage`  
 **Erişim:** `$ctx->util->...` veya `$msk->util->...`  
 **Ayrıca Bkz.:** [Validator Rehberi (`Misk::Util::Validator`)](TR.Misk-Util-Validator_Kullanim-Rehberi.md) | [Service Rehberi](TR.Misk-Service_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

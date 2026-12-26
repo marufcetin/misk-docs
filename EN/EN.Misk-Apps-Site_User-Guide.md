@@ -22,19 +22,19 @@
 
 ## 1. Overview and Differences from the Common Architecture
 
-`Misk::Apps::Site` is the runner for the public website (`site` role). It uses the common `Misk::Apps` infrastructure for front-controller initialization (`app.cgi` / `app.psgi`), role resolution (`resolve_role`), and request cleanup (`reset_request`) (see [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md)).
+`Misk::Apps::Site` is the runner for the public website (`site` role). It uses the common `Misk::Apps` infrastructure for front-controller initialization (`app.cgi` / `app.psgi`), role resolution (`resolve_role`), and request cleanup (`end_request`) (see [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md)).
 
 Key responsibilities that distinguish the `site` role from other roles:
 - **Default Role:** If `PATH_INFO`, `?role=`, or `MISK_ROLE` is not set, every web request automatically falls back to the `site` role.
 - **Visitor & Member Session:** Loads the `site` session (`site_sess_id`) and runs member cookie verification (`cookie_pass`).
 - **Corporate / SEO / Theme Setup:** Automatically prepares `corporate` and `meta` settings, domain manifest `url->{site}` maps, and the `Misk::Template::Slot` widget structure. (E-commerce-specific settings such as currency are not hardcoded in the Misk core; they come from the relevant domain manifest/configuration.)
-- **CGI Timeout:** Under `Misk::Apps->dispatch( http_mode => 'cgi' )`, `site` requests are protected by a 15-second safety `alarm()`.
+- **CGI Timeout:** Under `app.cgi` (`http_mode => 'cgi'`), `site` requests are protected by a 15-second safety `alarm()`.
 
 ---
 
 ## 2. Site Initialization Flow (`_init_loading`) and `dispatch('site')`
 
-When `Misk::Apps::Site->new(...)` or `Misk::Apps->dispatch('site')` is called, `_init_loading()` executes the following steps in order:
+When `Misk::Apps::Site->new(...)` is called, `_init_loading()` executes the following steps in order:
 
 1. **`$ctx->web->init_web()`:** Prepares configurations, validates URL parameters against the allowlist, initializes paths, resolves the route and `route_group` via `$ctx->rtr->router()`, configures theme/mobile settings, and applies early pre-session rate limiting (`check_rate_limit`).
 2. **Configuration Loading:** Loads `corporate` and `meta` configuration files and merges them under `$ctx->{cfg}`.
@@ -55,7 +55,7 @@ When `Misk::Apps::Site->new(...)` or `Misk::Apps->dispatch('site')` is called, `
 
 ## 3. Maintenance Mode (`maintenance.flag`)
 
-During `Misk::Apps->dispatch('site')`, the presence of `maintenance.flag` in the data/system root is checked:
+During `$ctx->dispatch()` in the `site` role, the presence of `maintenance.flag` in the data/system root is checked:
 - If the file exists (and no access exception applies), an HTTP **`503 Service Unavailable`** status with a maintenance message is returned to the user.
 - This check only affects the `site` storefront; access to the `admin` panel remains open.
 
@@ -82,10 +82,10 @@ Modular areas on websites (top menu, cart summary, campaign block, footer widget
 
 - For anonymous visitors, a session ID is preserved via `site_sess_id` (cart, language, currency, recently viewed items, etc.).
 - Logged-in member details are read via `$ctx->member` (and `$ctx->user`).
-- Inside controllers, all accesses should be performed in OOP style through the `$ctx` object (`$ctx->sess`, `$ctx->{session}`, `$ctx->member`, `$ctx->web->param(...)`, `$ctx->tpl`).
+- Inside controllers, all accesses should be performed in OOP style through the `$ctx` object (`$ctx->sess`, `$ctx->sess->get_session`, `$ctx->member`, `$ctx->web->param(...)`, `$ctx->tpl`).
 
 > [!NOTE]
-> Calling `Misk::Apps->new(role => 'site')` or `Misk::Apps->dispatch('site')` automatically executes the `_init_loading()` steps and prepares the `Misk::Apps::Site` context (`$ctx`). OOP `$ctx` usage is standard instead of the legacy Exporter-based `use Misk::Apps::Site qw(...)`.
+> Calling `Misk::Apps->new(role => 'site')` automatically executes the `_init_loading()` steps and prepares the `Misk::Apps::Site` context (`$ctx`). OOP `$ctx` usage is standard instead of the legacy Exporter-based `use Misk::Apps::Site qw(...)`.
 
 ---
 

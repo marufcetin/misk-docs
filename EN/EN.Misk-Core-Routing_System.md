@@ -8,7 +8,7 @@
 
 ## 1. Overview and Core Contract
 
-Misk Router is a deterministic, convention-driven routing engine that works across both modern **PSGI/Plack (PATH_INFO)** environments and traditional **CGI** requests.
+Misk Router is a deterministic, convention-driven routing engine that works across both modern **PSGI (PATH_INFO)** environments and traditional **CGI** requests.
 
 The Router's sole responsibility is: **To parse the incoming HTTP/URL path and produce a route dictionary (hashref) containing the target role, module, action, and parameters (`role, mod, op, id, op2, dom`).**
 

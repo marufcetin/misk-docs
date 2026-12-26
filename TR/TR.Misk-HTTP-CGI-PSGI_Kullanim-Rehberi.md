@@ -3,7 +3,7 @@
 **İlgili Modüller:** `Misk::HTTP::CGI`, `Misk::HTTP::PSGI` (`Request`, `Response`, `Upload`, `Static`), `Misk::Server`  
 **Framework Arayüzü:** `$web` (`Misk::Web` → `$ctx->web`) | **Alt Katman:** `$http` (`Misk::HTTP` → `$ctx->http`)  
 **Ayrıca Bkz.:** [Web Rehberi](TR.Misk-Web_Kullanim-Rehberi.md) | [HTTP Rehberi](TR.Misk-HTTP_Kullanım-Rehberi.md) | [Server Rehberi](TR.Misk-Server_Kullanim-Rehberi.md) | [WebSocket](TR.Misk-HTTP-WebSocket_Kullanim-Rehberi.md) | [SSE](TR.Misk-HTTP-SSE_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

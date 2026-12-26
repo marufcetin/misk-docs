@@ -2,7 +2,7 @@
 
 **İlgili Modüller:** `Misk::Core::Runtime`, `Misk::Apps::Runtime`  
 **Ayrıca Bkz.:** [Core Rehberi](TR.Misk-Core_Kullanim-Rehberi.md) | [Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) | [HTTP Exit & Alt Modüller](TR.Misk-HTTP-Yardimci-Moduller_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

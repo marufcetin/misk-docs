@@ -106,11 +106,11 @@ Misk iki farklı çekirdek katmanı bulundurur:
 - **`Misk::Core` (`$msk`):** Süreç boyunca yaşayan kalıcı katmandır (site ayarları, yapılandırma, kalıcı altyapı).
 - **`Misk::Apps` (`$ctx`):** Tek istek sürecine ait izole bağlamdır.
 
-Sunucu başlarken `Core`, webden istek gelince `Apps` devreye girer ve `Core` nesnesine bağlanır. İstek sonunda `Apps` nesnesi `reset_request()` ile sıfırlanır; `Core` ise worker süreçlerinde yaşamaya devam eder.
+Sunucu başlarken `Core`, webden istek gelince `Apps` devreye girer ve `Core` nesnesine bağlanır. İstek sonunda `Apps` nesnesi `end_request()` ile sıfırlanır; `Core` ise worker süreçlerinde yaşamaya devam eder.
 
 ### 11. Uzun ömürlü PSGI süreçlerinde bellek sızıntısı ve veri karışması nasıl önleniyor?
 
-Çekirdeğin `Core ($msk)` ve `Apps ($ctx)` olarak ikiye ayrılmasına ek olarak, her isteğin sonunda `reset_request()` otomatik olarak devreye girer. İstek sırasında biriken hata nesnelerini, yüklenen modül önbelleklerini, `Router`, `Session`, `Auth` ve `Domain` önbelleklerini sıfırlar; açık `AmberDB` dosya tanıtıcılarını kapatıp aktif istek işaretçisini temizler. Böylece bir isteğin verisi ya da nesne referansı bir sonraki isteğe sızmaz ve bellek şişmesi önlenir.
+Çekirdeğin `Core ($msk)` ve `Apps ($ctx)` olarak ikiye ayrılmasına ek olarak, her isteğin sonunda `end_request()` otomatik olarak devreye girer. İstek sırasında biriken hata nesnelerini, yüklenen modül önbelleklerini, `Router`, `Session`, `Auth` ve `Domain` önbelleklerini sıfırlar; açık `AmberDB` dosya tanıtıcılarını kapatıp aktif istek işaretçisini temizler. Böylece bir isteğin verisi ya da nesne referansı bir sonraki isteğe sızmaz ve bellek şişmesi önlenir.
 
 ### 12. Onlarca domain olduğunda bellek ve açılış maliyeti ne olur?
 
@@ -122,7 +122,7 @@ Burada tembel yükleme (lazy-loading) ve profil filtreleme kullanılır. Sunucu 
 
 ### 14. Neden temel olarak Plack kullanılmıyor?
 
-Misk, PSGI sözleşmesine uyumludur; yani uygulamanızı isterseniz Plack/Starman gibi bir sunucuyla da çalıştırabilirsiniz. Ancak Plack ve geniş ara katman (middleware) zincirini zorunlu bağımlılık yapmamayı seçtik; böylece temel kurulum daha hafif kalır ve `Misk::Server` ile Windows dahil her ortamda ek sunucu kurmadan çalışır.
+Misk, PSGI sözleşmesine uyumludur; yani uygulamanızı isterseniz `Misk::Server` sunucuyla da çalıştırabilirsiniz. Düşük sunucularda temel kurulum daha hafif kalır ve `Misk::Server` ile Windows dahil her ortamda ek sunucu kurmadan çalışır.
 
 ---
 

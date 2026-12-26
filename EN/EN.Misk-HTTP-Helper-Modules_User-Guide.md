@@ -2,7 +2,7 @@
 
 **Modules:** `Misk::HTTP::Client`, `Misk::HTTP::Cookie`, `Misk::HTTP::Env`, `Misk::HTTP::Exit`, `Misk::HTTP::Util`  
 **See Also:** [HTTP Guide](EN.Misk-HTTP_User-Guide.md) | [CGI & PSGI Guide](EN.Misk-HTTP-CGI-PSGI_User-Guide.md) | [Runtime Guide](EN.Misk-Core-Runtime_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 
@@ -19,7 +19,7 @@ my $client = $ctx->http->client( timeout => 15 );
 use Misk::HTTP::Client;
 my $client = Misk::HTTP::Client->new(
     timeout => 15,
-    agent   => 'Misk-Framework/4.2.0',
+    agent   => 'Misk-Framework/4.2.2',
 );
 
 # GET request

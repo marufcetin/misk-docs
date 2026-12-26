@@ -86,7 +86,7 @@ my $product_data    = $catalog_product->get_product(154);
 
 ### 3.3 `$ctx->manifest('domain')` - Ortak Sözleşme Okuma
 
-`Manifest.pm`, bir domainin dış dünyaya sunduğu kimlik kartıdır (controller'lar, URL'ler, select tanımları, widget'lar, event'ler). Dışa dönük bir sözleşme olduğu için `inside`/`outside` ayrımına tabi değildir; her yerden okunabilir (`$ctx->manifest('catalog')`, `$ctx->domain->manifest('catalog')` ile aynıdır). Her `Misk::Core::Domain` nesnesi manifestin **kendi kopyasını** tutar; bu yüzden ayrıca bir salt okunur zorunluluğu yoktur: bir istekte manifesti değiştirmek Core'u, merkezi tanımı ve diğer istekleri etkilemez. Kopya istek sonunda (`reset_request`) atılır:
+`Manifest.pm`, bir domainin dış dünyaya sunduğu kimlik kartıdır (controller'lar, URL'ler, select tanımları, widget'lar, event'ler). Dışa dönük bir sözleşme olduğu için `inside`/`outside` ayrımına tabi değildir; her yerden okunabilir (`$ctx->manifest('catalog')`, `$ctx->domain->manifest('catalog')` ile aynıdır). Her `Misk::Core::Domain` nesnesi manifestin **kendi kopyasını** tutar; bu yüzden ayrıca bir salt okunur zorunluluğu yoktur: bir istekte manifesti değiştirmek Core'u, merkezi tanımı ve diğer istekleri etkilemez. Kopya istek sonunda (`end_request`) atılır:
 
 ```perl
 my $catalog_mf = $ctx->manifest('catalog');
@@ -149,7 +149,7 @@ Kalıcı PSGI worker süreçlerinde (`app.psgi`) bellek ve bağlam sızıntısı
 2. **İstek Ömürlü Lazy-Load Önbelleği:**
    * `inside` ve `outside`, yüklediği modülleri kalıcı çekirdek nesnesinde (`$msk->domain`) değil, **istek nesnesinde (`$ctx->domain`)** önbellekler.
    * Aynı istek içinde `$ctx->domain->outside('catalog/product')` 10 kez çağrılsa bile modül yalnızca 1 kez yüklenir.
-   * İstek sonunda `Misk::Apps->reset_request()` çalıştığında `$ctx->domain` nesnesinin sınıf önbelleği ve manifest kopyaları otomatik temizlenir; bir sonraki istek tertemiz başlar.
+   * İstek sonunda `Misk::Apps->end_request()` çalıştığında `$ctx->domain` nesnesinin sınıf önbelleği ve manifest kopyaları otomatik temizlenir; bir sonraki istek tertemiz başlar.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **İlgili Modüller:** `Misk::DB`, `Misk::DB::AmberDB`, `Misk::DB::AmberDB::Auth`, `Misk::DB::AmberDB::Server`  
 **Ayrıca Bkz.:** [Kimlik Doğrulama (`Misk::Auth`) Rehberi](TR.Misk-Auth_Kullanim-Rehberi.md) | [Sunucu (`Misk::Server`) Rehberi](TR.Misk-Server_Kullanim-Rehberi.md) | [Mimari Harita](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 
@@ -58,8 +58,8 @@ my $server = $db->server;      # Misk::DB::AmberDB::Server
 ### Rol Bazlı Tablolar ve Seçenekler
 
 * `role => 'admin' | 'site' | 'api' | 'cli'` (veya açıkça `user_table => '...'`; `role` eksikse veya bilinmiyorsa varsayılan tabloya düşmez, hata fırlatır):
-  * `admin` / `api` / `cli` → `user_account` (`user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tcno`, `mods`, `date`, `member`, `unit`, `job`, `career`)
-  * `site` → `member_account` (`id`, `password`, `fullname`, `contact`, `email`, `title`, `mobile`, `create_date`, `status`, `username`, `personal_info`, `extra_info`, `editor_note`, `tags`, `reference_id`, `id_no`)
+  * `admin` / `api` / `cli` -> `user_account` (`user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tax_id`, `mods`, `date`, `member`, `unit`, `job`, `career`)
+  * `site` -> `member_account` (`id`, `password`, `fullname`, `contact`, `email`, `title`, `mobile`, `create_date`, `status`, `username`, `personal_info`, `extra_info`, `editor_note`, `tags`, `reference_id`, `tax_id`)
 * `ip_table => 'website_iptrue'` (`ip_id`, `statu`, `user`)
 * `section_table => 'section_datas'` (`id`, `name`, `user_id`, `type`, `status`, `member_id`)
 * `tier => 'r0'` (varsayılan kalıcı disk)

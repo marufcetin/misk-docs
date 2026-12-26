@@ -3,7 +3,7 @@
 **Amaç:** Misk Framework'ün düşük bağımlılıklı **derinlemesine savunma (defense in depth)** güvenlik mimarisini; bir HTTP isteğinin sunucuya ulaştığı ilk andan yanıtın döndüğü ana kadar geçtiği katmanları, tasarım kararlarını, pratik kod örneklerini ve üretim ortamı kontrol listesini açıklamak.  
 **İlgili Modüller:** `Misk::HTTP::PSGI::Static`, `Misk::Session`, `Misk::HTTP::Env`, `Misk::Server::Util::Proxy`, `Misk::Util::Random`, `Misk::Service::Crypt`, `Misk::Auth`, `Misk::DB::AmberDB::Auth`, `Misk::Service::Token`, `Misk::Util::Validator`, `Misk::Util::HTML`, `Misk::Service::Captcha`  
 **Ayrıca Bkz.:** [Mimari Harita](TR.Misk-Framework_Mimari-ve-Kullanim-Haritasi.md) | [Kimlik Doğrulama (`Misk::Auth`)](TR.Misk-Auth_Kullanim-Rehberi.md) | [Oturum (`Misk::Session`)](TR.Misk-Session_Kullanim-Rehberi.md) | [Servisler (`Misk::Service`)](TR.Misk-Service_Kullanim-Rehberi.md) | [Girdi Doğrulayıcı (`Misk::Util::Validator`)](TR.Misk-Util-Validator_Kullanim-Rehberi.md) | [Statik Dosyalar (`Static`)](TR.Misk-Apps-Static_Kullanim-Rehberi.md) | [Uygulama Sunucusu (`Misk::Server`)](TR.Misk-Server_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

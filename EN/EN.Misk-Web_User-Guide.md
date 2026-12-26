@@ -3,7 +3,7 @@
 **Related Modules:** `Misk::Web`, `Misk::Web::API`  
 **Access:** `$ctx->web` and `$ctx->web->api` (or `$web->api`)  
 **Submodule Guides:** [GUI Guide](EN.Misk-Web-GUI_Interface.md) | [Web Image Guide](EN.Misk-Web-Image_User-Guide.md) | [Web SEO Guide](EN.Misk-Web-SEO_User-Guide.md) | [Session Guide](EN.Misk-Session_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 
@@ -17,7 +17,7 @@ my $api  = $web->api;       # Misk::Web::API
 my $gui  = $web->gui;       # Misk::Web::GUI
 my $img  = $web->photo;     # Misk::Web::Photo
 my $seo  = $web->seo;       # Misk::Web::SEO
-my $sess = $web->session;   # Misk::Session (alias: $web->sess)
+my $sess = $web->sess;      # Misk::Session (delegates to $ctx->sess)
 ```
 
 ---
@@ -40,7 +40,7 @@ When preparing a web request, `Misk::Apps` calls `$web->init_web()`; in `static`
 4. **`$ctx->rtr->router()`:** Resolves the request route and `route_group` class (`api`, `scan`, `auth`, `heavy`, `write`, `admin`, `public`). The request route or route group is determined by the Router to group user requests, allowing stricter rate limits on groups like `auth`, `heavy`, and `write` while keeping limits higher for `public` page requests.
 5. **`is_mobile()`:** Determines mobile device status from the query parameter, cookie, `Sec-CH-UA-Mobile` header, and `User-Agent`. This can alter template behavior.
 6. **`init_theme([$role])`:** Sets the active role theme (or `?preview=1&theme=...` preview) and template paths.
-7. **`$web->session()` and Early Rate Limiting:** Prepares the `$ctx->sess` session manager and runs an early rate-limit check for IP + `route_group` before loading the session.
+7. **`$web->sess` and Early Rate Limiting:** Prepares the `$ctx->sess` session manager and runs an early rate-limit check for IP + `route_group` before loading the session.
 
 ---
 
@@ -123,4 +123,4 @@ The `Misk::Web::API::select($role, $params)` method runs on the `/core/api/selec
 | `Misk::Web::GUI` | `$web->gui` | [Web GUI Guide](EN.Misk-Web-GUI_Interface.md) |
 | `Misk::Web::Photo` | `$web->photo` | [Web Image Guide](EN.Misk-Web-Image_User-Guide.md) |
 | `Misk::Web::SEO` | `$web->seo` | [Web SEO Guide](EN.Misk-Web-SEO_User-Guide.md) |
-| `Misk::Session` | `$web->session` / `$web->sess` | [Session Guide](EN.Misk-Session_User-Guide.md) |
+| `Misk::Session` | `$web->sess` (delegates to `$ctx->sess`) | [Session Guide](EN.Misk-Session_User-Guide.md) |

@@ -12,7 +12,7 @@
 3. [`.htaccess`, Temiz URL ve `base_url` Sözleşmesi](#3-htaccess-temiz-url-ve-base_url-sözleşmesi)
 4. [Rol Kayıt Defteri (`%ROLES`) ve Rol Çözümleme (`resolve_role`)](#4-rol-kayıt-defteri-roles-ve-rol-çözümleme-resolve_role)
 5. [İstek Dağıtımı (`dispatch`) ve CGI Çalıştırıcısı (`run`)](#5-istek-dağıtımı-dispatch-ve-cgi-çalıştırıcısı-run)
-6. [İstek Yaşam Döngüsü ve Bellek İzolasyonu (`reset_request`)](#6-istek-yaşam-döngüsü-ve-bellek-izolasyonu-reset_request)
+6. [İstek Yaşam Döngüsü ve Bellek İzolasyonu (`end_request`)](#6-istek-yaşam-döngüsü-ve-bellek-izolasyonu-end_request)
 7. [Ortak Bağlam Erişimcileri (`$ctx` Accessors)](#7-ortak-bağlam-erişimcileri-ctx-accessors)
 8. [Domain ve Manifest Entegrasyonu (`package_domains`)](#8-domain-ve-manifest-entegrasyonu-package_domains)
 9. [OOP Controller Mimarisi (`$ctx`)](#9-oop-controller-mimarisi-ctx)
@@ -29,7 +29,7 @@
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ SÜREÇ KATMANI (Process-Scoped) : $msk = Misk::Core                      │
 │   • Konfigürasyonlar, AmberDB veri kökü, loglama, servis fabrikaları    │
-│   • PSGI/Plack altında worker süreci boyunca bellekte sabit kalır       │
+│   • PSGI altında worker süreci boyunca bellekte sabit kalır       │
 └───────────────────────────────────┬─────────────────────────────────────┘
                                     │ her HTTP / CLI isteğinde izole
                                     ▼
@@ -37,11 +37,11 @@
 │ İSTEK KATMANI (Request-Scoped) : $ctx = Misk::Apps::<Role>->new(...)    │
 │   • HTTP bağlamı ($ctx->http), Web/Tema ($ctx->web), Router ($ctx->rtr) │
 │   • Oturum ($ctx->sess / $ctx->session), kullanıcı/yetki, rol yardımcıları│
-│   • İstek sonunda $ctx->reset_request() ile temizlenir                  │
+│   • İstek sonunda $ctx->end_request() ile temizlenir                  │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-Bu ayrım sayesinde hem geleneksel CGI sürecinde hem de kalıcı (persistent) PSGI/Plack sunucularında aynı iş mantığı ve controller modülleri sıfır durum sızıntısı (state leakage) ile çalışır.
+Bu ayrım sayesinde hem geleneksel CGI sürecinde hem de kalıcı (persistent) PSGI sunucularında aynı iş mantığı ve controller modülleri sıfır durum sızıntısı (state leakage) ile çalışır.
 
 ---
 
@@ -49,8 +49,8 @@ Bu ayrım sayesinde hem geleneksel CGI sürecinde hem de kalıcı (persistent) P
 
 Misk uygulamalarında eski çoklu CGI betikleri (`index.pl`, `admin.pl`, `api.pl`, `image.pl`) kaldırılmıştır. Tüm web rolleri **tek bir giriş noktası** üzerinden sunulur:
 
-- **CGI ortamı:** `app.cgi` → `Misk::Apps->dispatch( http_mode => 'cgi' )`
-- **PSGI/Plack ortamı:** `app.psgi` → `Misk::Apps->resolve_role($env)` + `Misk::Apps->dispatch($role, ...)`
+- **CGI ortamı:** `app.cgi` -> `my $ctx = Misk::Apps->new( http_mode => 'cgi', env => \%ENV ); $ctx->dispatch();`
+- **PSGI ortamı:** `app.psgi` -> `my $role = Misk::Apps->resolve_role($env);` + `$ctx->start_request($env); $ctx->dispatch();`
 
 ### Standart `app.cgi` Örneği
 
@@ -62,7 +62,8 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 use Misk::Apps;
 
-Misk::Apps->dispatch( http_mode => 'cgi' );
+my $ctx = Misk::Apps->new( http_mode => 'cgi', env => \%ENV );
+$ctx->dispatch();
 ```
 
 ### Standart `app.psgi` Örneği
@@ -77,13 +78,21 @@ use Misk::Apps;
 
 # Kalıcı süreç çekirdeğini bir kez başlat
 my $msk = Misk::Core->boot( http_mode => 'psgi' );
+my %WORKER_CTX;
 
 my $app = sub {
     my ($env) = @_;
     my $role  = Misk::Apps->resolve_role($env);
-    my $ctx   = Misk::Apps->dispatch( $role, env => $env, msk => $msk );
-    my $res   = $ctx->http->finalize();
-    $ctx->reset_request();
+    my $ctx   = $WORKER_CTX{$role} //= Misk::Apps->new(
+        role      => $role,
+        http_mode => 'psgi',
+        env       => $env,
+        msk       => $msk,
+    );
+    $ctx->start_request($env);
+    $ctx->dispatch();
+    my $res = $ctx->http->finalize();
+    $ctx->end_request();
     return $res;
 };
 ```
@@ -130,9 +139,9 @@ Standart davranış:
 | `static` | `Misk::Apps::Static` | - | Binary | ETag/304 destekli medya/görsel sunumu |
 | `test` | `Misk::Apps::Test` | - | - | İzole birim ve entegrasyon test bağlamı |
 
-### `resolve_role($env, $ctx)` Öncelik Sırası
+### `resolve_role($env)` Öncelik Sırası
 
-`Misk::Apps->resolve_role($env, $ctx)` gelen isteğin hangi role ait olduğunu şu **kesin öncelik sırasıyla** belirler:
+`Misk::Apps->resolve_role($env)` gelen isteğin hangi role ait olduğunu şu **kesin öncelik sırasıyla** belirler:
 
 1. **Ortam Değişkeni (`MISK_ROLE`):** `$env->{MISK_ROLE}` veya `$ENV{MISK_ROLE}` tanımlıysa doğrudan kullanılır.
 2. **Sorgu Parametresi (`?role=`):** URL sorgu dizesinde `role=...` parametresi varsa okunur (`app.cgi?role=api&mod=...`).
@@ -151,32 +160,34 @@ Standart davranış:
 
 ## 5. İstek Dağıtımı (`dispatch`)
 
-### `Misk::Apps->dispatch( http_mode => 'cgi' )` / `Misk::Apps->dispatch($role, %opts)`
-Tek satırlık CGI ön denetleyici akışını yürütür:
-1. `Misk::Core->boot( http_mode => 'cgi' )` ile çekirdek bağlamı başlatır.
-2. `resolve_role(\%ENV)` ile rolü çözer (veya ilk parametre olarak verilen `$role` değerini kullanır).
-3. Rol bazlı CGI güvenlik zaman aşımını (`alarm`) ayarlar:
-   - `static`: **5 saniye**
-   - `site`: **15 saniye**
-   - `admin` ve `api`: Varsayılan alarm uygulanmaz (uzun süreli rapor, içe/dışa aktarım veya API işlemleri kesilmez).
-4. İlgili uygulama sınıfını (`$ctx = Misk::Apps::<Role>->new(...)`) kurar, yönlendirici (`$ctx->rtr->router()`) sonuçlarını değerlendirir ve hedef aksiyonu yürütür:
-- **`static`:** `Misk::Apps::Static->handle_image($ctx, %opts)` (oturum ve şablon yükü olmadan dosya/ETag/304 sunar).
+`$ctx->dispatch(...)` her zaman oluşturulmuş bir `$ctx` örneği üzerinde çağrılır. `role` bilgisini `$ctx->role` üzerinden, `http_mode` bilgisini `$ctx->http->http_mode` üzerinden okur; `role`, `http_mode`, `env` veya `msk` argümanlarını kabul etmez.
+
+Desteklenen imzalar:
+- **`$ctx->dispatch()`** - Web rollerinde `dom`/`mod`/`op` bilgisini Router'dan, CLI'de `$ctx->{cli}->{opts}` içinden alır ve `$ctx->run->call_action()` metoduna delege eder.
+- **`$ctx->dispatch( $controller_mod, $op )`** - Verilen controller modülünü ve aksiyonu doğrudan çalıştırır (`Catalog::Controller::SiteCatalog` veya `lib_dir` altındaki `Catalog_Site` gibi doğrudan modüller desteklenir).
+- **`$ctx->dispatch( dom => $dom, mod => $mod, op => $op )`** - Aktif role göre domain controller'ını çözer (web rollerinde açık override değerlerini `$web->set_param()` ile yazar, `op` büyük/küçük harf duyarlılığını korur) ve `$ctx->run->call_action()` metoduna delege eder.
+
+Rol bazlı davranış:
+- **`static`:** `Misk::Apps::Static->handle_image($ctx, http_mode => $http_mode, env => $ctx->{env})` (oturum ve şablon yükü olmadan dosya/ETag/304 sunar).
+- **`cli`:** Router çağırılmaz; `dom`/`mod`/`op` bilgisi `%opts` veya `$ctx->{cli}->{opts}` içinden çözülüp `{Domain}::Controller::CLI*` aksiyonuna gönderilir.
 - **`admin`:** `login` dışı isteklerde `Misk::Apps::Admin::authenticate()` zorunludur; ardından `{Domain}::Controller::Admin{Mod}` veya `Misk::Apps::Admin` aksiyonuna gider.
-- **`api`:** `/api/core/api/<servis>`, `/api/login` veya `{Domain}::Controller::API{Mod}` hedefine yönlendirir; manifest `api_public` izni yoksa Bearer JWT doğrulaması (`Misk::Apps::API::authenticate()`) uygular.
-- **`site`:** Bakım bayrağı (`maintenance.flag` → HTTP `503`) kontrolü sonrası `{Domain}::Controller::Site{Mod}` veya `Misk::Apps::Site` aksiyonuna gider.
-- **`cli`:** `Misk::Apps::CLI` bağlamını döndürür.
+- **`api`:** `/api/core/api/<servis>`, `/api/login` (`!$dom`) veya `{Domain}::Controller::API{Mod}` hedefine yönlendirir; manifest `api_public` izni yoksa Bearer JWT doğrulaması (`Misk::Apps::API::authenticate()`) uygular.
+- **`site`:** Bakım bayrağı (`maintenance.flag` -> HTTP `503`) kontrolü sonrası `{Domain}::Controller::Site{Mod}` veya `Misk::Apps::Site` aksiyonuna gider.
+
+Rol bazlı başlangıç işlemleri (`init_theme`, `HEADER_PRINTED`, `router()`, üye çerez oturumu) ilgili rolün `_init_loading()` kancasında tutulur.
 
 ---
 
-## 6. İstek Yaşam Döngüsü ve Bellek İzolasyonu (`reset_request`)
+## 6. İstek Yaşam Döngüsü ve Bellek İzolasyonu (`start_request` / `end_request`)
 
-Kalıcı sunucularda (PSGI/Plack, Starman vb.) her isteğin bağımsız kalması kritik öneme sahiptir:
+Kalıcı sunucularda (Misk::Server) her isteğin bağımsız kalması kritik öneme sahiptir:
 
 - `Misk::Apps->instance()` o an çalışan aktif `$ctx` tekil örneğini döndürür (`Misk::Apps->ctx()` eşdeğeridir).
-- Yeni bir `Misk::Apps->new(...)` çağrısı aktif örnek kaydını güncel isteğe bağlar ve alt sınıfın `_init_loading()` kancasını otomatik çalıştırır.
-- İstek bitiminde `$ctx->reset_request()` çağrılarak:
-  - Geçici istek parametreleri, HTTP tamponları, tekil (`$ctx`) kaydı ve istek bazlı önbellekler temizlenir.
-  - Çağrılan pakete dışa aktarılmış geçici durumların sonraki isteğe sızması engellenir.
+- Yeni bir `Misk::Apps->new(...)` çağrısı aktif örnek kaydını güncel isteğe bağlar, `role` verilmemişse `resolve_role($env)` çağırır (`http_mode => 'cli'` ise `role => 'cli'` olarak normalize edilir) ve alt sınıfın `_init_loading()` kancasını otomatik çalıştırır.
+- Kalıcı Misk::Server worker'da yeniden kullanılan `$ctx` için istek başında `$ctx->start_request($env)` çağrılarak `$env` değeri `$ctx` ve `$ctx->http`'ye yeniden bağlanır, şablon/oturum/yetki/log/mesaj tamponları ve Router sıfırlanır, `_init_loading()` yeniden çalışır.
+- İstek bitiminde `$ctx->end_request()` çağrılarak:
+  - DB bağlantıları (`adb`, `cdb`, `sdb`) kapatılır; L1 cache, tamponlar, tekil (`$ctx`) kaydı ve istek bazlı durum temizlenir.
+  - Önceki isteğin durumunun sonraki isteğe sızması engellenir.
 - `DESTROY` yıkıcısı nesne kapsam dışına çıktığında kalan kaynakları güvenli şekilde serbest bırakır.
 
 ---
@@ -199,7 +210,7 @@ Tüm `Misk::Apps::*` alt sınıfları (`Site`, `Admin`, `API`, `CLI`, `Static`, 
 | `$ctx->rtr` | `Misk::Core::Router` | Rota çözümleme ve link üretimi (`link`, `link_full`) |
 | `$ctx->adb` | `AmberDB` | Veritabanı motoru erişimi |
 | `$ctx->sess` | `Misk::Session` | Oturum, CSRF ve işlem kilidi yöneticisi |
-| `$ctx->session` | Hashref | Yüklenen aktif oturum veri hashref'i (`$ctx->{session}`) |
+| `$ctx->session` | Hashref | Yüklenen aktif oturum veri hashref'i (`$ctx->sess->get_session` delegasyonu) |
 | `$ctx->auth` | `Misk::Auth` | Kullanıcı parola doğrulama, login lock ve JWT/token servisi |
 | `$ctx->msg` | `Misk::Core::Message` | İstek bazlı tipli mesaj tamponu (`error`, `warn`, `info`, `success`, `has_error`, `text`, `clear`) |
 | `$ctx->log` / `$ctx->log_write(...)` | `Misk::Core::Log` | Sistem/hata günlüğü |
@@ -298,12 +309,15 @@ use Misk::Pragma qw(-bytes); # İkili/octet modüllerde (Misk::Server::*, Misk::
 
 | Çağrı | Rol / Katman | Açıklama |
 |---|---|---|
-| `Misk::Apps->dispatch( http_mode => 'cgi' )` | Ön Denetleyici | Tek `app.cgi` girişi; boot + role + alarm + dispatch |
-| `Misk::Apps->resolve_role( $env, $ctx )` | Yönlendirme | `MISK_ROLE` → `?role=` → `PATH_INFO` → `'site'` |
-| `Misk::Apps->dispatch( $role, %opts )` | Orkestrasyon | İlgili rol sınıfını kurup controller/aksiyona dağıtır |
+| `Misk::Apps->new( http_mode => 'cgi', env => \%ENV )` | Kurucu | `$ctx` oluşturur, `role` verilmezse `resolve_role($env)` çağırır ve `_init_loading()` çalıştırır |
+| `Misk::Apps->resolve_role($env)` | Yönlendirme | `MISK_ROLE` -> `?role=` -> `PATH_INFO` -> `'site'` |
+| `$ctx->dispatch()` | Orkestrasyon | `dom`/`mod`/`op` değerlerini Router'dan (veya CLI opts) alıp `$ctx->run->call_action()` çağırır |
+| `$ctx->dispatch( $controller_mod, $op )` | Doğrudan Çağrı | Belirtilen controller modülü ve aksiyonu doğrudan çalıştırır (`Catalog::Controller::SiteCatalog` veya `Catalog_Site`) |
+| `$ctx->dispatch( dom => $dom, mod => $mod, op => $op )` | Domain Çağrısı | `dom`/`mod`/`op` override eder (`op` büyük/küçük harf korunur) ve `call_action()` çağırır |
+| `$ctx->start_request($env)` | Worker Tekrarı | Tekrar kullanılan PSGI `$ctx` için yeni `$env` bağlar, tamponları/Router'ı sıfırlar ve `_init_loading()` çalıştırır |
 | `$ctx->run` | Runtime Erişimi | İstek kapsamlı `Misk::Apps::Runtime` nesnesini döner |
 | `Misk::Apps->new( role => $role, %opts )` | Kurucu | İstek bağlamı `$ctx` oluşturur ve `_init_loading()` çalıştırır |
 | `Misk::Apps->instance()` / `ctx()` | Tekil Erişim | Aktif isteğin `$ctx` nesnesini döner |
-| `$ctx->reset_request()` | Temizlik | İstek sonu bellek ve bağlam sıfırlaması (PSGI için zorunlu) |
+| `$ctx->end_request()` | Temizlik | İstek sonu bellek ve bağlam sıfırlaması (PSGI için zorunlu) |
 | `$ctx->package_domains()` | Keşif | Yüklü domain listesi ve manifest haritasını döner |
 | `misk exec --dom=manage --op=set_htaccess` | Apache / CGI | Uygulamanın `Manage` domaini üzerinden `app.cgi` tabanlı `.htaccess` dosyasını üretir/günceller (`Router` salt okuyucudur) |

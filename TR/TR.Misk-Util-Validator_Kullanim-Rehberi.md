@@ -3,7 +3,7 @@
 **İlgili Modül:** `Misk::Util::Validator` (`lib/Misk/Util/Validator.pm`)  
 **Erişim:** `$ctx->util->validator`, `$web->validator`, `$web->param($name, $rule)` veya sınıf metodu `Misk::Util::Validator->validate(...)`  
 **Ayrıca Bkz.:** [Util Rehberi](TR.Misk-Util_Kullanim-Rehberi.md) | [Web Rehberi](TR.Misk-Web_Kullanim-Rehberi.md) | [HTTP Rehberi](TR.Misk-HTTP_Kullanım-Rehberi.md)  
-**Sürüm:** `4.2.0` | **Son Güncelleme:** `2026-12-20`
+**Sürüm:** `4.2.2` | **Son Güncelleme:** `2026-12-20`
 
 ---
 

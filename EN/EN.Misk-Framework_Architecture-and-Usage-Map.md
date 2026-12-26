@@ -1,6 +1,6 @@
-# Misk Framework v4.2.0 - Architecture and Full Component Usage Map
+# Misk Framework v4.2.2 - Architecture and Full Component Usage Map
 
-**Version:** 4.2.0  
+**Version:** 4.2.2  
 **Date:** 2026-12-11  
 **Author:** Maruf Çetin <marufcetin@gmail.com>  
 **License:** Artistic License 2.0  
@@ -35,7 +35,7 @@ With the v4.x architecture, the system is split into three independent main laye
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │
 ┌────────────────────────────────────▼────────────────────────────────────┐
-│                        Misk Framework (v4.2.0)                          │
+│                        Misk Framework (v4.2.2)                          │
 │  • Entry & Core     : Misk, Misk::Core ($msk), Misk::Apps ($ctx)        │
 │  • Runners          : Site, Admin, API, CLI, Static, Test               │
 │  • HTTP & Real-Time : Misk::HTTP (CGI/PSGI), Wire, WebSocket, SSE       │
@@ -356,7 +356,7 @@ sub show {
 ### Unified Authentication (`Misk::Auth`) and Session (`Misk::Session`)
 
 - **`Misk::Auth` (`$ctx->auth`):** Centralizes `Misk::DB::AmberDB::Auth`, `Misk::Service::Token`, HS256 JWT (`issue_jwt` / `verify_jwt`), user authentication (`authenticate_user`), constant-time comparison (`ct_eq`), and brute-force lockout infrastructure (`login_lock_*`); in the application layer, login locks are invoked via `$ctx->sess`.
-- **`Misk::Session` (`$ctx->sess` or `$ctx->web->session`):** Manages Web (`site_sess_id`, `admin_sess_id`) and CLI sessions on `AmberDB` RAM-disk (`R3`); provides `client_class` (`api`/`auth`/`session`/`anon`) classification, automatic **CSRF token** verification on existing sessions (`csrf_token`, `is_csrf_exempt`, `validate_csrf`), operation locks (`lock_start`, `lock_end`), two-tier rate limiting (`check_rate_limit`), 4-tier bot detection (`bot_tier`), and IP banning via `.amberdb/session/<ip>.ban` + `logs/banned_YYYY-MM-DD.ban`.
+- **`Misk::Session` (`$ctx->sess` or `$ctx->web->sess`):** Manages Web (`site_sess_id`, `admin_sess_id`) and CLI sessions on `AmberDB` RAM-disk (`R3`); provides `client_class` (`api`/`auth`/`session`/`anon`) classification, automatic **CSRF token** verification on existing sessions (`csrf_token`, `is_csrf_exempt`, `validate_csrf`), operation locks (`lock_start`, `lock_end`), two-tier rate limiting (`check_rate_limit`), 4-tier bot detection (`bot_tier`), and IP banning via `.amberdb/session/<ip>.ban` + `logs/banned_YYYY-MM-DD.ban`.
 
 ---
 
@@ -418,7 +418,7 @@ my $id   = $ctx->web->param( 'id', { type => 'int', default => 0 } );
 
 ### `Misk::Web` (`$ctx->web`)
 
-Manages the web request lifecycle: allowed router parameters (`$web->param`), mobile device detection (`$web->is_mobile`), theme loading (`$web->init_theme`), page layout (`$web->page_head`, `$web->page_foot`), and submodules (`$web->gui`, `$web->seo`, `$web->photo`, `$web->api`, `$web->session`).
+Manages the web request lifecycle: allowed router parameters (`$web->param`), mobile device detection (`$web->is_mobile`), theme loading (`$web->init_theme`), page layout (`$web->page_head`, `$web->page_foot`), and submodules (`$web->gui`, `$web->seo`, `$web->photo`, `$web->api`, `$web->sess`).
 
 ### `Misk::Server` and Real-Time Subsystems
 

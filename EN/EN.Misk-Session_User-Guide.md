@@ -1,9 +1,9 @@
 # Misk::Session User Guide
 
 **Related Module:** `Misk::Session` (`lib/Misk/Session.pm`)  
-**Access:** `$ctx->sess` or `$ctx->web->session` (session data: `$ctx->{session}` / `$ctx->{"${role}_session"}`)  
+**Access:** `$ctx->sess` or `$web->sess` (session data: `$sess->{session}` / `$sess->get_session`)  
 **See Also:** [Core Guide](EN.Misk-Core_User-Guide.md) | [Apps Guide](EN.Misk-Apps_User-Guide.md) | [Web Guide](EN.Misk-Web_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 
@@ -24,7 +24,7 @@ Key responsibilities:
 ## 2. Basic Usage
 
 * **Session Storage and Lifecycle:** Session data, active IP bans (`<ip>.ban`), and `min_interval` violation counters (`<ip>.incorr`) are stored in the RAM-disk-backed `AmberDB` (`use_simple => 1, use_ramdisk => 3, no_backup => 1`) directory `$sess_dir` (`.amberdb/session/`); persistent ban analysis logs (`banned_YYYY-MM-DD.ban`) are stored under `log_dir`.
-* **PSGI Worker Reset (`$sess->reset()`):** In persistent PSGI workers, at the end of each request `_bot`, `_bot_risk`, `_bot_tier`, `_client_ip`, `session`, and `lock` caches are cleared, `sess_db->close_all()` is called, and `$ctx->{session}` / `$ctx->{lock}` are reset.
+* **PSGI Worker Reset (`$sess->reset()`):** In persistent PSGI workers, at the end of each request `_bot`, `_bot_risk`, `_bot_tier`, `_client_ip`, `session`, and `lock` caches are cleared, `sess_db->close_all()` is called, and `$ctx->{lock}` is reset.
 
 ```perl
 my $sess = $ctx->sess;
@@ -33,7 +33,7 @@ my $sess = $ctx->sess;
 $sess->load_session('site');
 
 # Access session data
-my $sid   = $ctx->{session}->{id};
+my $sid   = $sess->{session}->{id};
 my $token = $sess->csrf_token();
 my $class = $sess->client_class();   # api | auth | session | anon
 ```
@@ -296,7 +296,7 @@ my $sess = $ctx->sess;
 # 1. Check when opening the edit screen
 if ( $sess->lock_exists( 'invoice', $id ) ) {
     my $info = $sess->lock_info( 'invoice', $id );
-    if ( $info->{session_id} ne ( $ctx->{session}->{id} // '' ) ) {
+    if ( $info->{session_id} ne ( $sess->{session}->{id} // '' ) ) {
         return "This record is currently being edited by $info->{user} (remaining: $info->{remaining} sec).";
     }
     $sess->lock_touch( 'invoice', $id ); # Renew own lock duration

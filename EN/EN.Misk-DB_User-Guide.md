@@ -2,7 +2,7 @@
 
 **Related Modules:** `Misk::DB`, `Misk::DB::AmberDB`, `Misk::DB::AmberDB::Auth`, `Misk::DB::AmberDB::Server`  
 **See Also:** [Authentication (`Misk::Auth`) Guide](EN.Misk-Auth_User-Guide.md) | [Server (`Misk::Server`) Guide](EN.Misk-Server_User-Guide.md) | [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 
@@ -58,8 +58,8 @@ The read-only credential and security verification adapter for user/member accou
 ### Role-Based Tables and Options
 
 * `role => 'admin' | 'site' | 'api' | 'cli'` (or explicit `user_table => '...'`; no silent fallback if `role` is missing or unknown):
-  * `admin` / `api` / `cli` → `user_account` (`user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tcno`, `mods`, `date`, `member`, `unit`, `job`, `career`)
-  * `site` → `member_account` (`id`, `password`, `fullname`, `contact`, `email`, `title`, `mobile`, `create_date`, `status`, `username`, `personal_info`, `extra_info`, `editor_note`, `tags`, `reference_id`, `id_no`)
+  * `admin` / `api` / `cli` -> `user_account` (`user`, `pass`, `name`, `email`, `auth`, `branch`, `gsm`, `tax_id`, `mods`, `date`, `member`, `unit`, `job`, `career`)
+  * `site` -> `member_account` (`id`, `password`, `fullname`, `contact`, `email`, `title`, `mobile`, `create_date`, `status`, `username`, `personal_info`, `extra_info`, `editor_note`, `tags`, `reference_id`, `tax_id`)
 * `ip_table => 'website_iptrue'` (`ip_id`, `statu`, `user`)
 * `section_table => 'section_datas'` (`id`, `name`, `user_id`, `type`, `status`, `member_id`)
 * `tier => 'r0'` (default persistent disk)

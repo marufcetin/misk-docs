@@ -4,7 +4,7 @@
 **Erişim:** `$ctx->web->photo` veya `$web->photo`  
 **Yazım / İşleme Tarafı:** `Misk::Service::Image` ([Service Rehberi](TR.Misk-Service_Kullanim-Rehberi.md))  
 **Ayrıca Bkz.:** [Web Rehberi](TR.Misk-Web_Kullanim-Rehberi.md) | [Router Rehberi](TR.Misk-Core-Routing_Sistem.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

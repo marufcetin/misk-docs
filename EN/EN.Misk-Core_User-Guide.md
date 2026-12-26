@@ -2,13 +2,13 @@
 
 **Related Modules:** `Misk::Core`, `Misk::Core::Config`, `Misk::Core::Log`, `Misk::Core::Event`, `Misk::Core::Job`, `Misk::Core::Queue`, `Misk::Core::Worker`, `Misk::Core::Cron`, `Misk::Core::Daemon`, `Misk::Core::Instance`  
 **See Also:** [Background Processing Guide (Daemon/Worker/Cron/Queue)](EN.Misk-Core-Daemon-Worker-Cron_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md) | [Runtime Guide](EN.Misk-Core-Runtime_User-Guide.md) | [Session Guide](EN.Misk-Session_User-Guide.md) | [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md)
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 
 ## 1. Overview and Two-Layer Architecture
 
-`Misk::Core` (`lib/Misk/Core.pm`) is the **persistent engine** layer of the Misk framework. It manages the singleton core context (`$msk`) that lives for the lifetime of the application across all execution modes, including CGI, PSGI/Plack, CLI, and background workers/daemons.
+`Misk::Core` (`lib/Misk/Core.pm`) is the **persistent engine** layer of the Misk framework. It manages the singleton core context (`$msk`) that lives for the lifetime of the application across all execution modes, including CGI, PSGI, CLI, and background workers/daemons.
 
 * **Persistent Layer (`Misk::Core` / `$msk`):** Security environment sanitization, path resolution, configuration (`cfg`, `path`), logging (`log`), event manager (`event`), database (`adb`), service/utility managers (`service`, `util`), router (`rtr`), and signal handlers (`__WARN__`, `__DIE__`, `PIPE`, `TERM`, `INT`).
 * **Transient Layer (`Misk::Apps` / `$ctx`):** The request context generated on each HTTP/CLI request (can access the core via `$ctx->msk`). See the [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md) for details.

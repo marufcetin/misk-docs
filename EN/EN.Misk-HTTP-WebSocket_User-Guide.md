@@ -81,9 +81,9 @@ if ( $path_info eq '/ws' ) {
 
 ---
 
-## 3. Critical Security: `reset_request()` Isolation and `$ws->adb`
+## 3. Critical Security: `end_request()` Isolation and `$ws->adb`
 
-In `app.psgi`, `%WORKER_CTX` reuses `$ctx`, `$http`, `$web`, and `$session` objects for each role across requests by resetting them with `reset_request()`. If long-lived WebSocket callbacks capture these objects, subsequent users' data could leak.
+In `app.psgi`, `%WORKER_CTX` reuses `$ctx`, `$http`, `$web`, and `$session` objects for each role across requests by resetting them with `end_request()`. If long-lived WebSocket callbacks capture these objects, subsequent users' data could leak.
 
 1. **Immutable Context (`$ws->context`):**
    - `accept( context => \%plain_data )` deep-copies only plain `SCALAR`, `ARRAY`, and `HASH` structures (and rejects circular references).

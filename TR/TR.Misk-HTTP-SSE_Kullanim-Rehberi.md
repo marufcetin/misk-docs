@@ -121,7 +121,7 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
 
 ### `accept(%opts)` Parametreleri
 - `on_open => sub { my ($conn) = @_; ... }` *(zorunlu)*
-- `context => \%plain_hash` *(WebSocket ile aynı `reset_request()` izolasyonu; `blessed` ve döngüsel ref `croak`)*
+- `context => \%plain_hash` *(WebSocket ile aynı `end_request()` izolasyonu; `blessed` ve döngüsel ref `croak`)*
 - `channels => \@channels` *(abone olunacak kanal listesi; `[A-Za-z0-9_:./-]{1,128}`)*
 - `retry => $ms` *(`100..600000` ms)*
 - `headers => [ ... ]` *(ek başlıklar; `Content-Type`, `Cache-Control`, `Connection`, `Transfer-Encoding` değiştirilemez)*

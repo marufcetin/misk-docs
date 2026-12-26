@@ -169,7 +169,7 @@ The application runs the exact same domain code on both a persistent PSGI server
 
 ### 4.1 `app.psgi` (PSGI / Recommended for Production)
 
-In PSGI mode, `lib/init.pl` and `Misk::Core->boot` run once in a `BEGIN` block, `*CORE::GLOBAL::exit` protection is installed, and schemas and core modules are preloaded. On each request, static files and `/ws` / `/sse` endpoints are handled on a fast path; other requests are dispatched via `%WORKER_CTX{$role}` using a reusable `$ctx` object, and `$ctx->reset_request()` is called at the end of the request:
+In PSGI mode, `lib/init.pl` and `Misk::Core->boot` run once in a `BEGIN` block, `*CORE::GLOBAL::exit` protection is installed, and schemas and core modules are preloaded. On each request, static files and `/ws` / `/sse` endpoints are handled on a fast path; other requests are dispatched via `%WORKER_CTX{$role}` using a reusable `$ctx` object, and `$ctx->end_request()` is called at the end of the request:
 
 ```perl
 use File::Basename ();
@@ -284,7 +284,7 @@ my $app = sub {
     }
 
     # 2. Role resolution and acquiring the worker context
-    my $role = Misk::Apps->resolve_role( $env, $msk );
+    my $role = Misk::Apps->resolve_role($env);
     my $ctx  = $WORKER_CTX{$role} //= Misk::Apps->new(
         role      => $role,
         http_mode => 'psgi',
@@ -296,7 +296,7 @@ my $app = sub {
     # 3. Dispatch by role
     if ( $role eq 'image' || $role eq 'static' ) {
         my $res = $ctx->dispatch( 'static', http_mode => 'psgi', env => $env );
-        $ctx->reset_request();
+        $ctx->end_request();
         return $res;
     }
 
@@ -336,7 +336,7 @@ my $app = sub {
 
     # 4. Finalize response and reset per-request resources
     my $response = $ctx->http->finalize();
-    $ctx->reset_request();
+    $ctx->end_request();
     return $response;
 };
 
@@ -345,7 +345,7 @@ return $app;
 
 ### 4.2 `app.cgi` (CGI Alternative)
 
-In CGI mode, `lib/init.pl` is also loaded first, followed by either short-lived `/sse` requests or the standard `Misk::Apps->dispatch( http_mode => 'cgi' )` flow:
+In CGI mode, `lib/init.pl` is also loaded first, followed by either short-lived `/sse` requests or the standard `Misk::Apps->new` + `$ctx->dispatch()` flow:
 
 ```perl
 #!/usr/bin/env perl
@@ -387,7 +387,8 @@ if ( ( $ENV{PATH_INFO} // '' ) eq '/sse' ) {
 }
 
 # If not /sse, run standard CGI
-Misk::Apps->dispatch( http_mode => 'cgi' );
+my $ctx = Misk::Apps->new( http_mode => 'cgi', env => \%ENV );
+$ctx->dispatch();
 ```
 
 ---
@@ -743,7 +744,7 @@ When a user requests `/catalog/product/tolstoy-war-and-peace`, the following seq
 3. **Role and Context (`Misk::Apps->resolve_role` & `%WORKER_CTX`):** The request role (`site`, `admin`, `api`) is resolved and the worker context (`$ctx`) is retrieved.
 4. **Dispatch (`$ctx->dispatch($role, ...)`):** `init_web()` resolves parameters and the route, and `load_session()` enforces session and CSRF checks.
 5. **Controller / API Execution:** The target domain controller (e.g., `Catalog::Controller::SiteCatalog`) runs, the Model (`Catalog::Model::Product`) fetches data, the View (`Catalog::View::Site`) formats it, and the response is built via `$http->print($tpl->load_template(...))`.
-6. **Finalization (`$ctx->http->finalize()` & `$ctx->reset_request()`):** The PSGI response is returned and request-scoped resources are reset for the next request.
+6. **Finalization (`$ctx->http->finalize()` & `$ctx->end_request()`):** The PSGI response is returned and request-scoped resources are reset for the next request.
 
 ### Pre-Resolved Variables via Router and `init_vars`
 

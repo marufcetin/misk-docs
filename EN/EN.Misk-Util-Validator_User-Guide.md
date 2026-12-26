@@ -3,7 +3,7 @@
 **Module:** `Misk::Util::Validator` (`lib/Misk/Util/Validator.pm`)  
 **Access:** `$ctx->util->validator`, `$web->validator`, `$web->param($name, $rule)`, or class method `Misk::Util::Validator->validate(...)`  
 **See Also:** [Util Guide](EN.Misk-Util_User-Guide.md) | [Web Guide](EN.Misk-Web_User-Guide.md) | [HTTP Guide](EN.Misk-HTTP_User-Guide.md)  
-**Version:** `4.2.0` | **Last Updated:** `2026-12-20`
+**Version:** `4.2.2` | **Last Updated:** `2026-12-20`
 
 ---
 

@@ -22,19 +22,19 @@
 
 ## 1. Genel Bakış ve Ortak Mimariden Farkları
 
-`Misk::Apps::Site`, halka açık web sitesi (`site` rolü) koşucusudur. Ön denetleyici (`app.cgi` / `app.psgi`), rol çözümleme (`resolve_role`) ve istek yaşam döngüsü (`reset_request`) konularında ortak `Misk::Apps` yapısını kullanır (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)).
+`Misk::Apps::Site`, halka açık web sitesi (`site` rolü) koşucusudur. Ön denetleyici (`app.cgi` / `app.psgi`), rol çözümleme (`resolve_role`) ve istek yaşam döngüsü (`end_request`) konularında ortak `Misk::Apps` yapısını kullanır (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)).
 
 Site rolünü diğer rollerden ayıran başlıca sorumluluklar:
 - **Varsayılan Rol:** `PATH_INFO`, `?role=` veya `MISK_ROLE` tanımlı değilse her web isteği otomatik olarak `site` rolüne düşer.
 - **Ziyaretçi & Üye Oturumu:** `site` oturumunu (`site_sess_id`) yükler ve üye çerez doğrulamasını (`cookie_pass`) çalıştırır.
 - **Kurumsal / SEO / Tema Hazırlığı:** `corporate` ve `meta` ayarlarını, domain manifest `url->{site}` haritalarını ve `Misk::Template::Slot` widget yapısını otomatik hazırlar. (Para birimi gibi e-ticarete özgü ayarlar Misk çekirdeğinde sabitlenmez; ilgili domain manifest/konfigürasyonundan gelir.)
-- **CGI Zaman Aşımı:** `Misk::Apps->dispatch( http_mode => 'cgi' )` altında `site` istekleri 15 saniyelik güvenlik `alarm()` korumasına tabidir.
+- **CGI Zaman Aşımı:** `app.cgi` (`http_mode => 'cgi'`) altında `site` istekleri 15 saniyelik güvenlik `alarm()` korumasına tabidir.
 
 ---
 
 ## 2. Site Başlatma Akışı (`_init_loading`) ve `dispatch('site')`
 
-`Misk::Apps::Site->new(...)` veya `Misk::Apps->dispatch('site')` çağrıldığında `_init_loading()` sırasıyla şu adımları uygular:
+`Misk::Apps::Site->new(...)` çağrıldığında `_init_loading()` sırasıyla şu adımları uygular:
 
 1. **`$ctx->web->init_web()`:** Konfigürasyonları hazırlar, URL parametrelerini beyaz listeye göre doğrular, yolları başlatır, `$ctx->rtr->router()` ile rotayı ve `route_group`'u çözer, tema/mobil ayarlarını kurar ve oturum öncesi erken hız sınırını (`check_rate_limit`) uygular.
 2. **Konfigürasyon Yükleme:** `corporate` ve `meta` konfigürasyon dosyalarını yükler ve `$ctx->{cfg}` altına birleştirir.
@@ -55,7 +55,7 @@ Site rolünü diğer rollerden ayıran başlıca sorumluluklar:
 
 ## 3. Bakım Modu (`maintenance.flag`)
 
-`Misk::Apps->dispatch('site')` çalışırken veri/sistem kökünde `maintenance.flag` dosyasının varlığı denetlenir:
+`site` rolünde `$ctx->dispatch()` çalışırken veri/sistem kökünde `maintenance.flag` dosyasının varlığı denetlenir:
 - Dosya mevcutsa (ve erişim istisnası yoksa) kullanıcıya HTTP **`503 Service Unavailable`** durum koduyla bakım mesajı döndürülür.
 - Bu kontrol yalnızca `site` vitrinini etkiler; `admin` paneline giriş açık kalır.
 
@@ -82,10 +82,10 @@ Web sitelerindeki modüler alanlar (üst menü, sepet özeti, kampanya bloğu, f
 
 - Anonim ziyaretçiler için `site_sess_id` üzerinden oturum kimliği korunur (sepet, dil, para birimi, son gezilenler vb.).
 - Giriş yapmış üyelerin bilgileri `$ctx->member` (ve `$ctx->user`) üzerinden okunur.
-- Controller içinde tüm erişimler `$ctx` nesnesi (`$ctx->sess`, `$ctx->{session}`, `$ctx->member`, `$ctx->web->param(...)`, `$ctx->tpl`) üzerinden OOP yöntemiyle yapılmalıdır.
+- Controller içinde tüm erişimler `$ctx` nesnesi (`$ctx->sess`, `$ctx->sess->get_session`, `$ctx->member`, `$ctx->web->param(...)`, `$ctx->tpl`) üzerinden OOP yöntemiyle yapılmalıdır.
 
 > [!NOTE]
-> `Misk::Apps->new(role => 'site')` veya `Misk::Apps->dispatch('site')` çağrısı `_init_loading()` adımlarını otomatik çalıştırır ve `Misk::Apps::Site` bağlamını (`$ctx`) hazırlar. Eski Exporter tabanlı `use Misk::Apps::Site qw(...)` kullanımı yerine OOP `$ctx` kullanımı standarttır.
+> `Misk::Apps->new(role => 'site')` çağrısı `_init_loading()` adımlarını otomatik çalıştırır ve `Misk::Apps::Site` bağlamını (`$ctx`) hazırlar. Eski Exporter tabanlı `use Misk::Apps::Site qw(...)` kullanımı yerine OOP `$ctx` kullanımı standarttır.
 
 ---
 

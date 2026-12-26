@@ -1,6 +1,6 @@
-# Misk Framework v4.2.0 - Mimari ve Tam Bileşen Kullanım Haritası
+# Misk Framework v4.2.2 - Mimari ve Tam Bileşen Kullanım Haritası
 
-**Sürüm:** 4.2.0  
+**Sürüm:** 4.2.2  
 **Tarih:** 2026-12-11  
 **Yazar:** Maruf Çetin <marufcetin@gmail.com>  
 **Lisans:** Artistic License 2.0  
@@ -35,7 +35,7 @@ v4.x mimarisiyle sistem üç ana bağımsız katmana ayrılmıştır:
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │
 ┌────────────────────────────────────▼────────────────────────────────────┐
-│                        Misk Framework (v4.2.0)                          │
+│                        Misk Framework (v4.2.2)                          │
 │  • Giriş & Çekirdek : Misk, Misk::Core ($msk), Misk::Apps ($ctx)        │
 │  • Koşucular        : Site, Admin, API, CLI, Static, Test               │
 │  • HTTP & Gerçek Zm.: Misk::HTTP (CGI/PSGI), Wire, WebSocket, SSE       │
@@ -354,7 +354,7 @@ sub show {
 ### Birleşik Kimlik (`Misk::Auth`) ve Oturum (`Misk::Session`)
 
 - **`Misk::Auth` (`$ctx->auth`):** `Misk::DB::AmberDB::Auth`, `Misk::Service::Token`, HS256 JWT (`issue_jwt` / `verify_jwt`), kullanıcı doğrulama (`authenticate_user`), sabit zamanlı karşılaştırma (`ct_eq`) ve brute-force kilit altyapısını (`login_lock_*`) tek noktada toplar; uygulama katmanında giriş kilitleri `$ctx->sess` üzerinden çağrılır.
-- **`Misk::Session` (`$ctx->sess` veya `$ctx->web->session`):** Web (`site_sess_id`, `admin_sess_id`) ve CLI oturumlarını `AmberDB` RAM-disk (`R3`) üzerinde yönetir; `client_class` (`api`/`auth`/`session`/`anon`) sınıflandırması, mevcut oturumlarda otomatik **CSRF token** doğrulaması (`csrf_token`, `is_csrf_exempt`, `validate_csrf`), işlem kilitleri (`lock_start`, `lock_end`), iki aşamalı hız sınırı (`check_rate_limit`), 4 kademeli bot tespiti (`bot_tier`) ve `.amberdb/session/<ip>.ban` + `logs/banned_YYYY-MM-DD.ban` IP banlama sağlar.
+- **`Misk::Session` (`$ctx->sess` veya `$ctx->web->sess`):** Web (`site_sess_id`, `admin_sess_id`) ve CLI oturumlarını `AmberDB` RAM-disk (`R3`) üzerinde yönetir; `client_class` (`api`/`auth`/`session`/`anon`) sınıflandırması, mevcut oturumlarda otomatik **CSRF token** doğrulaması (`csrf_token`, `is_csrf_exempt`, `validate_csrf`), işlem kilitleri (`lock_start`, `lock_end`), iki aşamalı hız sınırı (`check_rate_limit`), 4 kademeli bot tespiti (`bot_tier`) ve `.amberdb/session/<ip>.ban` + `logs/banned_YYYY-MM-DD.ban` IP banlama sağlar.
 
 ---
 
@@ -416,7 +416,7 @@ my $id   = $ctx->web->param( 'id', { type => 'int', default => 0 } );
 
 ### `Misk::Web` (`$ctx->web`)
 
-Web isteği yaşam döngüsünü yönetir: izinli router parametreleri (`$web->param`), mobil cihaz tespiti (`$web->is_mobile`), tema yükleme (`$web->init_theme`), sayfa yerleşimi (`$web->page_head`, `$web->page_foot`) ve alt modüller (`$web->gui`, `$web->seo`, `$web->photo`, `$web->api`, `$web->session`).
+Web isteği yaşam döngüsünü yönetir: izinli router parametreleri (`$web->param`), mobil cihaz tespiti (`$web->is_mobile`), tema yükleme (`$web->init_theme`), sayfa yerleşimi (`$web->page_head`, `$web->page_foot`) ve alt modüller (`$web->gui`, `$web->seo`, `$web->photo`, `$web->api`, `$web->sess`).
 
 ### `Misk::Server` ve Gerçek Zamanlı Alt Sistemler
 

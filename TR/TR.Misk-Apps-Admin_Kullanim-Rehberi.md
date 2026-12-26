@@ -21,12 +21,12 @@
 
 ## 1. Genel Bakış ve Ortak Mimariden Farkları
 
-`Misk::Apps::Admin`, Misk yönetim paneli (`admin` rolü) koşucusudur. Ön denetleyici başlatması (`app.cgi` / `app.psgi`), rol çözümleme (`resolve_role`) ve istek temizliği (`reset_request`) konularında ortak `Misk::Apps` altyapısını kullanır (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)).
+`Misk::Apps::Admin`, Misk yönetim paneli (`admin` rolü) koşucusudur. Ön denetleyici başlatması (`app.cgi` / `app.psgi`), rol çözümleme (`resolve_role`) ve istek temizliği (`end_request`) konularında ortak `Misk::Apps` altyapısını kullanır (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)).
 
 Admin rolüne özgü temel davranışlar:
 - **Zorunlu Kimlik Doğrulama:** `login` aksiyonları hariç her istekte `authenticate()` çalışır; doğrulanmamış kullanıcı login ekranına yönlendirilir.
 - **Varsayılan `no_write` Koruması:** Kimlik ve şube doğrulaması başarıyla tamamlanana kadar yazma işlemleri kilitlidir (`no_write = 1`).
-- **Zaman Aşımı Kısıtı Yoktur:** Büyük raporlar, toplu güncellemeler ve içe/dışa aktarımlar kesilmesin diye `Misk::Apps->dispatch` `admin` rolünde `alarm()` uygulamaz.
+- **Zaman Aşımı Kısıtı Yoktur:** Büyük raporlar, toplu güncellemeler ve içe/dışa aktarımlar kesilmesin diye `app.cgi` `admin` rolünde `alarm()` uygulamaz.
 
 ---
 
@@ -36,7 +36,7 @@ Bir istek şu şekillerde `admin` rolüne yönlenir:
 - **Temiz URL:** `/admin`, `/admin/{mod}/{op}/{id}` veya `/admin/{dom}/{mod}/{op}/{id}/{op2}`
 - **Doğrudan Ön Denetleyici Parametresi:** `app.cgi?role=admin&mod=...&op=...`
 
-`Misk::Apps->dispatch('admin')` çalışma akışı:
+`admin` rolünde `$ctx->dispatch()` çalışma akışı:
 1. `Misk::Apps::Admin` bağlamını başlatır (`_init_loading()`).
 2. İstek `login` / `login_action` / `logout` dışında bir aksiyona gidiyorsa `Misk::Apps::Admin::authenticate()` çağrılır.
 3. Hedef modül şu öncelikle çözülür:

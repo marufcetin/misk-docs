@@ -1,6 +1,6 @@
 # Misk Framework - Documentation Index
 
-This directory contains detailed architectural guides, API references, and user manuals for **Misk Framework (v4.2.0)** components.
+This directory contains detailed architectural guides, API references, and user manuals for **Misk Framework (v4.2.2)** components.
 
 > 🌐 **[Türkçe Dokümantasyon (TR)](../TR/TR.README.md)**
 
@@ -28,7 +28,7 @@ This directory contains detailed architectural guides, API references, and user 
 | **[Modular Monolith Guide](EN.Misk-Modular-Monolith_Guide.md)** | Domain-based modular monolith architecture, `Manifest`, and domain discovery. |
 | **[Architecture & Complete Component Usage Map](EN.Misk-Framework_Architecture-and-Usage-Map.md)** | **Main Reference Guide:** Boot flow, `Misk::Core`, `Misk::Apps`, HTTP, Web/GUI, Services, Util, AmberDB RAM-Disk architecture, and Cheat Sheet. |
 | **[Questions & Answers (FAQ)](EN.Misk-Questions-and-Answers.md)** | Target use cases, design trade-offs, CGI/PSGI portability, `AmberDB` vs SQL, `inside`/`outside` domain boundaries, security, and community Q&A. |
-| **[Application Layer (`Misk::Apps`) Guide](EN.Misk-Apps_User-Guide.md)** | Shared application lifecycle (`$msk` vs `$ctx`), unified `app.cgi` / `app.psgi` front controller, `.htaccess`, `resolve_role`, `dispatch`, `run`, and `reset_request`. |
+| **[Application Layer (`Misk::Apps`) Guide](EN.Misk-Apps_User-Guide.md)** | Shared application lifecycle (`$msk` vs `$ctx`), unified `app.cgi` / `app.psgi` front controller, `.htaccess`, `resolve_role`, `dispatch`, `run`, and `end_request`. |
 | **[Site Application (`Misk::Apps::Site`) Guide](EN.Misk-Apps-Site_User-Guide.md)** | Public website role, `site_sess_id` session, theme/mobile detection, slot/widget, `maintenance.flag` (503), and SEO integration. |
 | **[Admin Panel (`Misk::Apps::Admin`) Guide](EN.Misk-Apps-Admin_User-Guide.md)** | Admin panel role, token/cookie authentication, `privatekey`, IP/brute-force lock, `no_write`, $auth->permission, and branch/year management. |
 | **[API Application (`Misk::Apps::API`) Guide](EN.Misk-Apps-API_User-Guide.md)** | JSON REST & Core API, HS256 JWT (`api_login`/`authenticate`), `api_public`, `{Domain}::Controller::API{Mod}`, `$http->content()`, and `api_ok`/`json_ok`. |

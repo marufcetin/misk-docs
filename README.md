@@ -1,6 +1,6 @@
 # Misk Framework Documentation (`misk-docs`)
 
-Official documentation repository for **Misk Framework (v4.2.0)** - a modern, low-dependency, domain-driven modular monolith Perl framework for Web, REST API, and CLI applications.
+Official documentation repository for **Misk Framework (v4.2.2)** - a modern, low-dependency, domain-driven modular monolith Perl framework for Web, REST API, and CLI applications.
 
 > **Language / Dil:**
 > - 🇬🇧 **English:** [Documentation Index (`EN/EN.README.md`)](EN/EN.README.md) (also listed below)
@@ -37,7 +37,7 @@ Official documentation repository for **Misk Framework (v4.2.0)** - a modern, lo
 | **[Questions & Answers (FAQ)](EN/EN.Misk-Questions-and-Answers.md)** | Target use cases, design trade-offs, CGI/PSGI portability, `AmberDB` vs SQL, `inside`/`outside` domain boundaries, security, and community Q&A. |
 | **[Example Application (Domain-Based Modular Monolith)](EN/EN.Misk-Example-App_Guide.md)** | **Getting Started / Hands-On Guide:** `myapp/` project layout, `Catalog` domain (`Manifest`, `Controller`, `API`, `Model`, `View`), `.amberdb/schema`, `app.psgi`/`app.cgi`, and `template/` setup. |
 | **[Modular Monolith Guide](EN/EN.Misk-Modular-Monolith_Guide.md)** | Domain-based modular monolith architecture, `Manifest`, and domain discovery. |
-| **[Application Layer (`Misk::Apps`) Guide](EN/EN.Misk-Apps_User-Guide.md)** | Shared application lifecycle (`$msk` vs `$ctx`), unified `app.cgi` / `app.psgi` front controller, `.htaccess`, `resolve_role`, `dispatch`, `run`, and `reset_request`. |
+| **[Application Layer (`Misk::Apps`) Guide](EN/EN.Misk-Apps_User-Guide.md)** | Shared application lifecycle (`$msk` vs `$ctx`), unified `app.cgi` / `app.psgi` front controller, `.htaccess`, `resolve_role`, `dispatch`, `run`, and `end_request`. |
 | **[Site Application (`Misk::Apps::Site`) Guide](EN/EN.Misk-Apps-Site_User-Guide.md)** | Public website role, `site_sess_id` session, theme/mobile detection, slot/widget, `maintenance.flag` (503), and SEO integration. |
 | **[Admin Panel (`Misk::Apps::Admin`) Guide](EN/EN.Misk-Apps-Admin_User-Guide.md)** | Admin panel role, token/cookie authentication, `privatekey`, IP/brute-force lock, `no_write`, `$auth->permission`, and branch/year management. |
 | **[API Application (`Misk::Apps::API`) Guide](EN/EN.Misk-Apps-API_User-Guide.md)** | JSON REST & Core API, HS256 JWT (`api_login`/`authenticate`), `api_public`, `{Domain}::Controller::API{Mod}`, `$http->content()`, and `api_ok`/`json_ok`. |

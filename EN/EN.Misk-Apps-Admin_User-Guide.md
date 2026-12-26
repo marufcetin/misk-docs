@@ -21,12 +21,12 @@
 
 ## 1. Overview and Differences from the Common Architecture
 
-`Misk::Apps::Admin` is the runner for the Misk administration panel (`admin` role). It uses the common `Misk::Apps` infrastructure for front-controller startup (`app.cgi` / `app.psgi`), role resolution (`resolve_role`), and request cleanup (`reset_request`) (see [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md)).
+`Misk::Apps::Admin` is the runner for the Misk administration panel (`admin` role). It uses the common `Misk::Apps` infrastructure for front-controller startup (`app.cgi` / `app.psgi`), role resolution (`resolve_role`), and request cleanup (`end_request`) (see [Misk::Apps Guide](EN.Misk-Apps_User-Guide.md)).
 
 Core behaviors specific to the `admin` role:
 - **Mandatory Authentication:** `authenticate()` runs on every request except `login` actions; unauthenticated users are redirected to the login screen.
 - **Default `no_write` Protection:** Write operations are locked (`no_write = 1`) until identity and section verification succeed.
-- **No Timeout Restriction:** `Misk::Apps->dispatch` does not apply `alarm()` in the `admin` role so large reports, bulk updates, and imports/exports are not interrupted.
+- **No Timeout Restriction:** `app.cgi` does not apply `alarm()` in the `admin` role so large reports, bulk updates, and imports/exports are not interrupted.
 
 ---
 
@@ -36,7 +36,7 @@ A request is routed to the `admin` role via:
 - **Clean URL:** `/admin`, `/admin/{mod}/{op}/{id}`, or `/admin/{dom}/{mod}/{op}/{id}/{op2}`
 - **Direct Front-Controller Parameter:** `app.cgi?role=admin&mod=...&op=...`
 
-Execution flow of `Misk::Apps->dispatch('admin')`:
+Execution flow of `$ctx->dispatch()` in the `admin` role:
 1. Initializes the `Misk::Apps::Admin` context (`_init_loading()`).
 2. If the request targets an action other than `login` / `login_action` / `logout`, `Misk::Apps::Admin::authenticate()` is called.
 3. The target module is resolved in this priority order:

@@ -2,7 +2,7 @@
 
 **Module:** `Misk::Apps::Test` (`lib/Misk/Apps/Test.pm`) and `t/00-compile.t`  
 **See Also:** [Apps Guide](EN.Misk-Apps_User-Guide.md) | [CLI Guide](EN.Misk-CLI_User-Guide.md) | [Validator Guide](EN.Misk-Util-Validator_User-Guide.md)  
-**Version:** `4.2.0` | **Last Updated:** `2026-12-20`
+**Version:** `4.2.2` | **Last Updated:** `2026-12-20`
 
 ---
 

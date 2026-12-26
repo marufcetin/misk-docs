@@ -3,7 +3,7 @@
 **İlgili Modüller:** `Misk::Web`, `Misk::Web::API`  
 **Erişim:** `$ctx->web` ve `$ctx->web->api` (veya `$web->api`)  
 **Alt Modül Rehberleri:** [GUI Rehberi](TR.Misk-Web-GUI_Interface.md) | [Web Image Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md) | [Web SEO Rehberi](TR.Misk-Web-SEO_Kullanim-Rehberi.md) | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 
@@ -17,7 +17,7 @@ my $api  = $web->api;       # Misk::Web::API
 my $gui  = $web->gui;       # Misk::Web::GUI
 my $img  = $web->photo;     # Misk::Web::Photo
 my $seo  = $web->seo;       # Misk::Web::SEO
-my $sess = $web->session;   # Misk::Session (takma adı: $web->sess)
+my $sess = $web->sess;      # Misk::Session ($ctx->sess delegasyonu)
 ```
 
 ---
@@ -40,7 +40,7 @@ my $sess = $web->session;   # Misk::Session (takma adı: $web->sess)
 4. **`$ctx->rtr->router()`:** İstek rotasını ve `route_group` (`api`, `scan`, `auth`, `heavy`, `write`, `admin`, `public`) sınıfını çözümler. İstek rotası yada rota grubu kullanıcı isteklerinin gruplandırılması için Router tarafından belirlenir. Böylece auth heavy write gibi gruplarda istek limitleri sınırlandırılırken public gibi sayfa isteklerinde bu limit daha yüksek tutulur.
 5. **`is_mobile()`:** Query parametresi, çerez, `Sec-CH-UA-Mobile` başlığı ve `User-Agent` üzerinden mobil cihaz durumunu belirler. Bu şablon davranışını değiştirebilir.
 6. **`init_theme([$role])`:** Aktif rol temasını (veya `?preview=1&theme=...` önizlemesini) ve şablon yollarını ayarlar.
-7. **`$web->session()` ve Erken Hız Sınırı:** `$ctx->sess` oturum yöneticisini hazırlar ve oturum yüklenmeden önce IP + `route_group` için erken hız sınırı kontrolünü çalıştırır.
+7. **`$web->sess` ve Erken Hız Sınırı:** `$ctx->sess` oturum yöneticisini hazırlar ve oturum yüklenmeden önce IP + `route_group` için erken hız sınırı kontrolünü çalıştırır.
 
 ---
 
@@ -123,4 +123,4 @@ $web->api->json_error( 'Kayıt bulunamadı', 404 );
 | `Misk::Web::GUI` | `$web->gui` | [Web GUI Rehberi](TR.Misk-Web-GUI_Interface.md) |
 | `Misk::Web::Photo` | `$web->photo` | [Web Image Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md) |
 | `Misk::Web::SEO` | `$web->seo` | [Web SEO Rehberi](TR.Misk-Web-SEO_Kullanim-Rehberi.md) |
-| `Misk::Session` | `$web->session` / `$web->sess` | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md) |
+| `Misk::Session` | `$web->sess` (`$ctx->sess` delegasyonu) | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md) |

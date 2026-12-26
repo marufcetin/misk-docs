@@ -2,7 +2,7 @@
 
 **Related Modules:** `Misk::Core::Runtime`, `Misk::Apps::Runtime`  
 **See Also:** [Core Guide](EN.Misk-Core_User-Guide.md) | [Apps Guide](EN.Misk-Apps_User-Guide.md) | [HTTP Exit & Submodules](EN.Misk-HTTP-Helper-Modules_User-Guide.md)
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

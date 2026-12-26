@@ -4,7 +4,7 @@
 **Access:** `$ctx->web->photo` or `$web->photo`  
 **Write / Processing Side:** `Misk::Service::Image` ([Service Guide](EN.Misk-Service_User-Guide.md))  
 **See Also:** [Web Guide](EN.Misk-Web_User-Guide.md) | [Router Guide](EN.Misk-Core-Routing_System.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

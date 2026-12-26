@@ -2,7 +2,7 @@
 
 **İlgili Modüller:** `Misk::HTTP::PSGI::Static` (`lib/Misk/HTTP/PSGI/Static.pm`), `Misk::Apps::Static` (`lib/Misk/Apps/Static.pm`), `Website::Config::Static` (`config/static.conf`)  
 **Ayrıca Bkz.:** [Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) | [Session Rehberi](TR.Misk-Session_Kullanim-Rehberi.md) | [Web Image Rehberi](TR.Misk-Web-Image_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0` | **Son Güncelleme:** `2026-12-20`
+**Sürüm:** `4.2.2` | **Son Güncelleme:** `2026-12-20`
 
 ---
 

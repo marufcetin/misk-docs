@@ -3,7 +3,7 @@
 **Purpose:** Explain the low-dependency **defense in depth** security architecture of the Misk Framework-walking through every layer an HTTP request passes from initial arrival to final response, along with design decisions, practical code examples, and a production hardening checklist.  
 **Related Modules:** `Misk::HTTP::PSGI::Static`, `Misk::Session`, `Misk::HTTP::Env`, `Misk::Server::Util::Proxy`, `Misk::Util::Random`, `Misk::Service::Crypt`, `Misk::Auth`, `Misk::DB::AmberDB::Auth`, `Misk::Service::Token`, `Misk::Util::Validator`, `Misk::Util::HTML`, `Misk::Service::Captcha`  
 **See Also:** [Architecture Map](EN.Misk-Framework_Architecture-and-Usage-Map.md) | [Authentication (`Misk::Auth`)](EN.Misk-Auth_User-Guide.md) | [Session (`Misk::Session`)](EN.Misk-Session_User-Guide.md) | [Services (`Misk::Service`)](EN.Misk-Service_User-Guide.md) | [Input Validator (`Misk::Util::Validator`)](EN.Misk-Util-Validator_User-Guide.md) | [Static Assets (`Static`)](EN.Misk-Apps-Static_User-Guide.md) | [Application Server (`Misk::Server`)](EN.Misk-Server_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

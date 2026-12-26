@@ -3,13 +3,13 @@
 **Module:** `Misk::HTTP` (`lib/Misk/HTTP.pm`)  
 **Access:** `$ctx->http`  
 **Submodule Guides:** [CGI & PSGI Adapters](EN.Misk-HTTP-CGI-PSGI_User-Guide.md) | [Helper Modules (Client, Cookie, Env, Exit, Util)](EN.Misk-HTTP-Helper-Modules_User-Guide.md) | [Wire](EN.Misk-HTTP-Wire_User-Guide.md) | [SSE](EN.Misk-HTTP-SSE_User-Guide.md) | [WebSocket](EN.Misk-HTTP-WebSocket_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 
 ## 1. Overview and Architectural Role
 
-`Misk::HTTP` is the low-level **HTTP Gateway & Bridge** layer of the Misk framework. It completely decouples application controllers from the underlying transport protocol (Apache/CGI or Starman/Plack/PSGI).
+`Misk::HTTP` is the low-level **HTTP Gateway & Bridge** layer of the Misk framework. It completely decouples application controllers from the underlying transport protocol (Apache/CGI or Misk::Server).
 
 * Instead of calling Perl `print` or reading `%ENV` directly, controllers use the `$http->header()`, `$http->print()`, `$http->param()`, `$http->cookie()`, and `$http->finalize()` interface.
 * Depending on the request mode (`http_mode`: `'cgi'` or `'psgi'`), `Misk::HTTP` runs `Misk::HTTP::CGI` or `Misk::HTTP::PSGI` under the hood and provides single-point access to subsystems (`wire`, `sse`, `websocket`, `client`, `cookie`, `env`, `util`).

@@ -8,7 +8,7 @@ Bu rehber, Misk'te **istek bazlı kullanıcı/uygulama mesajlarının** (`Misk::
 
 | Katman | Erişim | Hedef Kitle | İçerik | Yaşam Döngüsü |
 |---|---|---|---|---|
-| `Misk::Core::Message` | `$ctx->msg` | Son kullanıcı, API istemcisi, CLI kullanıcısı | Doğrulama hataları, iş kuralı uyarıları, bilgi ve başarı bildirimleri | İstek bazlı (`reset_request()` ile temizlenir) |
+| `Misk::Core::Message` | `$ctx->msg` | Son kullanıcı, API istemcisi, CLI kullanıcısı | Doğrulama hataları, iş kuralı uyarıları, bilgi ve başarı bildirimleri | İstek bazlı (`end_request()` ile temizlenir) |
 | `Misk::Core::Log` | `$ctx->log` / `$msk->log` | Geliştirici, sistem yöneticisi | Audit kayıtları, geçersiz istekler, yetki ihlalleri, sistem olayları, debug | Kalıcı günlük dosyalar (`<log_dir>/<domain>_YYYY-MM-DD.log`) + istek sonunda temizlenen bellek tamponu |
 | `Misk::Core::Runtime` | `$ctx->run` / `$msk->run` | Framework, süreç | Beklenmeyen çökmeler (`die`/`eval`), `do_exit`, `debug()` dökümü | Süreç / çalıştırma kontrolü |
 
@@ -163,12 +163,12 @@ TME:2026-12-20T01:20:00	PID:A1B2C3	TYP:FORM	USR:admin_alice	IP:127.0.0.1	SESS:20
 
 ## 4. PSGI Yaşam Döngüsü ve Sık Yapılan Hatalar
 
-### Neden `reset_request()` İkisini de Temizler?
+### Neden `end_request()` İkisini de Temizler?
 Klasik CGI'da her istek ayrı süreçte çalıştığı için bellek otomatik sıfırlanır. Kalıcı PSGI worker'larında ise aynı `$ctx` / `$log` / `$msg` nesneleri art arda gelen isteklerde yeniden kullanılır. Temizlenmezlerse:
 - A kullanıcısına ait `"Şifre güncellendi"` veya `"Bu cari kilitli"` mesajı B kullanıcısının ekranında görünebilir.
 - `$log->{messages}` tamponu her istekte büyüyerek bellek sızıntısına yol açar.
 
-Bu yüzden `Misk::Apps::reset_request()` ve PSGI `dispatch()` yeniden kullanım adımı ikisini de açıkça sıfırlar:
+Bu yüzden `Misk::Apps::end_request()` ve PSGI `dispatch()` yeniden kullanım adımı ikisini de açıkça sıfırlar:
 
 ```perl
 $ctx->{msg}->clear() if $ctx->{msg} && eval { $ctx->{msg}->can('clear') };

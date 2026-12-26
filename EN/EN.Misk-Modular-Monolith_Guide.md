@@ -86,7 +86,7 @@ my $product_data    = $catalog_product->get_product(154);
 
 ### 3.3 `$ctx->manifest('domain')` - Reading the Shared Contract
 
-`Manifest.pm` is a domain's identity card exposed to the outside world (controllers, URLs, select definitions, widgets, events). Because it is an outward-facing contract, it is not subject to the `inside`/`outside` split and can be read from anywhere (`$ctx->manifest('catalog')` is equivalent to `$ctx->domain->manifest('catalog')`). Each `Misk::Core::Domain` instance holds **its own copy** of the manifest, so no extra read-only enforcement is needed: modifying a manifest during one request does not affect Core, the central definition, or other requests. The copy is discarded at the end of the request (`reset_request`):
+`Manifest.pm` is a domain's identity card exposed to the outside world (controllers, URLs, select definitions, widgets, events). Because it is an outward-facing contract, it is not subject to the `inside`/`outside` split and can be read from anywhere (`$ctx->manifest('catalog')` is equivalent to `$ctx->domain->manifest('catalog')`). Each `Misk::Core::Domain` instance holds **its own copy** of the manifest, so no extra read-only enforcement is needed: modifying a manifest during one request does not affect Core, the central definition, or other requests. The copy is discarded at the end of the request (`end_request`):
 
 ```perl
 my $catalog_mf = $ctx->manifest('catalog');
@@ -149,7 +149,7 @@ In persistent PSGI worker processes (`app.psgi`), two rules are mandatory to pre
 2. **Request-Scoped Lazy-Load Cache:**
    * `inside` and `outside` cache loaded modules on the **request object (`$ctx->domain`)**, not on the persistent core object (`$msk->domain`).
    * Even if `$ctx->domain->outside('catalog/product')` is called 10 times within the same request, the module is loaded only once.
-   * When `Misk::Apps->reset_request()` runs at the end of the request, the class cache and manifest copies on `$ctx->domain` are automatically cleared so the next request starts clean.
+   * When `Misk::Apps->end_request()` runs at the end of the request, the class cache and manifest copies on `$ctx->domain` are automatically cleared so the next request starts clean.
 
 ---
 

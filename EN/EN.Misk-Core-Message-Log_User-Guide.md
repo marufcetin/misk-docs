@@ -8,7 +8,7 @@ This guide explains why Misk separates **request-scoped user/application message
 
 | Layer | Accessor | Audience | Contents | Lifecycle |
 |---|---|---|---|---|
-| `Misk::Core::Message` | `$ctx->msg` | End user, API client, CLI user | Validation errors, business warnings, info notices, success confirmations | Request-scoped (cleared in `reset_request()`) |
+| `Misk::Core::Message` | `$ctx->msg` | End user, API client, CLI user | Validation errors, business warnings, info notices, success confirmations | Request-scoped (cleared in `end_request()`) |
 | `Misk::Core::Log` | `$ctx->log` / `$msk->log` | Developer, sysadmin | Audit trail, invalid requests, auth failures, system events, debug records | Persistent daily log files (`<log_dir>/<domain>_YYYY-MM-DD.log`) + request-cleared memory buffer |
 | `Misk::Core::Runtime` | `$ctx->run` / `$msk->run` | Framework, process | Fatal failures, `die`/`eval`, `do_exit`, `debug()` dump | Process / request execution control |
 
@@ -163,12 +163,12 @@ TME:2026-12-20T01:20:00	PID:A1B2C3	TYP:FORM	USR:admin_alice	IP:127.0.0.1	SESS:20
 
 ## 4. PSGI Lifecycle & Common Pitfalls
 
-### Why `reset_request()` Clears Both Buffers
+### Why `end_request()` Clears Both Buffers
 Under classic CGI, each request runs in its own process and memory vanishes automatically. Under persistent PSGI workers, the same `$ctx` / `$log` / `$msg` objects are reused across requests. Without clearing:
 - User A's `"Password updated"` or `"Account locked"` notice can leak into User B's page.
 - `$log->{messages}` grows unboundedly across requests.
 
-`Misk::Apps::reset_request()` and PSGI `dispatch()` reuse therefore clear both:
+`Misk::Apps::end_request()` and PSGI `dispatch()` reuse therefore clear both:
 
 ```perl
 $ctx->{msg}->clear() if $ctx->{msg} && eval { $ctx->{msg}->can('clear') };

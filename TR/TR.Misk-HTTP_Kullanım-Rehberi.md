@@ -3,13 +3,13 @@
 **İlgili Modül:** `Misk::HTTP` (`lib/Misk/HTTP.pm`)  
 **Erişim:** `$ctx->http`  
 **Alt Modül Rehberleri:** [CGI & PSGI Adaptörleri](TR.Misk-HTTP-CGI-PSGI_Kullanim-Rehberi.md) | [Yardımcı Modüller (Client, Cookie, Env, Exit, Util)](TR.Misk-HTTP-Yardimci-Moduller_Kullanim-Rehberi.md) | [Wire](TR.Misk-HTTP-Wire_Kullanim-Rehberi.md) | [SSE](TR.Misk-HTTP-SSE_Kullanim-Rehberi.md) | [WebSocket](TR.Misk-HTTP-WebSocket_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 
 ## 1. Genel Bakış ve Mimari Rol
 
-`Misk::HTTP`, Misk framework'ünün düşük seviyeli **HTTP Ağ Geçidi ve Köprü (Gateway & Bridge)** katmanıdır. Uygulama denetleyicilerini alttaki taşıyıcı protokolden (Apache/CGI veya Starman/Plack/PSGI) tamamen ayırır.
+`Misk::HTTP`, Misk framework'ünün düşük seviyeli **HTTP Ağ Geçidi ve Köprü (Gateway & Bridge)** katmanıdır. Uygulama denetleyicilerini alttaki taşıyıcı protokolden (Apache/CGI veya Misk::Server) tamamen ayırır.
 
 * Denetleyiciler doğrudan Perl `print` veya `%ENV` okumak yerine `$http->header()`, `$http->print()`, `$http->param()`, `$http->cookie()` ve `$http->finalize()` arayüzünü kullanır.
 * `Misk::HTTP`, isteğin moduna (`http_mode`: `'cgi'` veya `'psgi'`) göre arkada `Misk::HTTP::CGI` veya `Misk::HTTP::PSGI` motorunu çalıştırır ve alt sistemlere (`wire`, `sse`, `websocket`, `client`, `cookie`, `env`, `util`) tek noktadan erişim sağlar.

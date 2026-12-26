@@ -3,7 +3,7 @@
 **Modules:** `Misk::HTTP::CGI`, `Misk::HTTP::PSGI` (`Request`, `Response`, `Upload`, `Static`), `Misk::Server`  
 **Framework Interface:** `$web` (`Misk::Web` → `$ctx->web`) | **Lower Layer:** `$http` (`Misk::HTTP` → `$ctx->http`)  
 **See Also:** [Web Guide](EN.Misk-Web_User-Guide.md) | [HTTP Guide](EN.Misk-HTTP_User-Guide.md) | [Server Guide](EN.Misk-Server_User-Guide.md) | [WebSocket](EN.Misk-HTTP-WebSocket_User-Guide.md) | [SSE](EN.Misk-HTTP-SSE_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

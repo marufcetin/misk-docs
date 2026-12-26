@@ -2,7 +2,7 @@
 
 **İlgili Modül:** `Misk::Apps::Test` (`lib/Misk/Apps/Test.pm`) ve `t/00-compile.t`  
 **Ayrıca Bkz.:** [Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md) | [CLI Rehberi](TR.Misk-CLI_Kullanim-Rehberi.md) | [Validator Rehberi](TR.Misk-Util-Validator_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0` | **Son Güncelleme:** `2026-12-20`
+**Sürüm:** `4.2.2` | **Son Güncelleme:** `2026-12-20`
 
 ---
 

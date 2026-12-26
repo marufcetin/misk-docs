@@ -3,7 +3,7 @@
 **İlgili Modül:** `Misk::Web::SEO` (`lib/Misk/Web/SEO.pm`)  
 **Erişim:** `$ctx->web->seo` (veya `$run->use_module('Misk::Web::SEO', $ctx)`)  
 **Ayrıca Bkz.:** [Web Rehberi](TR.Misk-Web_Kullanim-Rehberi.md) | [Site Apps Rehberi](TR.Misk-Apps-Site_Kullanim-Rehberi.md) | [Template Rehberi](TR.Misk-Template_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

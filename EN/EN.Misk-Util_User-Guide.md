@@ -3,7 +3,7 @@
 **Modules:** `Misk::Util`, `Misk::Util::JSON`, `Misk::Util::Math`, `Misk::Util::Markdown`, `Misk::Util::String`, `Misk::Util::Hash`, `Misk::Util::Validator`, `Misk::Util::HTML`, `Misk::Util::Random`, `Misk::Util::Excel`, `Misk::Util::File`, `Misk::Util::XML`, `Misk::Util::OS`, `Misk::Util::Storage`  
 **Access:** `$ctx->util->...` or `$msk->util->...`  
 **See Also:** [Validator Guide (`Misk::Util::Validator`)](EN.Misk-Util-Validator_User-Guide.md) | [Service Guide](EN.Misk-Service_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

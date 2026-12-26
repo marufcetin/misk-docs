@@ -3,7 +3,7 @@
 **İlgili Modüller:** `Misk::Core::Daemon`, `Misk::Core::Worker`, `Misk::Core::Cron`, `Misk::Core::Queue`, `Misk::Core::Job`, `Misk::Core::Event`, `Misk::Service::Email`  
 **Erişim:** `$ctx->daemon`, `$ctx->queue($name)`, `$ctx->event`, `bin/misk daemon|worker`  
 **Ayrıca Bkz.:** [Misk::Core Rehberi](TR.Misk-Core_Kullanim-Rehberi.md) | [Misk::Service Rehberi](TR.Misk-Service_Kullanim-Rehberi.md) | [CLI Rehberi](TR.Misk-CLI_Kullanim-Rehberi.md)  
-**Sürüm:** `4.2.0`
+**Sürüm:** `4.2.2`
 
 ---
 

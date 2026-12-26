@@ -23,12 +23,12 @@
 
 ## 1. Genel Bakış ve Ortak Mimariden Farkları
 
-`Misk::Apps::API`, Misk uygulamaları için JSON tabanlı REST ve mikro servis katmanıdır. Ön denetleyici başlatması (`app.cgi` / `app.psgi`), rol çözümleme (`resolve_role`) ve istek temizliği (`reset_request`) için ortak `Misk::Apps` altyapısını kullanır (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)).
+`Misk::Apps::API`, Misk uygulamaları için JSON tabanlı REST ve mikro servis katmanıdır. Ön denetleyici başlatması (`app.cgi` / `app.psgi`), rol çözümleme (`resolve_role`) ve istek temizliği (`end_request`) için ortak `Misk::Apps` altyapısını kullanır (bkz. [Misk::Apps Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)).
 
 Diğer rollerden ayrıldığı temel noktalar:
 - **HTML Şablon ve Ziyaretçi Oturumu Yoktur:** İstekler durumsuz (stateless) kabul edilir; şablon motoru veya ziyaretçi çerezi zorunlu tutulmaz.
 - **Varsayılan Güvenlik (Secure by Default):** Manifest içinde açıkça `api_public` olarak işaretlenmeyen tüm API aksiyonlarında Bearer JWT doğrulaması otomatik zorunludur.
-- **CGI Zaman Aşımı Kısıtı Yoktur:** `Misk::Apps->dispatch` `site`/`static` için kısa CGI alarm süreleri koyarken, `api` rolünde otomatik CGI `alarm()` uygulanmaz.
+- **CGI Zaman Aşımı Kısıtı Yoktur:** `app.cgi` `site`/`static` için kısa CGI alarm süreleri koyarken, `api` rolünde otomatik CGI `alarm()` uygulanmaz.
 
 ---
 
@@ -55,7 +55,7 @@ Bir API isteği `resolve_role()` tarafından şu iki yoldan biriyle `api` rolün
 
 ## 3. API İstek Dağıtım Akışı (`dispatch('api')`)
 
-`Misk::Apps->dispatch('api')` aşağıdaki karar ağacını sırayla işletir:
+`api` rolünde `$ctx->dispatch()` aşağıdaki karar ağacını sırayla işletir:
 
 ```
 İstek (role = 'api')
@@ -267,9 +267,10 @@ my $env = {
 };
 
 my $role = Misk::Apps->resolve_role($env);   # 'api'
-my $ctx  = Misk::Apps->dispatch($role, env => $env, http_mode => 'psgi');
+my $ctx  = Misk::Apps->new( role => $role, env => $env, http_mode => 'psgi' );
+$ctx->dispatch();
 my $res  = $ctx->http->finalize();           # [200, [...], [...]]
-$ctx->reset_request();
+$ctx->end_request();
 ```
 
 ---

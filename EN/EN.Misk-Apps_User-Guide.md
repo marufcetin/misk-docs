@@ -12,7 +12,7 @@
 3. [`.htaccess`, Clean URLs, and the `base_url` Contract](#3-htaccess-clean-urls-and-the-base_url-contract)
 4. [Role Registry (`%ROLES`) and Role Resolution (`resolve_role`)](#4-role-registry-roles-and-role-resolution-resolve_role)
 5. [Request Dispatch (`dispatch`) and CGI Runner (`run`)](#5-request-dispatch-dispatch-and-cgi-runner-run)
-6. [Request Lifecycle and Memory Isolation (`reset_request`)](#6-request-lifecycle-and-memory-isolation-reset_request)
+6. [Request Lifecycle and Memory Isolation (`end_request`)](#6-request-lifecycle-and-memory-isolation-end_request)
 7. [Common Context Accessors (`$ctx` Accessors)](#7-common-context-accessors-ctx-accessors)
 8. [Domain and Manifest Integration (`package_domains`)](#8-domain-and-manifest-integration-package_domains)
 9. [OOP Controller Architecture (`$ctx`)](#9-oop-controller-architecture-ctx)
@@ -37,7 +37,7 @@
 │ REQUEST LAYER (Request-Scoped) : $ctx = Misk::Apps::<Role>->new(...)    │
 │   • HTTP context ($ctx->http), Web/Theme ($ctx->web), Router ($ctx->rtr)│
 │   • Session ($ctx->sess / $ctx->session), user/permissions, role helpers│
-│   • Cleaned up at the end of the request via $ctx->reset_request()      │
+│   • Cleaned up at the end of the request via $ctx->end_request()      │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -49,8 +49,8 @@ Thanks to this separation, the same business logic and controller modules run wi
 
 In Misk applications, legacy multi-CGI scripts (`index.pl`, `admin.pl`, `api.pl`, `image.pl`) have been removed. All web roles are served through **a single entry point**:
 
-- **CGI environment:** `app.cgi` → `Misk::Apps->dispatch( http_mode => 'cgi' )`
-- **PSGI/Plack environment:** `app.psgi` → `Misk::Apps->resolve_role($env)` + `Misk::Apps->dispatch($role, ...)`
+- **CGI environment:** `app.cgi` -> `my $ctx = Misk::Apps->new( http_mode => 'cgi', env => \%ENV ); $ctx->dispatch();`
+- **PSGI/Plack environment:** `app.psgi` -> `my $role = Misk::Apps->resolve_role($env);` + `$ctx->start_request($env); $ctx->dispatch();`
 
 ### Standard `app.cgi` Example
 
@@ -62,7 +62,8 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 use Misk::Apps;
 
-Misk::Apps->dispatch( http_mode => 'cgi' );
+my $ctx = Misk::Apps->new( http_mode => 'cgi', env => \%ENV );
+$ctx->dispatch();
 ```
 
 ### Standard `app.psgi` Example
@@ -77,13 +78,21 @@ use Misk::Apps;
 
 # Boot the persistent process core once
 my $msk = Misk::Core->boot( http_mode => 'psgi' );
+my %WORKER_CTX;
 
 my $app = sub {
     my ($env) = @_;
     my $role  = Misk::Apps->resolve_role($env);
-    my $ctx   = Misk::Apps->dispatch( $role, env => $env, msk => $msk );
-    my $res   = $ctx->http->finalize();
-    $ctx->reset_request();
+    my $ctx   = $WORKER_CTX{$role} //= Misk::Apps->new(
+        role      => $role,
+        http_mode => 'psgi',
+        env       => $env,
+        msk       => $msk,
+    );
+    $ctx->start_request($env);
+    $ctx->dispatch();
+    my $res = $ctx->http->finalize();
+    $ctx->end_request();
     return $res;
 };
 ```
@@ -130,9 +139,9 @@ All roles defined in `Misk::Apps` are stored in `%Misk::Apps::ROLES` (`%Misk::Ap
 | `static` | `Misk::Apps::Static` | - | Binary | Media/image serving with ETag/304 support |
 | `test` | `Misk::Apps::Test` | - | - | Isolated unit and integration test context |
 
-### `resolve_role($env, $ctx)` Priority Order
+### `resolve_role($env)` Priority Order
 
-`Misk::Apps->resolve_role($env, $ctx)` determines which role an incoming request belongs to in this **strict priority order**:
+`Misk::Apps->resolve_role($env)` determines which role an incoming request belongs to in this **strict priority order**:
 
 1. **Environment Variable (`MISK_ROLE`):** Used directly if `$env->{MISK_ROLE}` or `$ENV{MISK_ROLE}` is defined.
 2. **Query Parameter (`?role=`):** Read if the `role=...` parameter is present in the URL query string (`app.cgi?role=api&mod=...`).
@@ -151,32 +160,34 @@ All roles defined in `Misk::Apps` are stored in `%Misk::Apps::ROLES` (`%Misk::Ap
 
 ## 5. Request Dispatch (`dispatch`)
 
-### `Misk::Apps->dispatch( http_mode => 'cgi' )` / `Misk::Apps->dispatch($role, %opts)`
-Executes the single-line CGI front controller flow:
-1. Initializes the core context via `Misk::Core->boot( http_mode => 'cgi' )`.
-2. Resolves the role via `resolve_role(\%ENV)` (or uses the explicit `$role` argument).
-3. Sets the role-based CGI safety timeout (`alarm`):
-   - `static`: **5 seconds**
-   - `site`: **15 seconds**
-   - `admin` and `api`: No default alarm applied (long-running reports, imports/exports, or API operations are not interrupted).
-4. Instantiates the corresponding application class (`$ctx = Misk::Apps::<Role>->new(...)`), evaluates router (`$ctx->rtr->router()`) results, and executes the target action:
-- **`static`:** `Misk::Apps::Static->handle_image($ctx, %opts)` (serves files/ETag/304 without session or template overhead).
-- **`admin`:** Requires `Misk::Apps::Admin::authenticate()` for non-`login` requests; then dispatches to `{Domain}::Controller::Admin{Mod}` or `Misk::Apps::Admin`.
-- **`api`:** Routes to `/api/core/api/<service>`, `/api/login`, or `{Domain}::Controller::API{Mod}`; enforces Bearer JWT authentication (`Misk::Apps::API::authenticate()`) unless permitted by manifest `api_public`.
-- **`site`:** After checking the maintenance flag (`maintenance.flag` → HTTP `503`), dispatches to `{Domain}::Controller::Site{Mod}` or `Misk::Apps::Site`.
-- **`cli`:** Returns the `Misk::Apps::CLI` context.
+`$ctx->dispatch(...)` must always be called on an initialized `$ctx` instance. It reads `role` from `$ctx->role` and `http_mode` from `$ctx->http->http_mode`, and does not accept `role`, `http_mode`, `env`, or `msk` arguments.
+
+Supported signatures:
+- **`$ctx->dispatch()`** - Resolves `dom`/`mod`/`op` from Router (web roles) or CLI options (`$ctx->{cli}->{opts}`) and delegates to `$ctx->run->call_action()`.
+- **`$ctx->dispatch( $controller_mod, $op )`** - Directly invokes the given controller module and action (supports both `Catalog::Controller::SiteCatalog` and top-level `Catalog_Site` modules in `lib_dir`).
+- **`$ctx->dispatch( dom => $dom, mod => $mod, op => $op )`** - Resolves the domain controller for the active role (writing explicit overrides via `$web->set_param()` for web roles, preserving `op` casing) and delegates to `$ctx->run->call_action()`.
+
+Role-specific behavior:
+- **`static`:** `Misk::Apps::Static->handle_image($ctx, http_mode => $http_mode, env => $ctx->{env})` (serves files/ETag/304 without session or template overhead).
+- **`cli`:** Does not call Router; resolves `dom`/`mod`/`op` from `%opts` or `$ctx->{cli}->{opts}` and dispatches to `{Domain}::Controller::CLI*`.
+- **`admin`:** Runs `Misk::Apps::Admin::authenticate()` for non-`login` requests; then dispatches to `{Domain}::Controller::Admin{Mod}` or `Misk::Apps::Admin`.
+- **`api`:** Routes to `/api/core/api/<service>`, `/api/login` (`!$dom`), or `{Domain}::Controller::API{Mod}`; enforces Bearer JWT authentication (`Misk::Apps::API::authenticate()`) unless permitted by manifest `api_public`.
+- **`site`:** After checking the maintenance flag (`maintenance.flag` -> HTTP `503`), dispatches to `{Domain}::Controller::Site{Mod}` or `Misk::Apps::Site`.
+
+Role-specific initialization (`init_theme`, `HEADER_PRINTED`, `router()`, member cookie restoration) is owned by each role's `_init_loading()` hook.
 
 ---
 
-## 6. Request Lifecycle and Memory Isolation (`reset_request`)
+## 6. Request Lifecycle and Memory Isolation (`start_request` / `end_request`)
 
-In persistent servers (PSGI/Plack, Starman, etc.), keeping each request independent is critical:
+In persistent servers (Misk::Server), keeping each request independent is critical:
 
 - `Misk::Apps->instance()` returns the currently active `$ctx` singleton instance (equivalent to `Misk::Apps->ctx()`).
-- A new `Misk::Apps->new(...)` call binds the active instance registry to the current request and automatically runs the subclass's `_init_loading()` hook.
-- Calling `$ctx->reset_request()` at the end of the request:
-  - Clears temporary request parameters, HTTP buffers, the singleton (`$ctx`) registry, and per-request caches.
-  - Prevents temporary state exported into the caller package from leaking into subsequent requests.
+- A new `Misk::Apps->new(...)` call binds the active instance registry to the current request, calls `resolve_role($env)` when `role` is omitted (mapping `http_mode => 'cli'` to `role => 'cli'`), and automatically runs the subclass's `_init_loading()` hook.
+- Calling `$ctx->start_request($env)` at the start of a reused PSGI worker request rebinds `$env` on `$ctx` and `$ctx->http`, clears per-request template/session/auth/log/message buffers, resets Router, and re-runs `_init_loading()`.
+- Calling `$ctx->end_request()` at the end of the request:
+  - Closes DB handles (`adb`, `cdb`, `sdb`), clears L1 caches, request buffers, the singleton (`$ctx`) registry, and per-request state.
+  - Prevents temporary state from leaking into subsequent requests.
 - The `DESTROY` destructor safely releases any remaining resources when the object goes out of scope.
 
 ---
@@ -199,7 +210,7 @@ All `Misk::Apps::*` subclasses (`Site`, `Admin`, `API`, `CLI`, `Static`, `Test`)
 | `$ctx->rtr` | `Misk::Core::Router` | Route resolution and link generation (`link`, `link_full`) |
 | `$ctx->adb` | `AmberDB` | Database engine access |
 | `$ctx->sess` | `Misk::Session` | Session, CSRF, and action lock manager |
-| `$ctx->session` | Hashref | Loaded active session data hashref (`$ctx->{session}`) |
+| `$ctx->session` | Hashref | Loaded active session data hashref (delegates to `$ctx->sess->get_session`) |
 | `$ctx->auth` | `Misk::Auth` | User password verification, login lock, and JWT/token service |
 | `$ctx->msg` | `Misk::Core::Message` | Request-scoped typed message buffer (`error`, `warn`, `info`, `success`, `has_error`, `text`, `clear`) |
 | `$ctx->log` / `$ctx->log_write(...)` | `Misk::Core::Log` | System/error logging |
@@ -298,12 +309,15 @@ use Misk::Pragma qw(-bytes); # Disables utf8, unicode_strings, and (if present) 
 
 | Call | Role / Layer | Description |
 |---|---|---|
-| `Misk::Apps->dispatch( http_mode => 'cgi' )` | Front Controller | Single `app.cgi` entry; boot + role + alarm + dispatch |
-| `Misk::Apps->resolve_role( $env, $ctx )` | Routing | `MISK_ROLE` → `?role=` → `PATH_INFO` → `'site'` |
-| `Misk::Apps->dispatch( $role, %opts )` | Orchestration | Instantiates the role class and dispatches to controller/action |
+| `Misk::Apps->new( http_mode => 'cgi', env => \%ENV )` | Constructor | Creates `$ctx`, resolves role via `resolve_role($env)` when omitted, and runs `_init_loading()` |
+| `Misk::Apps->resolve_role($env)` | Routing | `MISK_ROLE` -> `?role=` -> `PATH_INFO` -> `'site'` |
+| `$ctx->dispatch()` | Orchestration | Resolves `dom`/`mod`/`op` via Router (or CLI opts) and delegates to `$ctx->run->call_action()` |
+| `$ctx->dispatch( $controller_mod, $op )` | Direct Dispatch | Invokes a specific controller module and action (`Catalog::Controller::SiteCatalog` or `Catalog_Site`) |
+| `$ctx->dispatch( dom => $dom, mod => $mod, op => $op )` | Domain Dispatch | Overrides `dom`/`mod`/`op` (preserving `op` case) and delegates to `call_action()` |
+| `$ctx->start_request($env)` | Worker Reuse | Rebinds `$env`, resets buffers/Router, and re-runs `_init_loading()` for reused PSGI `$ctx` |
 | `$ctx->run` | Runtime Accessor | Returns the request-scoped `Misk::Apps::Runtime` instance |
 | `Misk::Apps->new( role => $role, %opts )` | Constructor | Creates request context `$ctx` and runs `_init_loading()` |
 | `Misk::Apps->instance()` / `ctx()` | Singleton Access | Returns the active request's `$ctx` object |
-| `$ctx->reset_request()` | Cleanup | End-of-request memory and context reset (mandatory for PSGI) |
+| `$ctx->end_request()` | Cleanup | End-of-request memory and context reset (mandatory for PSGI) |
 | `$ctx->package_domains()` | Discovery | Returns the loaded domain list and manifest map |
 | `misk exec --dom=manage --op=set_htaccess` | Apache / CGI | Generates/updates the `app.cgi`-based `.htaccess` via the app's `Manage` domain (`Router` stays read-only) |

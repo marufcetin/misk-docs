@@ -81,9 +81,9 @@ if ( $path_info eq '/ws' ) {
 
 ---
 
-## 3. Kritik Güvenlik: `reset_request()` İzolasyonu ve `$ws->adb`
+## 3. Kritik Güvenlik: `end_request()` İzolasyonu ve `$ws->adb`
 
-`app.psgi` içinde `%WORKER_CTX` her rol için `$ctx`, `$http`, `$web` ve `$session` nesnelerini istekler arasında `reset_request()` ile sıfırlayarak yeniden kullanır. Uzun ömürlü WebSocket callback'leri bu nesneleri yakalarsa sonraki kullanıcıların verisi sızabilir.
+`app.psgi` içinde `%WORKER_CTX` her rol için `$ctx`, `$http`, `$web` ve `$session` nesnelerini istekler arasında `end_request()` ile sıfırlayarak yeniden kullanır. Uzun ömürlü WebSocket callback'leri bu nesneleri yakalarsa sonraki kullanıcıların verisi sızabilir.
 
 1. **Değişmez Bağlam (`$ws->context`):**
    - `accept( context => \%plain_data )` yalnızca yalın `SCALAR`, `ARRAY` ve `HASH` yapılarını derin kopyalar (döngüsel referansları da reddeder).

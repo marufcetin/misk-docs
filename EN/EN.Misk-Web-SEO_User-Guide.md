@@ -3,7 +3,7 @@
 **Related Module:** `Misk::Web::SEO` (`lib/Misk/Web/SEO.pm`)  
 **Access:** `$ctx->web->seo` (or `$run->use_module('Misk::Web::SEO', $ctx)`)  
 **See Also:** [Web Guide](EN.Misk-Web_User-Guide.md) | [Site Apps Guide](EN.Misk-Apps-Site_User-Guide.md) | [Template Guide](EN.Misk-Template_User-Guide.md)  
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

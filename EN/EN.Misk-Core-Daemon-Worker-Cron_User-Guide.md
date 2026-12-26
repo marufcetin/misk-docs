@@ -3,7 +3,7 @@
 **Related Modules:** `Misk::Core::Daemon`, `Misk::Core::Worker`, `Misk::Core::Cron`, `Misk::Core::Queue`, `Misk::Core::Job`, `Misk::Core::Event`, `Misk::Service::Email`  
 **Access:** `$ctx->daemon`, `$ctx->queue($name)`, `$ctx->event`, `bin/misk daemon|worker`  
 **See Also:** [Misk::Core Guide](EN.Misk-Core_User-Guide.md) | [Misk::Service Guide](EN.Misk-Service_User-Guide.md) | [CLI Guide](EN.Misk-CLI_User-Guide.md)
-**Version:** `4.2.0`
+**Version:** `4.2.2`
 
 ---
 

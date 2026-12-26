@@ -1,6 +1,6 @@
 # Misk Framework - Dokümantasyon Dizini / Documentation Index
 
-Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavuzları, API referanslarını ve kullanım rehberlerini içerir.
+Bu dizin, **Misk Framework (v4.2.2)** bileşenlerine ait detaylı mimari kılavuzları, API referanslarını ve kullanım rehberlerini içerir.
 
 ---
 
@@ -26,7 +26,7 @@ Bu dizin, **Misk Framework (v4.2.0)** bileşenlerine ait detaylı mimari kılavu
 | **[Sorular ve Cevaplar (SSS)](TR.Misk-Sorular-Cevaplar.md)** | Hedef kullanım alanları, tasarım tercihleri, CGI/PSGI geçişi, `AmberDB` vs SQL, `inside`/`outside` domain sınırları, güvenlik ve topluluk SSS. |
 | **[Örnek Uygulama (Domain Bazlı Modüler Monolit)](TR.Misk-Ornek-Uygulama_Rehberi.md)** | **Başlangıç / Uygulamalı Rehber:** `myapp/` proje şeması, `Catalog` domaini (`Manifest`, `Controller`, `API`, `Model`, `View`), `.amberdb/schema`, `app.psgi`/`app.cgi` ve `template/` kurulumu. |
 | **[Modüler Monolit Rehberi](TR.Misk-Moduler-Monolit_Rehberi.md)** | Domain bazlı modüler monolit yapısı, `Manifest` ve domain keşfi. |
-| **[Uygulama Katmanı (`Misk::Apps`) Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)** | Ortak uygulama yaşam döngüsü (`$msk` vs `$ctx`), tekil `app.cgi` / `app.psgi` ön denetleyicisi, `.htaccess`, `resolve_role`, `dispatch`, `run` ve `reset_request`. |
+| **[Uygulama Katmanı (`Misk::Apps`) Rehberi](TR.Misk-Apps_Kullanim-Rehberi.md)** | Ortak uygulama yaşam döngüsü (`$msk` vs `$ctx`), tekil `app.cgi` / `app.psgi` ön denetleyicisi, `.htaccess`, `resolve_role`, `dispatch`, `run` ve `end_request`. |
 | **[Site Uygulaması (`Misk::Apps::Site`) Rehberi](TR.Misk-Apps-Site_Kullanim-Rehberi.md)** | Halka açık web sitesi rolü, `site_sess_id` oturumu, tema/mobil algılama, slot/widget, `maintenance.flag` (503) ve SEO entegrasyonu. |
 | **[Admin Paneli (`Misk::Apps::Admin`) Rehberi](TR.Misk-Apps-Admin_Kullanim-Rehberi.md)** | Yönetici paneli rolü, token/çerez kimlik doğrulama, `privatekey`, IP/brute-force kilidi, `no_write`, `$auth->permission` ve şube/yıl yönetimi. |
 | **[API Uygulaması (`Misk::Apps::API`) Rehberi](TR.Misk-Apps-API_Kullanim-Rehberi.md)** | JSON REST & Core API, HS256 JWT (`api_login`/`authenticate`), `api_public`, `{Domain}::Controller::API{Mod}`, `$http->content()` ve `api_ok`/`json_ok`. |
